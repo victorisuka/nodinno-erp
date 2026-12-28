@@ -24,10 +24,10 @@ def _days(key, label, default):
 
 
 def blockers(establishment_id):
-    """Une période de paie en contrôle empêche la désactivation (9.3)."""
-    from .services import payroll
+    """Une période de paie en contrôle ou un départ en cours empêche la désactivation (9.3)."""
+    from .services import departures, payroll
 
-    return payroll.pending(establishment_id)
+    return payroll.pending(establishment_id) + departures.pending(establishment_id)
 
 
 MANIFEST = Manifest(
@@ -62,6 +62,9 @@ MANIFEST = Manifest(
         # Primes et retenues : saisir et accorder sont deux personnes (RG-EVP-05).
         *declare(HR, ESTABLISHMENT, "payroll_item", "view create approve"),
         *declare(HR, ESTABLISHMENT, "payroll_period", "close export", ("export",)),
+        # Certificats de la personne : un chef les lit dans ses services, le service RH les tient.
+        *declare(HR, ESTABLISHMENT, "training", "view manage"),
+        *declare(HR, ESTABLISHMENT, "issued_item", "manage"),
         *declare(HR, ESTABLISHMENT, "hr_config", "manage"),
     ),
     menus=(
@@ -75,6 +78,8 @@ MANIFEST = Manifest(
         Menu("menu.hr.payItems", "/primes-retenues", "payroll_item.view", 50),
         Menu("menu.hr.payroll", "/periode-paie", "payroll_period.close", 50),
         Menu("menu.hr.directory", "/salaries", "employee.view", 50),
+        Menu("menu.hr.journeys", "/arrivees-departs", "employee.view", 50),
+        Menu("menu.hr.trainings", "/formations", "training.view", 51),
         Menu("menu.hr.deadlines", "/echeances-rh", "employment_contract.view", 51),
         Menu("menu.hr.patterns", "/horaires-types", "shift.plan", 62),
         Menu("menu.hr.config", "/reglages-rh", "hr_config.manage", 63),

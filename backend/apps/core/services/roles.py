@@ -319,11 +319,9 @@ def assign(
     return assignment
 
 
-def ensure_admin_remains(excluding_membership=None, excluding_assignment=None) -> None:
-    """Une organisation garde un administrateur actif et permanent (RG-ORG-04, RG-USR-06)."""
-    # Sérialise deux retraits simultanés des deux derniers administrateurs.
-    Organisation.objects.select_for_update().get(pk=current().organisation_id)
-    remaining = RoleAssignment.objects.filter(
+def permanent_admins():
+    """Affectations qui font un administrateur actif et permanent."""
+    return RoleAssignment.objects.filter(
         role__is_locked=True,
         role__template_code=catalogue.ADMIN,
         scope=RoleAssignment.Scope.ORGANISATION,
@@ -332,6 +330,13 @@ def ensure_admin_remains(excluding_membership=None, excluding_assignment=None) -
         membership__status=Membership.Status.ACTIVE,
         membership__valid_to=None,
     )
+
+
+def ensure_admin_remains(excluding_membership=None, excluding_assignment=None) -> None:
+    """Une organisation garde un administrateur actif et permanent (RG-ORG-04, RG-USR-06)."""
+    # Sérialise deux retraits simultanés des deux derniers administrateurs.
+    Organisation.objects.select_for_update().get(pk=current().organisation_id)
+    remaining = permanent_admins()
     if excluding_membership:
         remaining = remaining.exclude(membership_id=excluding_membership)
     if excluding_assignment:

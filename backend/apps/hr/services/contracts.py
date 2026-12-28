@@ -25,7 +25,7 @@ from ..models import (
     ListStatus,
     Position,
 )
-from . import common, payroll_locks, private, scope, social
+from . import common, leaving, payroll_locks, private, scope, social
 
 VIEW, CREATE, SIGN, TERMINATE, SALARY = (
     f"employment_contract.{action}"
@@ -455,6 +455,7 @@ def sign(pk, *, expected_version, signed_on, override_reason="", content=None) -
     _signature_day(signed_on)
     with transaction.atomic():
         contract = _draft(pk, expected_version)
+        leaving.refuse(contract.employee_id)
         found = issues(contract, signed_on)
         blocking = [item for item in found if item["blocking"]]
         reason = common.text(override_reason)
@@ -486,6 +487,9 @@ def sign(pk, *, expected_version, signed_on, override_reason="", content=None) -
         _link(contract)
         if begun:
             _begin(contract)
+        from . import journeys
+
+        journeys.on_signed(contract)
     return contract
 
 
@@ -650,11 +654,13 @@ def resume(pk, *, expected_version, resumed_on) -> Contract:
     return contract
 
 
-def terminate(pk, *, expected_version, ended_on, end_reason="") -> Contract:
+def terminate(pk, *, expected_version, ended_on, end_reason="", by_departure=False) -> Contract:
     """Annonce la fin : le contrat court jusqu'à ce jour compris. Sans date, l'annonce est
     retirée. Le terme prévu n'a pas besoin d'être annoncé."""
     with transaction.atomic():
         contract = common.locked(Contract, pk, expected_version)
+        if not by_departure:
+            leaving.refuse(contract.employee_id)
         if contract.status not in RUNNING:
             raise Refused("Ce contrat n'est pas en cours.", code="CONTRAT_INACTIF")
         if ended_on is None:
@@ -700,6 +706,9 @@ def abandon(pk, *, expected_version) -> Contract:
             contract=None, seconded=False
         )
         _move(contract, {"status": Status.ABANDONED}, "abandon")
+        from . import journeys
+
+        journeys.on_abandoned(contract)
     return contract
 
 
@@ -720,7 +729,12 @@ def follow() -> int:
                 _move(contract, {"status": Status.ACTIVE}, "start")
                 _begin(contract)
                 count += 1
-    for pk in over.values_list("pk", flat=True):
+    return count + _finish(over, today)
+
+
+def _finish(rows, today) -> int:
+    count = 0
+    for pk in rows.values_list("pk", flat=True):
         with transaction.atomic():
             contract = common.locked(Contract, pk)
             end = last_day(contract)
@@ -738,6 +752,11 @@ def follow() -> int:
             _close_suspension(contract)
             count += 1
     return count
+
+
+def close_over(employee) -> None:
+    """Contrats dont le dernier jour est passé, sans attendre la tâche de l'heure."""
+    _finish(employee.contracts.filter(status__in=RUNNING), common.today())
 
 
 # Affectations.

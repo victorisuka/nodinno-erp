@@ -198,3 +198,25 @@ export function missingByPlace(rows: PayrollMissing[]) {
   }
   return [...places].sort(([a], [b]) => a.localeCompare(b, 'fr')).map(([department, people]) => ({ department, people: [...people.values()] }))
 }
+
+export type Training = Schemas['Training']
+export type TrainingOptions = Schemas['TrainingOptions']
+export type TrainingSession = Schemas['TrainingSession']
+export type Certificate = Schemas['Certificate']
+export type SkillsMatrix = Schemas['SkillsMatrix']
+export type SkillState = Schemas['SkillStateEnum']
+export type IssuedItem = Schemas['IssuedItem']
+export type IssuedItemList = Schemas['IssuedItemList']
+export type Uniform = Schemas['HeldUniform']
+export type JourneyRow = Schemas['JourneyRow']
+export type Journey = Schemas['Journey']
+export type JourneyTask = Schemas['JourneyTask']
+export type JourneySteps = Schemas['JourneySteps']
+export type JourneyStep = Schemas['JourneyStep']
+export type DeparturePreview = Schemas['DeparturePreview']
+
+export const SKILL_TONES: Record<SkillState, Tone> = { valable: 'good', bientot: 'warning', expiree: 'critical', manquante: 'critical' }
+export const JOURNEY_TONES: Record<JourneyRow['status'], Tone> = { annonce: 'info', en_cours: 'warning', termine: 'good', annule: 'neutral' }
+export const JOURNEY_KINDS = ['arrivee', 'depart'] as const
+export const TASK_OWNERS = ['rh', 'chef', 'personne'] as const
+export const ACCESS_ENDS = ['fin_journee', 'immediat'] as const

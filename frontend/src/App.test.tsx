@@ -5100,7 +5100,7 @@ const leavePath = 'GET /api/v1/hr/leave-requests?month=2026-01-01 @e1'
 test('mon espace : ses créneaux, un changement tardif à confirmer, le salaire masqué', async () => {
   const me = {
     name: 'Marie Ilunga', number: 'S00001', phone: '', place: floorsJob, today: '2026-01-05', coming: [{ ...mariesShift, department: 'Étages', establishment: 'Hôtel du Lac' }],
-    to_confirm: [{ id: 'n1', department: 'Étages', week: '2026-01-05' }], documents: [], bank: [],
+    to_confirm: [{ id: 'n1', department: 'Étages', week: '2026-01-05' }], documents: [], bank: [], certificates: [], items: [], tasks: [],
     contracts: [{ id: 'c1', legal_entity: 'Lac SARL', kind: 'duree_indeterminee', position: 'Femme de chambre', starts_on: '2026-01-01', ends_on: null, status: 'actif', signed_on: '2026-01-01', ended_on: null, end_reason: '', versions: [{ id: 't1', number: 1, effective_on: '2026-01-01', position: 'Femme de chambre', has_salary: true, has_file: false }] }],
   }
   const replies: Record<string, Reply> = {
@@ -5124,7 +5124,7 @@ test('mon espace : ses créneaux, un changement tardif à confirmer, le salaire 
 })
 
 test('mon espace : la demande montre les jours décomptés et le solde avant l’envoi', async () => {
-  const me = { name: 'Marie Ilunga', number: 'S00001', phone: '', place: null, today: '2026-01-05', coming: [], to_confirm: [], documents: [], bank: [], contracts: [] }
+  const me = { name: 'Marie Ilunga', number: 'S00001', phone: '', place: null, today: '2026-01-05', coming: [], to_confirm: [], documents: [], bank: [], certificates: [], items: [], tasks: [], contracts: [] }
   const replies: Record<string, Reply> = {
     'GET /api/v1/hr/me': [200, { employee: me }], 'GET /api/v1/hr/me/week?week=2026-01-05': [200, { week: '2026-01-05', shifts: [], teams: [] }], 'GET /api/v1/hr/me/leave': [200, ownLeave], 'GET /api/v1/hr/me/timesheets?week=2026-01-05': [200, { week: '2026-01-05', code: 'choisi', rows: [], hours: null, rates: hourRates }],
     'POST /api/v1/hr/me/leave/preview': [200, { days: '9.0', available: '8.00', left: '-1.00', code: 'SOLDE_INSUFFISANT', message: 'Le solde disponible ne suffit pas.' }],
@@ -5336,7 +5336,7 @@ test('présences du jour : les retards se lisent avec le téléphone à appeler'
 })
 
 test('mon espace : une journée validée se conteste, le code se change avec le mot de passe', async () => {
-  const me = { name: 'Marie Ilunga', number: 'S00001', phone: '', place: null, today: '2026-01-07', coming: [], to_confirm: [], documents: [], bank: [], contracts: [] }
+  const me = { name: 'Marie Ilunga', number: 'S00001', phone: '', place: null, today: '2026-01-07', coming: [], to_confirm: [], documents: [], bank: [], certificates: [], items: [], tasks: [], contracts: [] }
   pointOfSale('/mon-espace', [], {
     'GET /api/v1/hr/me': [200, { employee: me }], 'GET /api/v1/hr/me/week?week=2026-01-05': [200, { week: '2026-01-05', shifts: [], teams: [] }], 'GET /api/v1/hr/me/leave': [200, ownLeave],
     'GET /api/v1/hr/me/timesheets?week=2026-01-05': [200, { week: '2026-01-05', code: 'aucun', rows: [{ ...dayRow, status: 'validee', validated_by: 'Chloé Mbuyi' }], hours: classed, rates: hourRates }],
@@ -5432,4 +5432,78 @@ test('primes et retenues : une retenue demande une pièce, un refus demande un m
   await waitFor(() => expect(sentTo('/hr/payroll-items').some((c) => c[1]?.body instanceof FormData)).toBe(true))
   const form = sentTo('/hr/payroll-items').find((c) => c[1]?.body instanceof FormData)![1]!.body as unknown as FormData
   expect([form.get('amount'), form.get('repeats'), form.has('file')]).toEqual(['1020.50', 'false', false])
+})
+
+const journeyTask = { id: 'k1', label: 'Badge rendu', owner: 'chef', person: 'Chloé Mbuyi', due_on: '2026-01-10', closed_at: null, closed_by: '', waived_reason: '', can_do: true, version: 1 }
+const departure = {
+  id: 'j1', kind: 'depart', status: 'en_cours', employee_id: 'm1', employee: 'Marie Ilunga', day: '2026-01-10', tasks_done: 0, tasks_total: 1, tasks_late: 1, version: 2, reason: 'demission', announced_on: '2026-01-01', access: 'fin_journee', has_account: true,
+  closed_by: '', closed_at: null, can_run: true, can_change: false, can_complete: true, people: [], to_return: { items: [], laundry: false, uniforms: [] }, tasks: [journeyTask],
+}
+
+test('un départ ne se termine qu’une fois chaque tâche faite ou écartée avec un motif', async () => {
+  const live = pointOfSale('/arrivees-departs/j1', ['employee.view', 'employment_contract.terminate'], {
+    'GET /api/v1/hr/journeys/j1 @e1': [200, departure], 'POST /api/v1/hr/journey-tasks/k1 @e1': [200, departure], 'POST /api/v1/hr/journeys/j1/complete @e1': [200, departure],
+  })
+  expect((await screen.findByRole('button', { name: 'Terminer le départ' }) as HTMLButtonElement).disabled).toBe(true)
+  fireEvent.click(screen.getByRole('button', { name: 'Ne pas faire : Badge rendu' }))
+  fireEvent.change(screen.getByLabelText('Pourquoi cette tâche ne sera-t-elle pas faite ?'), { target: { value: 'Badge perdu' } })
+  live['GET /api/v1/hr/journeys/j1 @e1'] = [200, { ...departure, tasks_done: 1, tasks: [{ ...journeyTask, closed_at: '2026-01-11T08:00:00Z', waived_reason: 'Badge perdu' }] }]
+  fireEvent.click(screen.getByRole('button', { name: 'Écarter la tâche' }))
+  await waitFor(() => expect(lastBody('POST', '/journey-tasks/k1')).toEqual({ version: 1, done: false, waived_reason: 'Badge perdu' }))
+  expect(await screen.findByText('Non fait')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Terminer le départ' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Terminer et archiver' }))
+  await waitFor(() => expect(lastBody('POST', '/j1/complete')).toEqual({ version: 2 }))
+})
+
+test('préparer un départ montre ses effets avant de l’enregistrer', async () => {
+  const preview = { notice: { applies: true, days: null, earliest: null }, contracts: ['Lac SARL'], shifts: 2, leaves: 1, items: [], uniforms: [{ label: 'Tablier', establishment: 'Hôtel', quantity: 2, issued_on: '2026-01-01', by_name: true }], has_account: true, last_admin: true, leads: ['Étages'], balances: [{ counter: 'recuperation', available: '1.50' }] }
+  pointOfSale('/salaries/m1', ['employee.view', 'employee.view_all', 'employment_contract.terminate'], {
+    ...hrReplies, 'GET /api/v1/hr/employees/m1 @e1': [200, { ...marieFile, account: { id: 'x', name: 'Marie', login: 'marie', status: 'active' } }], 'GET /api/v1/hr/journeys?employee=m1 @e1': [200, []],
+    'GET /api/v1/hr/employees/m1/departure?day=2026-02-28&reason=licenciement&announced_on=2026-01-15 @e1': [200, preview],
+    'POST /api/v1/hr/employees/m1/departure @e1': [201, departure], 'GET /api/v1/hr/journeys/j1 @e1': [200, departure],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Préparer un départ' }))
+  fireEvent.change(screen.getByLabelText('Dernier jour de travail'), { target: { value: '2026-02-28' } })
+  fireEvent.change(screen.getByLabelText('Annoncé le'), { target: { value: '2026-01-15' } })
+  fireEvent.change(screen.getByLabelText('Motif de la fin'), { target: { value: 'licenciement' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Voir les effets' }))
+  expect(await screen.findByText(/aucune règle n’est validée/)).toBeTruthy()
+  for (const text of ['2 créneaux publiés sont libérés.', '1 absence est annulée ou raccourcie.', /dernier administrateur/, /dirige : Étages/, /reconnu au nom/]) expect(screen.getByText(text)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: /^Enregistrer le départ/ }))
+  await waitFor(() => expect(lastBody('POST', '/m1/departure')).toEqual({ day: '2026-02-28', reason: 'licenciement', announced_on: '2026-01-15', access: 'fin_journee' }))
+  expect(await screen.findByRole('heading', { name: 'Départ de Marie Ilunga' })).toBeTruthy()
+})
+
+test('la matrice répond : qui est secouriste ce jour-là ?', async () => {
+  const cell = { training_id: 'f1', expires_on: null, required: true }
+  const person = { department: 'Étages', position: 'Femme de chambre' }
+  pointOfSale('/formations', ['training.view'], {
+    [`GET /api/v1/hr/skills-matrix?day=${new Date().toLocaleDateString('sv')}&working=false @e1`]: [200, {
+      day: '2026-01-10', departments: [], trainings: [{ id: 'f1', name: 'Secourisme' }],
+      people: [{ ...person, employee_id: 'm1', employee: 'Marie Ilunga', cells: [{ ...cell, state: 'valable' }] }, { ...person, employee_id: 'm2', employee: 'Paul Kabeya', cells: [{ ...cell, state: 'manquante' }] }],
+    }],
+  })
+  expect(await screen.findByText('Manquante')).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('À jour pour'), { target: { value: 'f1' } })
+  expect(screen.queryByText('Paul Kabeya')).toBeNull()
+  expect(screen.getByText('Marie Ilunga')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Prévoir une séance' })).toBeNull()
+})
+
+test('mon espace : une tâche confiée se coche, le matériel et les certificats se lisent', async () => {
+  const me = {
+    name: 'Chloé Mbuyi', number: 'S00001', phone: '', place: null, today: '2026-01-11', coming: [], to_confirm: [], documents: [], bank: [], contracts: [],
+    tasks: [{ id: 'k1', kind: 'depart', employee: 'Marie Ilunga', label: 'Badge rendu', due_on: '2026-01-10', version: 3 }],
+    items: [{ id: 'i1', label: 'Badge', reference: 'B-17', issued_on: '2026-01-02' }], certificates: [{ id: 'c1', training: 'Secourisme', issued_on: '2024-01-01', expires_on: '2026-01-01', has_file: false }],
+  }
+  pointOfSale('/mon-espace', [], {
+    'GET /api/v1/hr/me': [200, { employee: me }], 'POST /api/v1/hr/me/tasks/k1': [204, null], 'GET /api/v1/hr/me/leave': [200, ownLeave],
+    'GET /api/v1/hr/me/week?week=2026-01-05': [200, { week: '2026-01-05', shifts: [], teams: [] }], 'GET /api/v1/hr/me/timesheets?week=2026-01-05': [200, { week: '2026-01-05', code: 'aucun', rows: [], hours: null, rates: hourRates }],
+  })
+  expect(await screen.findByText('En retard')).toBeTruthy()
+  expect(screen.getByText('Expiré')).toBeTruthy()
+  expect(screen.getByText(/B-17/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'C’est fait : Badge rendu' }))
+  await waitFor(() => expect(lastBody('POST', '/me/tasks/k1')).toEqual({ version: 3 }))
 })

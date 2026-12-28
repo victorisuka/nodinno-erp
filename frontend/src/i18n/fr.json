@@ -168,7 +168,9 @@
     "lost": "Droits perdus : {{list}}",
     "roleSaved": "Rôle enregistré.",
     "until": "Jusqu'au (facultatif)",
-    "untilDate": "jusqu'au {{date}}"
+    "untilDate": "jusqu'au {{date}}",
+    "accessOver": "accès terminé le {{date}}",
+    "accessEnds": "accès jusqu’au {{date}}"
   },
   "menu": {
     "establishments": "Établissements",
@@ -334,7 +336,9 @@
       "attendance": "Présences du jour",
       "timesheets": "Feuilles de temps",
       "payItems": "Primes et retenues",
-      "payroll": "Période de paie"
+      "payroll": "Période de paie",
+      "journeys": "Arrivées et départs",
+      "trainings": "Formations"
     }
   },
   "context": {
@@ -694,7 +698,7 @@
       "employee.leave_refused": "Votre absence du {{start}} au {{end}} est refusée. Le motif est dans « Mon espace ».",
       "employee.leave_offered": "D’autres dates vous sont proposées pour votre absence du {{start}} au {{end}} : répondez dans « Mon espace ».",
       "employee.leave_cancelled": "Votre absence a été annulée ou raccourcie. Voyez les dates retenues dans « Mon espace » (du {{start}} au {{end}}).",
-      "employee.shifts_freed": "Absence acceptée : créneaux à pourvoir ({{count}}), {{department}}, semaine du {{week}}.",
+      "employee.shifts_freed": "Créneaux à pourvoir ({{count}}) : {{department}}, semaine du {{week}}.",
       "employee.clock_elsewhere": "{{name}} a pointé à {{establishment}}, sans y être affecté ni prévu.",
       "employee.clock_refused": "Un pointage de {{name}}, fait sans réseau, est refusé : son code n’a pas été accepté. Vérifiez sa journée dans les feuilles de temps.",
       "employee.clock_missing": "{{name}} devait arriver à {{time}} et n’a pas pointé.",
@@ -710,7 +714,11 @@
       "employee.sheets_waiting": "Feuilles de temps à valider : {{department}}, semaine du {{week}} ({{count}}).",
       "employee.pay_asked": "Un élément de paie attend votre accord.",
       "employee.pay_refused": "Un élément de paie que vous avez saisi a été refusé. Le motif est dans « Primes et retenues ».",
-      "employee.payroll_ending": "La période de paie finit le {{day}} : validez les feuilles de temps et répondez aux absences en attente."
+      "employee.payroll_ending": "La période de paie finit le {{day}} : validez les feuilles de temps et répondez aux absences en attente.",
+      "employee.deadline_certification": "{{name}} : la certification « {{label}} » expire le {{day}}.",
+      "employee.tasks_arrivee": "{{name}} arrive le {{day}} : tâches à faire ({{count}}). Voyez « Mon espace ».",
+      "employee.tasks_depart": "{{name}} part le {{day}} : tâches à faire ({{count}}). Voyez « Mon espace ».",
+      "employee.task_due": "{{name}} : « {{label}} » est à faire."
     }
   },
   "organisationStatus": {
@@ -8902,7 +8910,8 @@
       },
       "abandon": "Abandonner ce contrat",
       "abandonConfirm": "Le contrat reste au dossier, sans effet. Cette décision est définitive.",
-      "backToFile": "Revenir au dossier"
+      "backToFile": "Revenir au dossier",
+      "endDocument": "Imprimer le certificat de fin de contrat"
     },
     "papers": {
       "title": "Documents",
@@ -8933,7 +8942,7 @@
       "removeForGood": "Supprimer définitivement"
     },
     "deadlines": {
-      "help": "Fins d’essai, termes de contrat, permis et pièces qui expirent.",
+      "help": "Fins d’essai, termes de contrat, permis, pièces et certifications qui expirent.",
       "coming": "À venir",
       "missing": "À compléter",
       "noneComing": "Aucune échéance proche.",
@@ -8946,7 +8955,8 @@
         "essai": "Fin de l’essai",
         "terme": "Fin du contrat",
         "version_signee": "Version signée à joindre",
-        "sans_contrat": "Travaille sans contrat en cours"
+        "sans_contrat": "Travaille sans contrat en cours",
+        "certification": "Certification"
       }
     },
     "social": {
@@ -8992,7 +9002,11 @@
         "night_rate": "Heure de nuit : majoration (%)",
         "overtime_week_cap": "Dépassements : plafond par semaine (heures)",
         "overtime_year_cap": "Dépassements : plafond par an (heures)",
-        "recovery_hours_per_day": "Repos à récupérer : nombre d’heures d’un jour de repos travaillé qui donnent un jour"
+        "recovery_hours_per_day": "Repos à récupérer : nombre d’heures d’un jour de repos travaillé qui donnent un jour",
+        "notice_dismissal_days": "Préavis de licenciement (jours de calendrier)",
+        "notice_dismissal_days_per_year": "Préavis de licenciement : jours de plus par année de service",
+        "notice_resignation_days": "Préavis de démission (jours de calendrier)",
+        "notice_resignation_days_per_year": "Préavis de démission : jours de plus par année de service"
       },
       "themes": {
         "contrats": "Contrats",
@@ -9017,7 +9031,8 @@
         "stage": "Stage",
         "apprentissage": "Apprentissage",
         "avenant": "Avenant",
-        "attestation_emploi": "Attestation d’emploi"
+        "attestation_emploi": "Attestation d’emploi",
+        "fin_contrat": "Certificat de fin de contrat"
       }
     },
     "planning": {
@@ -9134,7 +9149,9 @@
       "showSalary": "Afficher mon salaire",
       "identity": "Mes données",
       "showPrivate": "Afficher mes données privées",
-      "correct": "Une donnée est fausse ? Demandez la correction au service des ressources humaines."
+      "correct": "Une donnée est fausse ? Demandez la correction au service des ressources humaines.",
+      "tasks": "Mes tâches",
+      "items": "Matériel à rendre"
     },
     "leave": {
       "mine": "Mes congés et absences",
@@ -9707,6 +9724,250 @@
         "montants": "Primes et retenues",
         "contrats": "Contrats et départs"
       }
+    },
+    "trainings": {
+      "help": "Qui est formé à quoi, et jusqu’à quand.",
+      "matrix": "Compétences",
+      "day": "Le",
+      "upToDate": "À jour pour",
+      "everyone": "Toutes les formations",
+      "working": "Seulement les personnes au planning ce jour",
+      "nobody": "Personne ne correspond à ces filtres.",
+      "nobodyTrained": "Personne n’est à jour pour cette formation avec ces filtres.",
+      "nothing": "Aucune certification enregistrée ni exigée.",
+      "states": {
+        "valable": "Valable",
+        "bientot": "Bientôt expirée",
+        "expiree": "Expirée",
+        "manquante": "Manquante"
+      },
+      "sessions": "Séances",
+      "newSession": "Prévoir une séance",
+      "noSession": "Aucune séance.",
+      "sessionStatuses": {
+        "prevue": "Prévue",
+        "tenue": "Tenue",
+        "annulee": "Annulée"
+      },
+      "noAttendee": "Aucun participant",
+      "absent": "{{name}} (absent)",
+      "hold": "Noter les présences",
+      "holdNamed": "Noter les présences : {{name}}",
+      "editNamed": "Modifier la séance : {{name}}",
+      "cancel": "Annuler la séance",
+      "cancelNamed": "Annuler la séance : {{name}}",
+      "needCatalogue": "Ajoutez d’abord une formation au catalogue.",
+      "training": "Formation",
+      "heldOn": "Date",
+      "trainer": "Formateur ou organisme",
+      "place": "Lieu (facultatif)",
+      "cost": "Coût (facultatif)",
+      "currency": "Devise",
+      "attendees": "Participants",
+      "holdHelp": "Cochez les personnes présentes : chacune reçoit son certificat, daté du jour de la séance.",
+      "present": "Présents",
+      "saveHold_one": "Clore la séance : {{count}} présent",
+      "saveHold_many": "Clore la séance : {{count}} présents",
+      "saveHold_other": "Clore la séance : {{count}} présents",
+      "catalogue": "Catalogue",
+      "catalogueHelp": "Les formations et certifications suivies, leur durée et les postes qui les exigent.",
+      "new": "Ajouter une formation",
+      "none": "Aucune formation. Ajoutez par exemple le secourisme ou la sécurité incendie.",
+      "name": "Nom",
+      "validMonths": "Validité en mois (vide : sans limite)",
+      "validFor_one": "Valable {{count}} mois",
+      "validFor_many": "Valable {{count}} mois",
+      "validFor_other": "Valable {{count}} mois",
+      "noLimit": "Sans limite de validité",
+      "needs": {
+        "alerte": "{{target}} : exigée, alerte au planning",
+        "blocage": "{{target}} : exigée, bloque le planning"
+      },
+      "require": "Exigences",
+      "requireNamed": "Exigences : {{name}}",
+      "requireHelp": "Alerte : le planning se publie avec un motif. Blocage : un nouveau créneau ne se publie pas sans certification valable. Un créneau déjà publié reste possible.",
+      "effects": {
+        "none": "Non exigée",
+        "alerte": "Alerte",
+        "blocage": "Blocage"
+      }
+    },
+    "certificates": {
+      "title": "Formations et certifications",
+      "add": "Ajouter un certificat",
+      "none": "Aucun certificat.",
+      "issuer": "Organisme",
+      "issuedOn": "Date du certificat",
+      "expiresOn": "Valable jusqu’au (vide : selon la formation)",
+      "file": "Fichier (facultatif)",
+      "attach": "Joindre le fichier",
+      "withdraw": "Retirer",
+      "withdrawNamed": "Retirer le certificat : {{name}}",
+      "withdrawn": "Retiré",
+      "reason": "Pourquoi ne vaut-il plus ?"
+    },
+    "items": {
+      "title": "Matériel remis",
+      "add": "Remettre un objet",
+      "help": "Badge, clés, téléphone, outils, uniforme : ce que la personne doit rendre.",
+      "helpLaundry": "Badge, clés, téléphone, outils. Les uniformes viennent de la Blanchisserie.",
+      "none": "Rien à rendre.",
+      "label": "Objet",
+      "reference": "Numéro ou repère (facultatif)",
+      "issuedOn": "Remis le",
+      "since": "Remis le {{date}}",
+      "closed": "Remis le {{start}}, clos le {{end}}",
+      "statuses": {
+        "remis": "À rendre",
+        "rendu": "Rendu",
+        "non_rendu": "Non rendu"
+      },
+      "close": "Retour",
+      "closeNamed": "Retour : {{name}}",
+      "outcome": "Résultat",
+      "closedOn": "Le",
+      "noteOptional": "Remarque (facultative)",
+      "why": "Pourquoi n’est-il pas rendu ?",
+      "noDeduction": "Aucune retenue n’est faite sur la paie. Une retenue se saisit à part, dans « Primes et retenues », avec son accord.",
+      "receipt": "Imprimer le bon à signer",
+      "uniform": "{{count}} × {{name}}",
+      "laundry": "Blanchisserie",
+      "byName": "reconnu au nom, à vérifier"
+    },
+    "journeys": {
+      "title": "Arrivée et départ",
+      "help": "Les tâches à faire avant qu’une personne commence, et avant qu’elle parte.",
+      "kinds": {
+        "arrivee": "Arrivées",
+        "depart": "Départs"
+      },
+      "none": {
+        "arrivee": "Aucune arrivée en cours.",
+        "depart": "Aucun départ en cours."
+      },
+      "noneClosed": "Aucune liste terminée.",
+      "noneHere": "Aucune arrivée ni départ en cours.",
+      "showClosed": "Montrer les listes terminées ou annulées",
+      "of": {
+        "arrivee": "Arrivée de {{name}}",
+        "depart": "Départ de {{name}}"
+      },
+      "day": {
+        "arrivee": "Premier jour le {{day}}",
+        "depart": "Dernier jour le {{day}}"
+      },
+      "statuses": {
+        "annonce": "Annoncé",
+        "en_cours": "En cours",
+        "termine": "Terminé",
+        "annule": "Annulé"
+      },
+      "progress": "{{done}} sur {{total}} tâches",
+      "late_one": "{{count}} en retard",
+      "late_many": "{{count}} en retard",
+      "late_other": "{{count}} en retard",
+      "startArrival": "Ouvrir une arrivée",
+      "open": "Ouvrir la liste",
+      "firstDay": "Premier jour",
+      "openFile": "Ouvrir le dossier",
+      "status": "État",
+      "closedBy": "Clos par",
+      "cancelArrival": "Annuler cette liste",
+      "cancelConfirm": "La liste se ferme sans être terminée. Le contrat et les affectations ne changent pas.",
+      "cancelNow": "Annuler la liste",
+      "tasks": "Tâches",
+      "addTask": "Ajouter une tâche",
+      "task": "Tâche",
+      "dueOn": "À faire le",
+      "noTask": "Aucune tâche. Ajoutez-en ici, ou préparez des tâches types dans les réglages RH.",
+      "owner": "Qui s’en charge",
+      "person": "Personne",
+      "owners": {
+        "rh": "Service RH",
+        "chef": "Chef de service",
+        "personne": "Personne désignée"
+      },
+      "due": "Pour le {{date}}",
+      "by": "par {{name}}",
+      "done": "Fait",
+      "waived": "Non fait",
+      "overdue": "En retard",
+      "do": "C’est fait",
+      "doNamed": "C’est fait : {{name}}",
+      "waive": "Ne pas faire",
+      "waiveNamed": "Ne pas faire : {{name}}",
+      "saveWaive": "Écarter la tâche",
+      "whyWaive": "Pourquoi cette tâche ne sera-t-elle pas faite ?",
+      "reopen": "Rouvrir",
+      "reopenNamed": "Rouvrir : {{name}}"
+    },
+    "departure": {
+      "prepare": "Préparer un départ",
+      "help": "Le départ met fin à tous les contrats et à toutes les affectations de la personne. Pour quitter une seule société, enregistrez la fin depuis le contrat.",
+      "lastDay": "Dernier jour de travail",
+      "announcedOn": "Annoncé le",
+      "access": "Accès au logiciel",
+      "accessEnds": {
+        "fin_journee": "S’arrête à la fin du dernier jour",
+        "immediat": "S’arrête tout de suite"
+      },
+      "see": "Voir les effets",
+      "effects": "Ce que change un départ le {{day}}",
+      "save": "Enregistrer le départ du {{day}}",
+      "noNoticeRule": "Préavis : aucune règle n’est validée dans le profil social. Vérifiez la durée avec votre juriste.",
+      "notice_one": "Préavis selon le profil social : {{count}} jour, donc pas avant le {{day}}.",
+      "notice_many": "Préavis selon le profil social : {{count}} jours, donc pas avant le {{day}}.",
+      "notice_other": "Préavis selon le profil social : {{count}} jours, donc pas avant le {{day}}.",
+      "contracts": "Le contrat prend fin : {{names}}.",
+      "noContract": "Aucun contrat en cours.",
+      "shifts_one": "{{count}} créneau publié est libéré.",
+      "shifts_many": "{{count}} créneaux publiés sont libérés.",
+      "shifts_other": "{{count}} créneaux publiés sont libérés.",
+      "leaves_one": "{{count}} absence est annulée ou raccourcie.",
+      "leaves_many": "{{count}} absences sont annulées ou raccourcies.",
+      "leaves_other": "{{count}} absences sont annulées ou raccourcies.",
+      "accountEnds": {
+        "fin_journee": "L’accès au logiciel s’arrête à la fin du dernier jour.",
+        "immediat": "L’accès au logiciel s’arrête dès l’enregistrement."
+      },
+      "balance": "Solde à transmettre à la paie, {{counter}} : {{days}} j.",
+      "lastAdmin": "C’est le dernier administrateur de l’organisation : nommez-en un autre avant d’enregistrer ce départ.",
+      "leads": "Cette personne dirige : {{names}}. Désignez un autre chef dans les réglages RH.",
+      "toReturn": "Matériel à rendre",
+      "change": "Modifier",
+      "cancel": "Annuler le départ",
+      "cancelConfirm": "Le contrat, les affectations et l’accès au logiciel reprennent comme avant. Les créneaux libérés et les absences annulées sont à refaire.",
+      "cancelNow": "Annuler ce départ",
+      "complete": "Terminer le départ",
+      "completeConfirm": "Le départ se termine et le dossier est archivé.",
+      "completeNow": "Terminer et archiver",
+      "tasksLeft_one": "{{count}} tâche reste à faire ou à écarter avant de terminer.",
+      "tasksLeft_many": "{{count}} tâches restent à faire ou à écarter avant de terminer.",
+      "tasksLeft_other": "{{count}} tâches restent à faire ou à écarter avant de terminer."
+    },
+    "steps": {
+      "title": "Tâches d’arrivée et de départ",
+      "help": "Ces tâches s’ajoutent à chaque arrivée (à la signature du premier contrat) et à chaque départ. Un changement ne touche pas les listes déjà ouvertes.",
+      "kinds": {
+        "arrivee": "À l’arrivée",
+        "depart": "Au départ"
+      },
+      "adopt": "Reprendre les tâches proposées",
+      "adoptNamed": "Reprendre les tâches proposées : {{name}}",
+      "add": "Ajouter une tâche",
+      "addNamed": "Ajouter une tâche : {{name}}",
+      "none": "Aucune tâche.",
+      "offset": "Jours après cette date (négatif : avant)",
+      "sameDay": {
+        "arrivee": "le premier jour",
+        "depart": "le dernier jour"
+      },
+      "before_one": "{{count}} jour avant",
+      "before_many": "{{count}} jours avant",
+      "before_other": "{{count}} jours avant",
+      "after_one": "{{count}} jour après",
+      "after_many": "{{count}} jours après",
+      "after_other": "{{count}} jours après"
     }
   }
 }

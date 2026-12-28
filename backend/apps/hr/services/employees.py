@@ -8,7 +8,7 @@ from apps.core.services import audit, files, images
 from apps.socle.services import customers
 
 from ..models import Assignment, Contract, Department, Employee, EmployeeCounter, ListStatus
-from . import assignments, common, private, scope
+from . import assignments, common, leaving, private, scope
 
 NUMBER_TAKEN = "Ce matricule est déjà pris."
 
@@ -179,6 +179,7 @@ def set_archived(employee_id, *, expected_version, archived) -> Employee:
     with transaction.atomic():
         employee = common.locked(Employee, employee_id, expected_version)
         if archived:
+            leaving.refuse(employee_id)
             if scope.live(employee.assignments.all(), common.today()).exists():
                 raise Refused(
                     "Terminez d'abord les affectations de ce salarié.", code="AFFECTATION_EN_COURS"

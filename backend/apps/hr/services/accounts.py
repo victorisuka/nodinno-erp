@@ -8,7 +8,7 @@ from apps.core.services import accounts as core_accounts
 from apps.core.services import audit
 
 from ..models import Employee
-from . import assignments, common
+from . import assignments, common, leaving
 
 
 def free():
@@ -51,6 +51,7 @@ def link(employee_id, *, expected_version, membership_id) -> Employee:
     """Lier un compte existant ; vide : le détacher, sans toucher à ses droits."""
     with transaction.atomic():
         employee = common.open_file(employee_id, expected_version)
+        leaving.refuse(employee_id)
         if membership_id is not None and membership_id != employee.membership_id:
             member = Membership.objects.filter(pk=membership_id).first()
             if member is None or member.status not in (
@@ -66,6 +67,7 @@ def invite(employee_id, *, expected_version, email) -> Employee:
     """Invitation par e-mail, sans aucun rôle : l'administrateur les donne ensuite."""
     with transaction.atomic():
         employee = common.open_file(employee_id, expected_version)
+        leaving.refuse(employee_id)
         if employee.membership_id:
             raise Refused("Ce salarié a déjà un compte.", code="COMPTE_DEJA_LIE")
         member = core_accounts.invite(

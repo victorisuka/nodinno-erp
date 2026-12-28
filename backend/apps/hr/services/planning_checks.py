@@ -7,8 +7,10 @@ l'écran dit que rien n'a été contrôlé.
 
 import datetime
 
-from ..models import ContractKind, Shift
-from . import contracts, planning, social
+from django.utils import timezone
+
+from ..models import ContractKind, Shift, TrainingRequirement
+from . import contracts, planning, social, trainings
 
 BLOCK, ALERT, WARN = LEVELS = ("blocage", "alerte", "avertissement")
 DAY = planning.DAY
@@ -93,6 +95,7 @@ class _Review:
             self.weekly_rest(employee, every)
             if week:
                 self.week_length(employee, every, week)
+        self.certificates()
         self.daily_workers()
         self.coverage()
         order = {level: rank for rank, level in enumerate(LEVELS)}
@@ -168,6 +171,36 @@ class _Review:
         if extra > 0:
             text = f"{employee} : {_hours(planned)} prévues, dont {_hours(extra)} au-delà de "
             self.add("SEMAINE_LONGUE", WARN, f"{text}{hours} h.", employee)
+
+    def certificates(self) -> None:
+        """Certifications exigées par la fonction ou le service (RG-FOR-01) : un créneau déjà
+        commencé n'est pas concerné ; un créneau déjà publié tel quel ne bloque pas les autres."""
+        needs = trainings.Needs()
+        if not needs.rows:
+            return
+        now, held, found = timezone.now(), trainings.Held(self.staff), {}
+        known = set(
+            Shift.objects.filter(
+                in_force=True, schedule__department=self.department, schedule__week=self.first
+            ).values_list("employee_id", "position_id", "starts_at", "ends_at")
+        )
+        for shift in self.shifts:
+            if shift.employee_id is None or shift.starts_at <= now:
+                continue
+            asked = needs.of(shift.position_id, self.department.pk)
+            for training, effect in asked.items():
+                if held.on(shift.employee_id, training.pk, shift.work_date):
+                    continue
+                same = (shift.employee_id, shift.position_id, shift.starts_at, shift.ends_at)
+                block = effect == TrainingRequirement.Effect.BLOCK and same not in known
+                key = (shift.employee_id, training)
+                found[key] = (*found.get(key, ()), (shift.work_date, block))
+        for (employee_id, training), days in found.items():
+            employee = self.staff[employee_id]
+            day = min(day for day, _ in days)
+            level = BLOCK if any(block for _, block in days) else ALERT
+            text = f"{employee} n'a pas la certification « {training} » le {day}."
+            self.add("CERTIFICATION_MANQUANTE", level, text, employee, day)
 
     def daily_workers(self) -> None:
         """Journaliers : jours prévus sur deux mois (3.5)."""

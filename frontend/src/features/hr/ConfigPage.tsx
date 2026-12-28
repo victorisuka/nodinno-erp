@@ -5,6 +5,7 @@ import { useHereQuery, useOrgMutation } from '@/features/admin/api'
 import { Select } from '@/features/admin/shared'
 import { AbsenceTypes, Holidays } from './AbsenceConfig'
 import { ClockTerminals } from './ClockConfig'
+import { JourneyStepsConfig } from './JourneyConfig'
 import type { Department, Option, Position } from './model'
 import { PayrollCodes, PayrollRubrics } from './PayrollConfig'
 import { HrPage } from './shared'
@@ -23,6 +24,7 @@ export function HrConfigPage() {
       <Holidays />
       <PayrollRubrics />
       <PayrollCodes />
+      <JourneyStepsConfig />
       <Templates />
     </HrPage>
   )

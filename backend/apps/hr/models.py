@@ -418,6 +418,7 @@ class DocumentTemplate(TenantModel):
         APPRENTICE = "apprentissage"
         AMENDMENT = "avenant"
         EMPLOYMENT = "attestation_emploi"
+        END = "fin_contrat"
 
     country = models.CharField(max_length=2)
     target = models.CharField(max_length=20, choices=Target)
@@ -451,6 +452,8 @@ class DeadlineNotice(TenantModel):
         SHEETS = "feuilles"
         # Période de paie qui finit dans trois jours.
         PAYROLL = "paie"
+        CERTIFICATE = "certification"
+        TASK = "tache"
 
     kind = models.CharField(max_length=20, choices=Kind)
     object_id = models.UUIDField()
@@ -1278,3 +1281,292 @@ class PayrollExport(TenantModel):
 
     def __str__(self):
         return self.name
+
+
+# Formations, matériel, arrivées et départs (section 8).
+
+
+class Training(TenantModel):
+    """Formation ou certification suivie par l'organisation ; l'ERP n'en fournit aucune."""
+
+    name = models.CharField(max_length=120)
+    valid_months = models.PositiveSmallIntegerField(null=True, blank=True)  # Vide : sans limite.
+    status = models.CharField(max_length=20, choices=ListStatus, default=ListStatus.ACTIVE)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("training"),
+            models.UniqueConstraint(
+                "organisation",
+                models.functions.Lower("name"),
+                condition=Q(status="actif"),
+                name="hr_training_name",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class TrainingRequirement(TenantModel):
+    """Fonction ou service qui exige une certification, et son effet sur le planning."""
+
+    class Effect(models.TextChoices):
+        ALERT = "alerte"
+        BLOCK = "blocage"
+
+    training = models.ForeignKey(Training, on_delete=models.CASCADE, related_name="requirements")
+    position = models.ForeignKey(
+        Position, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    department = models.ForeignKey(
+        Department, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    effect = models.CharField(max_length=10, choices=Effect)
+
+    class Meta:
+        constraints = [
+            org_id("training_requirement"),
+            models.CheckConstraint(
+                condition=Q(position__isnull=True) ^ Q(department__isnull=True),
+                name="hr_training_requirement_target",
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "training", "position", "department"],
+                nulls_distinct=False,
+                name="hr_training_requirement_once",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.training_id} {self.effect}"
+
+
+class TrainingSession(TenantModel):
+    """Séance d'une formation : date, formateur, lieu, coût saisi et participants."""
+
+    class Status(models.TextChoices):
+        PLANNED = "prevue"
+        HELD = "tenue"
+        CANCELLED = "annulee"
+
+    training = models.ForeignKey(Training, on_delete=models.PROTECT, related_name="sessions")
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    held_on = models.DateField()
+    trainer = models.CharField(max_length=150)
+    place = models.CharField(max_length=150, blank=True)
+    # Pour mémoire : HR ne crée aucune écriture.
+    cost = models.DecimalField(max_digits=16, decimal_places=2, null=True, blank=True)
+    currency = models.CharField(max_length=3, blank=True)
+    status = models.CharField(max_length=20, choices=Status, default=Status.PLANNED)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("training_session"),
+            models.CheckConstraint(
+                condition=Q(cost__isnull=True, currency="") | (Q(cost__gte=0) & ~Q(currency="")),
+                name="hr_training_session_cost",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.training_id} {self.held_on}"
+
+
+class TrainingAttendee(TenantModel):
+    session = models.ForeignKey(TrainingSession, on_delete=models.CASCADE, related_name="people")
+    employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="+")
+    present = models.BooleanField(null=True, blank=True)  # Vide : la séance n'a pas eu lieu.
+
+    class Meta:
+        constraints = [
+            org_id("training_attendee"),
+            models.UniqueConstraint(
+                fields=["organisation", "session", "employee"], name="hr_training_attendee_once"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.session_id} {self.employee_id}"
+
+
+class Certificate(TenantModel):
+    """Certification obtenue. Un renouvellement est une nouvelle ligne (RG-FOR-02) ; une erreur se
+    retire avec un motif."""
+
+    employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="certificates")
+    training = models.ForeignKey(Training, on_delete=models.PROTECT, related_name="+")
+    session = models.ForeignKey(
+        TrainingSession, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    issued_on = models.DateField()
+    expires_on = models.DateField(null=True, blank=True)  # Dernier jour compris.
+    issuer = models.CharField(max_length=150)
+    file = models.ForeignKey(
+        StoredFile, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    withdrawn_reason = models.CharField(max_length=300, blank=True)
+    added_by = person()
+
+    class Meta:
+        constraints = [
+            org_id("certificate"),
+            models.CheckConstraint(
+                condition=Q(expires_on__isnull=True) | Q(expires_on__gte=models.F("issued_on")),
+                name="hr_certificate_dates",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.employee_id} {self.issued_on}"
+
+
+class IssuedItem(TenantModel):
+    """Badge, clés, téléphone, outil remis à une personne. Un objet non rendu ne crée aucune
+    retenue (RG-SAL-06)."""
+
+    class Status(models.TextChoices):
+        HELD = "remis"
+        RETURNED = "rendu"
+        MISSING = "non_rendu"
+
+    employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="items")
+    label = models.CharField(max_length=120)
+    reference = models.CharField(max_length=80, blank=True)
+    issued_on = models.DateField()
+    issued_by = person()
+    status = models.CharField(max_length=20, choices=Status, default=Status.HELD)
+    closed_on = models.DateField(null=True, blank=True)
+    closed_by = person(null=True, blank=True)
+    note = models.CharField(max_length=300, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("issued_item"),
+            models.CheckConstraint(
+                condition=Q(status="remis", closed_on__isnull=True)
+                | (~Q(status="remis") & Q(closed_on__gte=models.F("issued_on"))),
+                name="hr_issued_item_closed",
+            ),
+        ]
+
+    def __str__(self):
+        return self.label
+
+
+class JourneyKind(models.TextChoices):
+    ARRIVAL = "arrivee"
+    DEPARTURE = "depart"
+
+
+class TaskOwner(models.TextChoices):
+    HR = "rh"
+    CHIEF = "chef"  # Celui du service de la personne, lu le jour même.
+    PERSON = "personne"
+
+
+class JourneyStep(TenantModel):
+    """Tâche type d'une arrivée ou d'un départ, pour toutes les fonctions ou une seule (8.3)."""
+
+    kind = models.CharField(max_length=10, choices=JourneyKind)
+    position = models.ForeignKey(
+        Position, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    label = models.CharField(max_length=200)
+    owner = models.CharField(max_length=10, choices=TaskOwner)
+    assignee = models.ForeignKey(
+        Employee, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    # Jours avant (négatif) ou après le premier ou le dernier jour de travail.
+    offset_days = models.SmallIntegerField(default=0)
+    status = models.CharField(max_length=20, choices=ListStatus, default=ListStatus.ACTIVE)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("journey_step"),
+            models.CheckConstraint(
+                condition=Q(owner="personne", assignee__isnull=False)
+                | (~Q(owner="personne") & Q(assignee__isnull=True)),
+                name="hr_journey_step_owner",
+            ),
+        ]
+
+    def __str__(self):
+        return self.label
+
+
+class Journey(TenantModel):
+    """Arrivée ou départ d'une personne, avec ses tâches (11.2). Un départ vaut pour toute
+    l'organisation : quitter une seule société se fait depuis le contrat."""
+
+    class Status(models.TextChoices):
+        ANNOUNCED = "annonce"  # Départ dont le dernier jour n'est pas passé.
+        RUNNING = "en_cours"
+        DONE = "termine"
+        CANCELLED = "annule"
+
+    class Access(models.TextChoices):
+        LAST_DAY = "fin_journee"
+        NOW = "immediat"
+
+    kind = models.CharField(max_length=10, choices=JourneyKind)
+    employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="journeys")
+    contract = models.ForeignKey(
+        Contract, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    day = models.DateField()  # Premier ou dernier jour de travail.
+    status = models.CharField(max_length=20, choices=Status)
+    reason = models.CharField(max_length=20, choices=Contract.EndReason, blank=True)
+    announced_on = models.DateField(null=True, blank=True)
+    access = models.CharField(max_length=20, choices=Access, blank=True)
+    # Ce qu'une annulation remet : fins de contrat et d'affectation, fin d'accès, arrivée.
+    restore = models.JSONField(default=dict, blank=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+    closed_by = person(null=True, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("journey"),
+            models.UniqueConstraint(
+                fields=["organisation", "employee", "kind"],
+                condition=Q(status__in=("annonce", "en_cours")),
+                name="hr_journey_one_open",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.kind} {self.day}"
+
+
+class JourneyTask(TenantModel):
+    journey = models.ForeignKey(Journey, on_delete=models.PROTECT, related_name="tasks")
+    label = models.CharField(max_length=200)
+    owner = models.CharField(max_length=10, choices=TaskOwner)
+    assignee = models.ForeignKey(
+        Employee, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    due_on = models.DateField()
+    offset_days = models.SmallIntegerField(null=True, blank=True)  # Vide : date fixée à la main.
+    closed_at = models.DateTimeField(null=True, blank=True)
+    closed_by = person(null=True, blank=True)
+    # Rempli : la tâche n'est pas faite, et voici pourquoi (RG-SAL-05).
+    waived_reason = models.CharField(max_length=300, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("journey_task"),
+            models.CheckConstraint(
+                condition=Q(owner="personne", assignee__isnull=False)
+                | (~Q(owner="personne") & Q(assignee__isnull=True)),
+                name="hr_journey_task_owner",
+            ),
+        ]
+
+    def __str__(self):
+        return self.label

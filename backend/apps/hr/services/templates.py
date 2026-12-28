@@ -33,11 +33,23 @@ KINDS = {
     "stage": "Stage",
     "apprentissage": "Apprentissage",
 }
+ENDINGS = {
+    "terme": "arrivée du terme",
+    "demission": "démission",
+    "licenciement": "licenciement",
+    "commun_accord": "commun accord",
+    "fin_essai": "fin de la période d'essai",
+    "retraite": "retraite",
+    "deces": "décès",
+}
 FREQUENCIES = {"mois": "mois", "semaine": "semaine", "jour": "jour", "heure": "heure"}
 
 
+MORE = {Target.AMENDMENT: AMENDMENT, Target.END: ("fin", "motif_fin")}
+
+
 def fields(target) -> tuple:
-    return GENERAL + TERMS + PERSONAL + (AMENDMENT if target == Target.AMENDMENT else ())
+    return GENERAL + TERMS + PERSONAL + MORE.get(target, ())
 
 
 def used(body) -> set[str]:
@@ -141,6 +153,8 @@ def fill(template, contract, version) -> str:
         "categorie": version.category,
         "heures": _number(version.weekly_hours),
         "jours": _number(version.weekly_days),
+        "fin": _day(contracts.last_day(contract)),
+        "motif_fin": ENDINGS.get(contract.end_reason, ""),
     }
     if version.number > 1:
         before = contract.versions.select_related("position").get(number=version.number - 1)

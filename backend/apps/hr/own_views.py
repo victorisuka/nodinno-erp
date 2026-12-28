@@ -19,9 +19,21 @@ from .contract_views import (
     HrSalaryShownSerializer,
     sent,
 )
-from .models import Employee, EmployeeBank, EmployeeDocument
+from .models import Employee, EmployeeBank, EmployeeDocument, IssuedItem, JourneyKind, JourneyTask
 from .planning_views import CLOCK, HrShiftSerializer, shift_shown
-from .services import assignments, bank, common, contracts, own, papers, planning, private
+from .services import (
+    assignments,
+    bank,
+    common,
+    contracts,
+    journeys,
+    own,
+    papers,
+    planning,
+    private,
+    trainings,
+)
+from .training_views import TrainingVersionInput, certificate_file
 from .views import EmployeePlaceSerializer, EmployeePrivateSerializer, asked, place_shown
 
 own_headers = extend_schema(
@@ -63,6 +75,31 @@ class OwnBankSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=EmployeeBank.Status.choices)
 
 
+class OwnCertificateSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    training = serializers.CharField(source="training.name")
+    issued_on = serializers.DateField()
+    expires_on = serializers.DateField(allow_null=True)
+    has_file = serializers.BooleanField(source="file_id")
+
+
+class OwnItemSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    label = serializers.CharField()
+    reference = serializers.CharField()
+    issued_on = serializers.DateField()
+
+
+class OwnTaskSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    label = serializers.CharField()
+    kind = serializers.ChoiceField(source="journey.kind", choices=JourneyKind.choices)
+    employee = serializers.CharField(source="journey.employee")
+    day = serializers.DateField(source="journey.day")
+    due_on = serializers.DateField()
+    version = serializers.IntegerField()
+
+
 class OwnFileSerializer(serializers.Serializer):
     name = serializers.CharField()
     number = serializers.CharField(help_text="Matricule")
@@ -74,6 +111,9 @@ class OwnFileSerializer(serializers.Serializer):
     contracts = OwnContractSerializer(many=True)
     documents = OwnDocumentSerializer(many=True)
     bank = OwnBankSerializer(many=True)
+    certificates = OwnCertificateSerializer(many=True)
+    items = OwnItemSerializer(many=True, help_text="Matériel à rendre")
+    tasks = OwnTaskSerializer(many=True, help_text="Tâches confiées pour une arrivée, un départ")
 
 
 class OwnSpaceSerializer(serializers.Serializer):
@@ -164,6 +204,9 @@ class OwnSpaceView(OwnView):
                 ],
                 "contracts": own.signed_contracts(me).order_by("-starts_on"),
                 "documents": own.documents(me),
+                "certificates": trainings.of_person(me),
+                "items": me.items.filter(status=IssuedItem.Status.HELD).order_by("issued_on"),
+                "tasks": journeys.of_member(me.membership_id),
                 "bank": bank.rows(me).filter(
                     status__in=(EmployeeBank.Status.ACTIVE, EmployeeBank.Status.PENDING)
                 ),
@@ -270,3 +313,31 @@ class OwnSalaryView(OwnView):
     def post(self, request, pk):
         row = own.terms(self.me(), pk)
         return Response(HrSalaryShownSerializer({"salary": contracts.salary(row)}).data)
+
+
+@own_headers
+class OwnTaskView(OwnView):
+    """« C'est fait. »"""
+
+    required = {"POST": None}
+
+    @extend_schema(request=TrainingVersionInput, responses={204: None})
+    def post(self, request, pk):
+        mine = {task.pk for task in journeys.of_member(self.me().membership_id)}
+        if pk not in mine:
+            raise JourneyTask.DoesNotExist
+        version = TrainingVersionInput(data=request.data)
+        version.is_valid(raise_exception=True)
+        journeys.settle(
+            self.rights, pk, expected_version=version.validated_data["version"], done=True
+        )
+        return Response(status=204)
+
+
+@own_headers
+class OwnCertificateFileView(OwnView):
+    required = {"GET": None}
+
+    @extend_schema(responses={(200, "application/pdf"): OpenApiTypes.BINARY, 204: None})
+    def get(self, request, pk):
+        return certificate_file(self.me().certificates.select_related("file").get(pk=pk))

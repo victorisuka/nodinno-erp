@@ -70,6 +70,7 @@ class UserSerializer(serializers.Serializer):
     local_username = serializers.CharField(allow_null=True)
     job_title = serializers.CharField()
     status = serializers.ChoiceField(choices=Membership.Status.values)
+    access_ends_at = serializers.DateTimeField(allow_null=True)
 
 
 class AssignmentInput(serializers.Serializer):
@@ -190,6 +191,7 @@ def user_rows(memberships):
             "local_username": m.local_username,
             "job_title": m.job_title,
             "status": m.status,
+            "access_ends_at": m.valid_to,
         }
         for m in memberships
     ]

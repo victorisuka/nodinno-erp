@@ -460,6 +460,7 @@ _DIRECTOR = [
     "leave_request.approve",
     "timesheet.validate",
     "payroll_item.approve",
+    "training.view",
 ]
 
 _ACCOUNTANT = [
@@ -585,7 +586,9 @@ _ACCOUNTANT = [
 # 65 : absences (les mêmes) ; compteurs de congé (Responsable RH).
 # 66 : feuilles de temps (les mêmes) ; corriger un pointage (Responsable RH, Chef de service).
 # 67 : paie. Le Responsable RH saisit primes et retenues, clôture et exporte ; le Directeur accorde.
-TEMPLATE_VERSION = 67
+# 68 : formations et matériel. Le Responsable RH les tient ; un Chef de service lit les certificats
+# de son équipe et remet le matériel.
+TEMPLATE_VERSION = 68
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -920,6 +923,9 @@ TEMPLATES = {
             "payroll_item.create",
             "payroll_period.close",
             "payroll_period.export",
+            "training.view",
+            "training.manage",
+            "issued_item.manage",
             "hr_config.manage",
         ],
     ),
@@ -935,6 +941,8 @@ TEMPLATES = {
             "leave_request.approve",
             "time_entry.create_manual",
             "timesheet.validate",
+            "training.view",
+            "issued_item.manage",
         ],
     ),
     # Ni folio ni identité du client (RG-HSK-04).

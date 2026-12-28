@@ -13,7 +13,7 @@ export function DeadlinesPage() {
   const dated = list.data?.filter((d) => d.due_on) ?? []
   const missing = list.data?.filter((d) => !d.due_on) ?? []
   const where = (d: Deadline) => (d.contract_id ? `/contrats-travail/${d.contract_id}` : `/salaries/${d.employee_id}`)
-  const what = (d: Deadline) => (d.kind === 'document' ? t(`hr.papers.categories.${d.category as 'autre'}`) : t(`hr.deadlines.kinds.${d.kind}`))
+  const what = (d: Deadline) => (d.kind === 'certification' ? d.label : d.kind === 'document' ? t(`hr.papers.categories.${d.category as 'autre'}`) : t(`hr.deadlines.kinds.${d.kind}`))
   const block = (title: string, rows: Deadline[], empty: string) => (
     <section className="space-y-3">
       <CardTitle>{title}</CardTitle>

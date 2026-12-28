@@ -1506,10 +1506,39 @@ def _staff(kind):
                     "starts_on": date(2026, 1, 1),
                 },
             )
-            if kind in ("document", "terms"):  # Lus aussi depuis « Mon espace ».
+            if kind in ("item", "holder"):
+                from apps.hr.services import items
+
+                row = items.issue(employee.pk, label="Badge", issued_on=date(2026, 1, 5))
+                return [row.pk if kind == "item" else employee.pk]
+            if kind in ("step", "journey", "task"):
+                from apps.hr.services import journeys
+
+                row = journeys.add_step(kind="arrivee", label="Dossier", owner="rh")
+                if kind == "step":
+                    return [row.pk]
+                row = journeys.arrive(employee.pk, date(2026, 1, 1))
+                return [row.pk if kind == "journey" else row.tasks.get().pk]
+            if kind in ("document", "terms", "certificate"):  # Lus aussi depuis « Mon espace ».
                 from apps.hr.services import accounts
 
                 accounts.link(employee.pk, expected_version=1, membership_id=tenant.membership.pk)
+            if kind in ("training", "session", "certificate"):
+                from apps.hr.services import trainings
+
+                training = trainings.create(name="Secourisme")
+                day = date(2026, 1, 5)
+                if kind == "session":
+                    held = rights.for_membership(tenant.membership.pk)
+                    values = {"held_on": day, "trainer": "Pompiers"}
+                    place = tenant.establishment.pk
+                    row = trainings.plan(held, place, training_id=training.pk, **values)
+                    return [row.pk]
+                if kind == "certificate":
+                    training = trainings.certify(
+                        employee.pk, training_id=training.pk, issued_on=day, issuer="Pompiers"
+                    )
+                return [training.pk]
             if kind == "assignment":
                 return [employee.assignments.get().pk]
             if kind == "bank":
@@ -1602,7 +1631,7 @@ def _staff(kind):
 
                 values = {"value": 18, "valid_from": date(2026, 1, 1), "source": "Essai"}
                 return [social.add(code="min_age", **values).pk]
-            if kind in ("contract", "running", "terms"):
+            if kind in ("contract", "running", "terms", "ended"):
                 from apps.hr.services import contracts, templates
 
                 row = contracts.prepare(
@@ -1618,8 +1647,11 @@ def _staff(kind):
                     contracts.sign(
                         row.pk, expected_version=1, signed_on=date(2026, 1, 1), override_reason="x"
                     )
-                    for target in ("duree_indeterminee", "attestation_emploi"):
+                    for target in ("duree_indeterminee", "attestation_emploi", "fin_contrat"):
                         templates.save(target=target, title="Modèle", body="{{salarie}}")
+                if kind == "ended":
+                    values = {"ended_on": date(2026, 1, 9), "end_reason": "demission"}
+                    contracts.terminate(row.pk, expected_version=2, **values)
                 return [row.versions.get().pk if kind == "terms" else row.pk]
             return [employee.pk]
 
@@ -1757,6 +1789,85 @@ CLIENT_ROUTES = {
     "hr-payroll-item-stop": (_staff("pay"), {"post": {"version": 1, "ends_on": "2026-02-01"}}),
     "hr-payroll-item-cancel": (_staff("pay"), {"post": {"version": 1, "reason": "x"}}),
     "hr-payroll-item-file": (_staff("pay"), {"get": None}),
+    "hr-training-list": (None, {"get": None, "post": None}),
+    "hr-training-options": (None, {"get": None}),
+    "hr-training": (_staff("training"), {"put": {"version": 1, "name": "x"}}),
+    "hr-training-requirements": (
+        _staff("training"),
+        {"put": {"version": 1, "requirements": []}},
+    ),
+    "hr-training-session-list": (None, {"get": None, "post": None}),
+    "hr-training-session": (
+        _staff("session"),
+        {
+            "put": {
+                "version": 1,
+                "held_on": "2026-01-05",
+                "trainer": "x",
+                "employee_ids": [],
+            }
+        },
+    ),
+    "hr-training-session-hold": (
+        _staff("session"),
+        {"post": {"version": 1, "present_ids": []}},
+    ),
+    "hr-training-session-cancel": (_staff("session"), {"post": {"version": 1}}),
+    "hr-skills-matrix": (None, {"get": None}),
+    "hr-certificate-list": (_staff("employee"), {"get": None, "post": {}}),
+    "hr-certificate-file": (_staff("certificate"), {"get": None, "post": {}}),
+    "hr-certificate-withdraw": (_staff("certificate"), {"post": {"reason": "x"}}),
+    "hr-item-list": (
+        _staff("employee"),
+        {"get": None, "post": {"label": "x", "issued_on": "2026-01-05"}},
+    ),
+    "hr-item-receipt": (_staff("holder"), {"get": None}),
+    "hr-item-close": (
+        _staff("item"),
+        {"post": {"version": 1, "returned": True, "closed_on": "2026-01-06"}},
+    ),
+    "hr-contract-end-document": (_staff("ended"), {"get": None}),
+    "hr-journey-step-list": (None, {"get": None, "post": None}),
+    "hr-journey-step-adopt": (None, {"post": None}),
+    "hr-journey-step": (
+        _staff("step"),
+        {"put": {"version": 1, "label": "x", "owner": "rh", "offset_days": 0}},
+    ),
+    "hr-journey-list": (None, {"get": None}),
+    "hr-journey": (
+        _staff("journey"),
+        {
+            "get": None,
+            "put": {
+                "version": 1,
+                "day": "2026-01-05",
+                "reason": "demission",
+                "access": "fin_journee",
+            },
+        },
+    ),
+    "hr-journey-cancel": (_staff("journey"), {"post": {"version": 1}}),
+    "hr-journey-complete": (_staff("journey"), {"post": {"version": 1}}),
+    "hr-journey-task-list": (
+        _staff("journey"),
+        {"post": {"label": "x", "owner": "rh", "due_on": "2026-01-05"}},
+    ),
+    "hr-journey-task": (_staff("task"), {"post": {"version": 1, "done": True}}),
+    "hr-employee-arrival": (_staff("employee"), {"post": {"day": "2026-01-05"}}),
+    "hr-employee-departure": (
+        _staff("employee"),
+        {
+            "get": None,
+            "post": {
+                "day": "2026-01-05",
+                "reason": "demission",
+                "announced_on": "2026-01-01",
+                "access": "fin_journee",
+            },
+        },
+    ),
+    "hr-own-task": (_staff("task"), {"post": {"version": 1}}),
+    "hr-own-certificate": (_staff("certificate"), {"get": None}),
     "hr-own-time": (None, {"get": None}),
     "hr-own-dispute": (None, {"post": None}),
     "hr-own-clock-code": (None, {"post": None}),
@@ -3005,6 +3116,11 @@ FILTERS = {
 }
 # Filtres obligatoires sans objet propre à l'organisation.
 QUERIES = {
+    "hr-employee-departure": {
+        "day": "2026-01-05",
+        "reason": "demission",
+        "announced_on": "2026-01-01",
+    },
     "hr-schedule-list": {"week": "2026-01-05"},
     "events-calendar": {"start": "2090-03-08", "end": "2090-03-08"},
     "events-availability": {"starts_at": "2090-03-08T18:00", "ends_at": "2090-03-08T23:00"},

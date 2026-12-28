@@ -4,15 +4,29 @@ import datetime
 
 from django.db import transaction
 
-from apps.core.services import modules, notifications, parameters
+from apps.core.services import domain_events, modules, notifications, parameters
 
-from ..models import Contract, DeadlineNotice, Employee, EmployeeDocument, ListStatus
-from . import assignments, common, contracts, scope
+from ..models import (
+    Certificate,
+    Contract,
+    DeadlineNotice,
+    Employee,
+    EmployeeDocument,
+    ListStatus,
+)
+from . import assignments, common, contracts, scope, trainings
 
 Kind = DeadlineNotice.Kind
 SETTINGS = ("hr.alert_first_days", "hr.alert_second_days", "hr.alert_last_days")
 UNSIGNED, NONE = "version_signee", "sans_contrat"
-KINDS = [Kind.TRIAL.value, Kind.TERM.value, Kind.DOCUMENT.value, UNSIGNED, NONE]
+KINDS = [
+    Kind.TRIAL.value,
+    Kind.TERM.value,
+    Kind.DOCUMENT.value,
+    Kind.CERTIFICATE.value,
+    UNSIGNED,
+    NONE,
+]
 
 
 def steps(establishment_id) -> list[int]:
@@ -28,6 +42,7 @@ def _item(kind, row, employee, due_on, today, **more) -> dict:
         "employee": str(employee),
         "contract_id": None,
         "category": "",
+        "label": "",
         "due_on": due_on,
         "days": (due_on - today).days if due_on else None,
         **more,
@@ -67,6 +82,27 @@ def dated(rows, employees, today, horizon) -> list[dict]:
                     Kind.DOCUMENT, row, row.employee, row.expires_on, today, category=row.category
                 )
             )
+    return found + _certificates(employees, today, end)
+
+
+def _certificates(employees, today, end) -> list[dict]:
+    """Le certificat le plus récent de chaque formation. Expiré, il ne reste signalé que si le
+    poste du moment l'exige encore."""
+    held = Certificate.objects.filter(
+        employee__in=employees.filter(status=ListStatus.ACTIVE).values("pk"),
+        training__status=ListStatus.ACTIVE,
+        withdrawn_reason="",
+    ).select_related("employee", "training")
+    found, needs = [], trainings.Needs()
+    for row in trainings.newest(held):
+        if row.expires_on is None or row.expires_on > end:
+            continue
+        if row.expires_on < today:
+            post = assignments.current(row.employee, today)
+            if post is None or row.training not in needs.of(post.position_id, post.department_id):
+                continue
+        label = row.training.name
+        found.append(_item(Kind.CERTIFICATE, row, row.employee, row.expires_on, today, label=label))
     return found
 
 
@@ -130,7 +166,9 @@ def warn() -> int:
             _, new = DeadlineNotice.objects.get_or_create(
                 kind=item["kind"], object_id=item["object_id"], due_on=item["due_on"], days=level
             )
-            if new:
+            if new and item["kind"] == Kind.CERTIFICATE:
+                _tell_certificate(item, everyone.get(pk=pk), place, today)
+            elif new:
                 notifications.notify_holders(
                     contracts.VIEW,
                     place,
@@ -138,5 +176,31 @@ def warn() -> int:
                     name=item["employee"],
                     day=item["due_on"].isoformat(),
                 )
-                count += 1
+            count += new
     return count
+
+
+def _tell_certificate(item, employee, place, today) -> None:
+    """Au salarié, à son chef et au responsable RH (8.1), une fois chacun."""
+    post = assignments.pick(employee.assignments.select_related("department__manager"), today)
+    chief = post and post.department.manager
+    people = {m.pk for m in notifications.holders(trainings.MANAGE, place)}
+    people |= {employee.membership_id, chief and chief.membership_id} - {None}
+    for membership_id in people:
+        notifications.notify(
+            membership_id,
+            "employee.deadline_certification",
+            name=item["employee"],
+            label=item["label"],
+            day=item["due_on"].isoformat(),
+        )
+    domain_events.publish(
+        "hr.certificate_expiring",
+        {
+            "employee_id": str(employee.pk),
+            "certificate_id": str(item["object_id"]),
+            "training": item["label"],
+            "expires_on": item["due_on"].isoformat(),
+        },
+        producer="hr",
+    )

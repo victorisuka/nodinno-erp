@@ -9,6 +9,7 @@ import { FileButton, Picture } from '@/features/maintenance/shared'
 import { BankSection } from './BankSection'
 import { ClockCodeSection } from './ClockConfig'
 import { ContractsSection, DocumentsSection } from './FileSections'
+import { CertificatesSection, ItemsSection, JourneySection } from './JourneySections'
 import { PrivateSection } from './PrivateSection'
 import { fullName, isoToday, phase, useOptions, type Account, type Assignment, type Employee } from './model'
 import { DepartmentSelect, HrPage, Period } from './shared'
@@ -31,6 +32,9 @@ export function EmployeePage() {
           <Jobs row={row} editable={editable} />
           {canHere('employment_contract.view') && <ContractsSection employeeId={row.id} editable={open} />}
           <DocumentsSection employeeId={row.id} editable={open} />
+          {canHere('training.view') && <CertificatesSection employeeId={row.id} editable={open} />}
+          {canHere('issued_item.manage') && <ItemsSection employeeId={row.id} editable={open} />}
+          <JourneySection employee={row} />
           {canHere('employee.view_private') && <PrivateSection employee={row} editable={editable} />}
           {(['view_bank', 'edit_bank', 'approve_bank'] as const).some((x) => canHere(`employee.${x}`)) && <BankSection employee={row} editable={open} />}
           {row.whole && canHere('employee.edit') && <AccountSection row={row} editable={editable} />}

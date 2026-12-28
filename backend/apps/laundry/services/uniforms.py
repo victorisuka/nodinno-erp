@@ -3,7 +3,7 @@
 from uuid import UUID
 
 from django.db import transaction
-from django.db.models import F
+from django.db.models import F, Q
 from django.utils import timezone
 
 from apps.core.context import current
@@ -24,6 +24,25 @@ def outstanding(rows=None):
     """Remises qui ne sont pas entièrement rendues. Prêt pour un module du personnel."""
     rows = UniformIssue.objects.all() if rows is None else rows
     return rows.filter(quantity__gt=F("returned") + F("lost"))
+
+
+def held_by(establishment_ids, *, membership_id, name) -> list[dict]:
+    """Uniformes qu'une personne garde, pour le module du personnel. Une remise faite sans compte
+    ne se reconnaît qu'au nom : `by_name` le dit, à vérifier par la personne qui lit."""
+    known = Q(member=None, person_name__iexact=name)
+    if membership_id:
+        known |= Q(member=membership_id)
+    rows = outstanding(UniformIssue.objects.filter(known, establishment__in=establishment_ids))
+    return [
+        {
+            "label": str(row.linen_type),
+            "establishment": row.establishment.name,
+            "quantity": row.held,
+            "issued_on": row.issued_at.astimezone(common.zone(row.establishment)).date(),
+            "by_name": row.member_id is None,
+        }
+        for row in rows.select_related("linen_type", "establishment").order_by("issued_at")
+    ]
 
 
 def staff(establishment_id) -> list[Membership]:

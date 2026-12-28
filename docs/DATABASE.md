@@ -550,6 +550,15 @@ prix et quantité restante jamais négatifs.
 | `hr_payrollitem` | Ligne transmise : élément, valeur, unité, origine et période du fait ; **immuable** (`payrollitem_frozen`) | → payrollperiod (deux fois), → employee, → contract |
 | `hr_payrollcode` | Code d'un élément dans le logiciel de paie d'une société | → core_legalentity |
 | `hr_payrollexport` | Export numéroté : motif, options, empreinte ; **figé**, seul le fichier s'efface (`payrollexport_frozen`) | → payrollperiod, → core_storedfile, → core_user |
+| `hr_training` | Formation ou certification : nom, validité en mois facultative | |
+| `hr_trainingrequirement` | Exigence d'une formation pour une fonction ou un service, avec son effet au planning | → training, → position, → department |
+| `hr_trainingsession` | Séance : date, formateur, lieu, coût et devise, état | → training, → core_establishment |
+| `hr_trainingattendee` | Participant d'une séance et sa présence | → trainingsession, → employee |
+| `hr_certificate` | Certificat : dates, organisme, fichier ; **figé**, sauf retrait et fichier joint une fois (`certificate_frozen`) | → employee, → training, → trainingsession, → core_storedfile |
+| `hr_issueditem` | Objet remis, puis rendu ou non rendu avec une explication | → employee, → core_user |
+| `hr_journeystep` | Tâche type d'une arrivée ou d'un départ : responsable, décalage en jours | → position, → employee |
+| `hr_journey` | Arrivée ou départ : jour, motif, état, fin d'accès, et de quoi annuler un départ (`restore`) | → employee, → contract, → core_user |
+| `hr_journeytask` | Tâche à faire : responsable, date, clôture ou motif d'abandon | → journey, → employee, → core_user |
 
 ## Migrations
 

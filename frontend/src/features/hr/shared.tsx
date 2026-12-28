@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { Badge } from '@/components/ui'
 import { useOrganisation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
 import { showDates } from '@/lib/dates'
-import { CONTRACT_TONES, PHASE_TONES, contractPhase, days, phase, type ContractRow, type LeaveBalance, type Options, type Place } from './model'
+import { CONTRACT_TONES, JOURNEY_TONES, PHASE_TONES, contractPhase, days, phase, type ContractRow, type JourneyRow, type LeaveBalance, type Options, type Place } from './model'
 
 /** Écran des ressources humaines ; sans établissement choisi, il le demande. */
 export function HrPage(props: Parameters<typeof AdminPage>[0]) {
@@ -62,5 +63,22 @@ export function Balances({ rows }: { rows: LeaveBalance[] }) {
         </dl>
       ))}
     </div>
+  )
+}
+
+/** Une arrivée ou un départ dans une liste. */
+export function JourneyLine({ row }: { row: JourneyRow }) {
+  const { t } = useTranslation()
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-2 py-3">
+      <div>
+        <p><Link className="font-semibold underline" to={`/arrivees-departs/${row.id}`}>{t(`hr.journeys.of.${row.kind}`, { name: row.employee })}</Link> <Badge tone={JOURNEY_TONES[row.status]}>{t(`hr.journeys.statuses.${row.status}`)}</Badge></p>
+        <p className="text-sm text-neutral-600">{showDates(t(`hr.journeys.day.${row.kind}`, { day: row.day }))}</p>
+      </div>
+      <p className="flex flex-wrap items-center gap-2 text-sm">
+        {row.tasks_total > 0 && t('hr.journeys.progress', { done: row.tasks_done, total: row.tasks_total })}
+        {row.tasks_late > 0 && ['annonce', 'en_cours'].includes(row.status) && <Badge tone="critical">{t('hr.journeys.late', { count: row.tasks_late })}</Badge>}
+      </p>
+    </li>
   )
 }

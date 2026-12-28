@@ -669,6 +669,20 @@ def cancel(rights, pk, *, expected_version, back_on=None) -> LeaveRequest:
     return row
 
 
+def end_with(rights, employee, day) -> None:
+    """Départ : ce qui dépasse le dernier jour s'annule, ou s'arrête ce jour-là."""
+    rows = LeaveRequest.objects.filter(employee=employee, status__in=LIVE, ends_on__gt=day)
+    for pk in rows.values_list("pk", flat=True):
+        row = _locked(pk, employee.pk, None)
+        granted, last, kept = row.status == Status.APPROVED, row.ends_on, row.starts_on <= day
+        freed = day + DAY if kept else row.starts_on
+        if granted:
+            _guard(rights, row, freed)
+        _shorten(row, day if kept else None)
+        if granted:
+            _publish("hr.absence_cancelled", row, freed, last)
+
+
 def withdraw(employee, pk, *, expected_version) -> LeaveRequest:
     """Par la personne : tout de suite avant l'accord ; après, elle le demande à son chef."""
     with transaction.atomic():

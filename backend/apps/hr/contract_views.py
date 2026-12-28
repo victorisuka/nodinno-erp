@@ -639,6 +639,7 @@ class HrDeadlineSerializer(serializers.Serializer):
     employee = serializers.CharField()
     contract_id = serializers.UUIDField(allow_null=True)
     category = serializers.CharField(help_text="Catégorie de la pièce, ou vide")
+    label = serializers.CharField(help_text="Formation, ou vide")
     due_on = serializers.DateField(allow_null=True)
     days = serializers.IntegerField(allow_null=True)
 

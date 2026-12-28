@@ -42,9 +42,13 @@ export function UserPage() {
   const names = (wanted: string[]) =>
     wanted.map((w) => establishments.data?.find((e) => e.id === w)?.name ?? w).join(', ')
   const status = user.data?.status
+  // Fin fixée par un départ : l'administrateur rouvre l'accès d'une personne de retour.
+  const ends = user.data?.access_ends_at
+  const [now] = useState(Date.now)
+  const over = !!ends && Date.parse(ends) <= now
   const actions = [
     { name: 'suspend', permission: 'user.suspend', show: status === 'active' },
-    { name: 'reactivate', permission: 'user.suspend', show: status === 'suspendue' },
+    { name: 'reactivate', permission: 'user.suspend', show: status === 'suspendue' || (status === 'active' && over) },
     { name: 'revoke', permission: 'user.suspend', show: status !== 'revoquee' },
     { name: 'resend-invitation', permission: 'user.create', show: status === 'invitee' && !!user.data?.email },
     {
@@ -64,6 +68,7 @@ export function UserPage() {
       {user.data && (
         <p>
           {user.data.email ?? user.data.local_username} · {t(`status.${user.data.status}`)}
+          {ends && ` · ${t(over ? 'admin.accessOver' : 'admin.accessEnds', { date: new Date(ends).toLocaleString() })}`}
         </p>
       )}
       <div className="flex flex-wrap gap-2">

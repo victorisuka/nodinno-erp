@@ -7,6 +7,7 @@ from . import (
     config_views,
     contract_views,
     hours_views,
+    journey_views,
     leave_views,
     own_leave_views,
     own_time_views,
@@ -14,6 +15,7 @@ from . import (
     payroll_views,
     planning_views,
     social_views,
+    training_views,
     views,
 )
 
@@ -388,5 +390,114 @@ urlpatterns = [
         "payroll-items/<uuid:pk>/file",
         payroll_views.PayrollEntryFileView.as_view(),
         name="hr-payroll-item-file",
+    ),
+    path("trainings", training_views.TrainingListView.as_view(), name="hr-training-list"),
+    path(
+        "training-options", training_views.TrainingOptionsView.as_view(), name="hr-training-options"
+    ),
+    path("trainings/<uuid:pk>", training_views.TrainingDetailView.as_view(), name="hr-training"),
+    path(
+        "trainings/<uuid:pk>/requirements",
+        training_views.TrainingRequirementsView.as_view(),
+        name="hr-training-requirements",
+    ),
+    path(
+        "training-sessions",
+        training_views.TrainingSessionListView.as_view(),
+        name="hr-training-session-list",
+    ),
+    path(
+        "training-sessions/<uuid:pk>",
+        training_views.TrainingSessionDetailView.as_view(),
+        name="hr-training-session",
+    ),
+    path(
+        "training-sessions/<uuid:pk>/hold",
+        training_views.TrainingSessionHoldView.as_view(),
+        name="hr-training-session-hold",
+    ),
+    path(
+        "training-sessions/<uuid:pk>/cancel",
+        training_views.TrainingSessionCancelView.as_view(),
+        name="hr-training-session-cancel",
+    ),
+    path("skills-matrix", training_views.SkillsMatrixView.as_view(), name="hr-skills-matrix"),
+    path(
+        "employees/<uuid:pk>/certificates",
+        training_views.CertificateListView.as_view(),
+        name="hr-certificate-list",
+    ),
+    path(
+        "certificates/<uuid:pk>/file",
+        training_views.CertificateFileView.as_view(),
+        name="hr-certificate-file",
+    ),
+    path(
+        "certificates/<uuid:pk>/withdraw",
+        training_views.CertificateWithdrawView.as_view(),
+        name="hr-certificate-withdraw",
+    ),
+    path(
+        "employees/<uuid:pk>/items", journey_views.IssuedItemListView.as_view(), name="hr-item-list"
+    ),
+    path(
+        "employees/<uuid:pk>/items/receipt",
+        journey_views.IssuedItemReceiptView.as_view(),
+        name="hr-item-receipt",
+    ),
+    path(
+        "items/<uuid:pk>/close", journey_views.IssuedItemCloseView.as_view(), name="hr-item-close"
+    ),
+    path(
+        "contracts/<uuid:pk>/end-document",
+        journey_views.ContractEndDocumentView.as_view(),
+        name="hr-contract-end-document",
+    ),
+    path("journey-steps", journey_views.JourneyStepListView.as_view(), name="hr-journey-step-list"),
+    path(
+        "journey-steps/adopt",
+        journey_views.JourneyAdoptView.as_view(),
+        name="hr-journey-step-adopt",
+    ),
+    path(
+        "journey-steps/<uuid:pk>",
+        journey_views.JourneyStepDetailView.as_view(),
+        name="hr-journey-step",
+    ),
+    path("journeys", journey_views.JourneyListView.as_view(), name="hr-journey-list"),
+    path("journeys/<uuid:pk>", journey_views.JourneyDetailView.as_view(), name="hr-journey"),
+    path(
+        "journeys/<uuid:pk>/cancel",
+        journey_views.JourneyCancelView.as_view(),
+        name="hr-journey-cancel",
+    ),
+    path(
+        "journeys/<uuid:pk>/complete",
+        journey_views.JourneyCompleteView.as_view(),
+        name="hr-journey-complete",
+    ),
+    path(
+        "journeys/<uuid:pk>/tasks",
+        journey_views.JourneyTaskListView.as_view(),
+        name="hr-journey-task-list",
+    ),
+    path(
+        "journey-tasks/<uuid:pk>", journey_views.JourneyTaskView.as_view(), name="hr-journey-task"
+    ),
+    path(
+        "employees/<uuid:pk>/arrival",
+        journey_views.ArrivalView.as_view(),
+        name="hr-employee-arrival",
+    ),
+    path(
+        "employees/<uuid:pk>/departure",
+        journey_views.DepartureView.as_view(),
+        name="hr-employee-departure",
+    ),
+    path("me/tasks/<uuid:pk>", own_views.OwnTaskView.as_view(), name="hr-own-task"),
+    path(
+        "me/certificates/<uuid:pk>/file",
+        own_views.OwnCertificateFileView.as_view(),
+        name="hr-own-certificate",
     ),
 ]

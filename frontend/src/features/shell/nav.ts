@@ -85,6 +85,8 @@ const LOOK: Record<string, [IconName, Section?]> = {
   '/primes-retenues': ['wallet', 'staff'],
   '/periode-paie': ['document', 'staff'],
   '/salaries': ['group', 'staff'],
+  '/arrivees-departs': ['checklist', 'staff'],
+  '/formations': ['check', 'staff'],
   '/echeances-rh': ['hourglass', 'staff'],
   '/horaires-types': ['calendar', 'setup'],
   '/reglages-rh': ['settings', 'setup'],

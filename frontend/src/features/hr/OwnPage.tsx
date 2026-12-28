@@ -44,6 +44,7 @@ function Space({ me }: { me: OwnFile }) {
           ))}
         </section>
       )}
+      <OwnTasks me={me} />
       <section className="space-y-3">
         <CardTitle>{t('hr.own.coming')}</CardTitle>
         {me.coming.length === 0 && <p>{t('hr.own.noShift')}</p>}
@@ -72,7 +73,62 @@ function Space({ me }: { me: OwnFile }) {
           ))}
         </ul>
       </section>
+      <OwnRecords me={me} />
       <Identity me={me} />
+    </>
+  )
+}
+
+/** Ce qu'on lui confie pour l'arrivée ou le départ d'une autre personne. */
+function OwnTasks({ me }: { me: OwnFile }) {
+  const { t } = useTranslation()
+  const send = useOrgMutation<void, OwnFile['tasks'][number]>((task) => ({ path: `hr/me/tasks/${task.id}`, body: { version: task.version } }))
+  if (me.tasks.length === 0) return null
+  return (
+    <section className="space-y-3">
+      <CardTitle>{t('hr.own.tasks')}</CardTitle>
+      <ErrorMessage error={send.error} />
+      <ul className="divide-y">
+        {me.tasks.map((task) => (
+          <li key={task.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+            <div>
+              <p><strong>{task.label}</strong> {task.due_on < me.today && <Badge tone="critical">{t('hr.journeys.overdue')}</Badge>}</p>
+              <p className="text-sm text-neutral-600">{t(`hr.journeys.of.${task.kind}`, { name: task.employee })} · {showDates(t('hr.journeys.due', { date: task.due_on }))}</p>
+            </div>
+            <Button variant="primary" aria-label={t('hr.journeys.doNamed', { name: task.label })} disabled={send.isPending} onClick={() => send.mutate(task)}>{t('hr.journeys.do')}</Button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** Ses certificats et ce qu'il doit rendre. */
+function OwnRecords({ me }: { me: OwnFile }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      {me.certificates.length > 0 && (
+        <section className="space-y-3">
+          <CardTitle>{t('hr.certificates.title')}</CardTitle>
+          <ul className="divide-y">
+            {me.certificates.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <p>{c.training} {c.expires_on && c.expires_on < me.today && <Badge tone="critical">{t('hr.papers.expired')}</Badge>}<br /><span className="text-sm text-neutral-600">{showDates(c.expires_on ? t('hr.fromTo', { start: c.issued_on, end: c.expires_on }) : t('hr.since', { start: c.issued_on }))}</span></p>
+                {c.has_file && <DownloadButton path={`hr/me/certificates/${c.id}/file`} label={t('hr.papers.open')} />}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {me.items.length > 0 && (
+        <section className="space-y-3">
+          <CardTitle>{t('hr.own.items')}</CardTitle>
+          <ul className="divide-y">
+            {me.items.map((i) => <li key={i.id} className="py-3">{i.label}{i.reference && ` · ${i.reference}`}<br /><span className="text-sm text-neutral-600">{showDates(t('hr.items.since', { date: i.issued_on }))}</span></li>)}
+          </ul>
+        </section>
+      )}
     </>
   )
 }

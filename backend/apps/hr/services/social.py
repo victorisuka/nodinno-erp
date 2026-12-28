@@ -61,6 +61,12 @@ NIGHT_RATE = "night_rate"
 WEEK_CAP = "overtime_week_cap"
 YEAR_CAP = "overtime_year_cap"
 RECOVERY_HOURS = "recovery_hours_per_day"
+# Préavis (8.4), en jours de calendrier : base, puis jours de plus par année de service.
+NOTICE_DISMISSAL = "notice_dismissal_days"
+NOTICE_DISMISSAL_YEAR = "notice_dismissal_days_per_year"
+NOTICE_RESIGNATION = "notice_resignation_days"
+NOTICE_RESIGNATION_YEAR = "notice_resignation_days_per_year"
+NOTICES = [NOTICE_DISMISSAL, NOTICE_DISMISSAL_YEAR, NOTICE_RESIGNATION, NOTICE_RESIGNATION_YEAR]
 RULES = {
     MIN_AGE: Definition(30),
     TRIAL: Definition(36),
@@ -79,6 +85,11 @@ RULES = {
     # Un jour de plus par tranche de tant d'années de service.
     LEAVE_SENIORITY: Definition(40, {"CD": (5, LAWYER)}, minimum=1),
     SICK_IN_LEAVE: Definition(1),
+    # Aucune durée n'est donnée par les spécifications : rien n'est proposé.
+    NOTICE_DISMISSAL: Definition(730),
+    NOTICE_DISMISSAL_YEAR: Definition(60),
+    NOTICE_RESIGNATION: Definition(730),
+    NOTICE_RESIGNATION_YEAR: Definition(60),
     DAY_HOURS: Definition(24, {"CD": (8, f"{WAGES} ; {OPEN}")}, minimum=1),
     FIRST_HOURS: Definition(100, {"CD": (6, WAGES)}),
     FIRST_RATE: Definition(300, {"CD": (30, WAGES)}),
@@ -98,7 +109,7 @@ RULES = {
 CODES = list(RULES)
 # Ordre et regroupement à l'écran.
 BY_THEME = {
-    "contrats": [MIN_AGE, TRIAL, LENGTH, LENGTH_APART, COUNT, RENEWALS, DAILY],
+    "contrats": [MIN_AGE, TRIAL, LENGTH, LENGTH_APART, COUNT, RENEWALS, DAILY, *NOTICES],
     "travail": [WEEK, REST],
     "heures": CODES[CODES.index(DAY_HOURS) :],
     "conges": [LEAVE_YEAR, LEAVE_WEEK, LEAVE_SERVICE, LEAVE_SENIORITY, SICK_IN_LEAVE],

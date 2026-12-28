@@ -111,6 +111,7 @@ function Conditions({ row, version }: { row: Contract; version: Terms }) {
         {version.has_file && !canHere('employment_contract.view_salary') && <p className="text-sm">{t('hr.contract.copyKept')}</p>}
         {!version.has_file && <Badge tone="warning">{t('hr.contract.copyMissing')}</Badge>}
         {version.id === row.current_version_id && row.status !== 'termine' && <DownloadButton path={`hr/contracts/${row.id}/certificate`} label={t('hr.contract.certificate')} />}
+        {version.id === row.current_version_id && row.ended_on && <DownloadButton path={`hr/contracts/${row.id}/end-document`} label={t('hr.contract.endDocument')} />}
       </div>
       {!version.has_file && canHere('employment_contract.sign') && <FileButton path={`${path}/file`} fields={{ version: String(version.version) }} accept={PAPERS} label={t('hr.contract.attach')} />}
     </section>

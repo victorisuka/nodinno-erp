@@ -49,7 +49,49 @@ def manageable(actor, membership_id, permission: str) -> Membership:
     return membership
 
 
+def is_last_admin(membership_id) -> bool:
+    """Sans cette personne, l'organisation n'aurait plus d'administrateur (RG-USR-06)."""
+    return not roles.permanent_admins().exclude(membership_id=membership_id).exists()
+
+
+def end_access(membership_id, until):
+    """Fixe la fin de l'adhésion, pour le module du personnel ; ne la repousse jamais.
+
+    Rend la fin qui valait avant, à remettre par `restore_access`.
+    """
+    with transaction.atomic():
+        roles.ensure_admin_remains(excluding_membership=membership_id)
+        membership = Membership.objects.select_for_update().get(pk=membership_id)
+        before = membership.valid_to
+        if before is None or until < before:
+            _set_end(membership, until)
+    return before
+
+
+def restore_access(membership_id, until) -> None:
+    with transaction.atomic():
+        membership = Membership.objects.select_for_update().get(pk=membership_id)
+        if membership.valid_to != until:
+            _set_end(membership, until)
+
+
+def _set_end(membership, until) -> None:
+    before = {"valid_to": membership.valid_to and membership.valid_to.isoformat()}
+    membership.valid_to = until
+    membership.save(update_fields=["valid_to", "updated_at"])
+    after = {"valid_to": until and until.isoformat()}
+    audit.record("membership.end", membership, before=before, after=after)
+    rights.invalidate()
+
+
+def access_over(membership) -> bool:
+    return membership.valid_to is not None and membership.valid_to <= timezone.now()
+
+
 def set_status(membership: Membership, status: str) -> None:
+    if status == Membership.Status.ACTIVE == membership.status and access_over(membership):
+        # De retour après un départ : l'administrateur rouvre l'accès, avec ses rôles.
+        return _set_end(membership, None)
     allowed = {
         Membership.Status.SUSPENDED: {Membership.Status.ACTIVE},
         Membership.Status.ACTIVE: {Membership.Status.SUSPENDED},

@@ -8,7 +8,7 @@ from apps.core.errors_identity import Refused
 from apps.core.services import audit, modules
 
 from ..models import Assignment, Department, ListStatus, Position
-from . import common, contracts, scope
+from . import common, contracts, leaving, scope
 
 ONE_DAY = datetime.timedelta(days=1)
 OVERLAP = (
@@ -90,6 +90,7 @@ def add(
     with transaction.atomic():
         employee = common.open_file(employee.pk)
         _dates(starts_on, ends_on)
+        leaving.check(employee.pk, ends_on)
         department, position = writable(rights, department_id, code), _position(position_id)
         if is_main:
             open_ended = employee.assignments.filter(
@@ -129,6 +130,7 @@ def update(pk, *, expected_version, position_id, starts_on, ends_on, is_main) ->
         row = common.locked(Assignment, pk, expected_version)
         employee = common.open_file(row.employee_id)
         _dates(starts_on, ends_on)
+        leaving.check(employee.pk, ends_on)
         if position_id != row.position_id:
             _position(position_id)
         changes = {
