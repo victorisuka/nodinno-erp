@@ -15,12 +15,13 @@ from apps.pms.services import vigilance
 from apps.socle.models import Customer, CustomerContact
 
 from ..models import Channel, Complaint, DeadContact, Decision, Message, Purpose
-from . import consents, contacts, segments
+from . import automations, consents, contacts, segments
 
 CAP, CAP_DAYS = "crm.solicitation_max", "crm.solicitation_days"
 STEPS = ["vises", "joignables", "avec_accord", "sous_plafond", "retenus"]
 # Pourquoi un message n'est pas parti. « Règle interne » ne dit jamais laquelle.
 NO_CONTACT, NO_CONSENT = "injoignable", "accord"
+ASKED = "deja_questionne"
 CAPPED, INTERNAL, TWIN, INACTIVE = "plafond", "regle_interne", "doublon", "fiche_inactive"
 CHUNK = 5000
 
@@ -29,8 +30,13 @@ def _since():
     return timezone.now() - datetime.timedelta(days=parameters.get(CAP_DAYS))
 
 
-def dead(hashes) -> set:
-    rows = DeadContact.objects.filter(contact_hash__in=hashes, channel=Channel.EMAIL)
+def _book(channel):
+    """Où se lit l'adresse de ce canal, dans la fiche du client."""
+    return contacts.EMAIL if channel == Channel.EMAIL else contacts.PHONE
+
+
+def dead(hashes, channel) -> set:
+    rows = DeadContact.objects.filter(contact_hash__in=hashes, channel=channel)
     return set(rows.values_list("contact_hash", flat=True))
 
 
@@ -58,7 +64,7 @@ def people(campaign):
 
 def count(campaign) -> tuple[dict, list]:
     """({étape: nombre}, clients retenus)."""
-    everyone, purpose = people(campaign), campaign.purpose
+    everyone, purpose, channel = people(campaign), campaign.purpose, campaign.channel
     entity = campaign.establishment.legal_entity_id
     found, retained, taken = dict.fromkeys(STEPS, 0), [], set()
     found["vises"] = len(everyone)
@@ -66,17 +72,15 @@ def count(campaign) -> tuple[dict, list]:
     for start in range(0, len(everyone), CHUNK):
         ids = everyone[start : start + CHUNK]
         known = {}
-        rows = CustomerContact.objects.filter(
-            customer_id__in=ids, channel=CustomerContact.Channel.EMAIL
-        )
+        rows = CustomerContact.objects.filter(customer_id__in=ids, channel=_book(channel))
         for pk, value in rows.values_list("customer_id", "value"):
             known.setdefault(pk, set()).add(contacts.digest(value))
-        gone = dead({h for hashes in known.values() for h in hashes})
+        gone = dead({h for hashes in known.values() for h in hashes}, channel)
         found["joignables"] += sum(bool(hashes - gone) for hashes in known.values())
         agreed = consents.reachable_at(ids, purpose=purpose, legal_entity_id=entity)
         first = {}
         for pk in ids:
-            for value in agreed.get(pk, {}).get(Channel.EMAIL, ()):
+            for value in agreed.get(pk, {}).get(channel, ()):
                 hashed = contacts.digest(value)
                 if hashed not in gone:
                     first[pk] = hashed
@@ -101,20 +105,20 @@ def count(campaign) -> tuple[dict, list]:
 
 def barrier(message, campaign) -> tuple:
     """Peut-on lui écrire maintenant ? (contact, accord, "") ou (None, None, raison)."""
-    customer = message.customer
+    customer, channel = message.customer, campaign.channel
     if customer is None or customer.status != Customer.Status.ACTIVE:
         return None, None, INACTIVE
-    mails = [row for row in contacts.of(customer) if row.channel == contacts.EMAIL]
-    gone = dead([contacts.digest(row.value) for row in mails])
-    mails = [row for row in mails if contacts.digest(row.value) not in gone]
-    if not mails:
+    known = [row for row in contacts.of(customer) if row.channel == _book(channel)]
+    gone = dead([contacts.digest(row.value) for row in known], channel)
+    known = [row for row in known if contacts.digest(row.value) not in gone]
+    if not known:
         return None, None, NO_CONTACT
-    for contact in mails:
+    for contact in known:
         try:
             proof = consents.can_contact(
                 customer.pk,
                 contact.value,
-                channel=Channel.EMAIL,
+                channel=channel,
                 purpose=campaign.purpose,
                 legal_entity_id=campaign.establishment.legal_entity_id,
             )
@@ -126,11 +130,13 @@ def barrier(message, campaign) -> tuple:
     assert proof.decision == Decision.GRANTED  # noqa: S101 (le contrat de `can_contact`)
     hashed = proof.contact_hash
     others = Message.objects.exclude(pk=message.pk).filter(status__in=Message.LEFT)
-    if others.filter(campaign=campaign, contact_hash=hashed).exists():
+    if others.filter(campaign=campaign, contact_hash=hashed, occasion=message.occasion).exists():
         return None, None, TWIN
     mine = Q(customer=customer) | Q(contact_hash=hashed)
     if others.filter(mine, sent_at__gt=_since()).count() >= parameters.get(CAP):
         return None, None, CAPPED
+    if campaign.survey_id and automations.asked_lately([customer.pk], but=message.pk):
+        return None, None, ASKED
     if kept_back([customer.pk], campaign.purpose):
         return None, None, INTERNAL
     return contact, proof, ""

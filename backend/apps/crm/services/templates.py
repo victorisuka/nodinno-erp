@@ -41,10 +41,10 @@ def _open(pk, version) -> MailTemplate:
     return row
 
 
-def create(*, name, purpose, contents) -> MailTemplate:
+def create(*, name, purpose, contents, channel="email") -> MailTemplate:
     with transaction.atomic():
         row = MailTemplate.objects.create(
-            name=_named(name), purpose=purpose, draft=letters.kept(contents)
+            name=_named(name), purpose=purpose, channel=channel, draft=letters.kept(contents)
         )
         _changed(row, "create", name=row.name, purpose=purpose)
     return row
@@ -64,7 +64,7 @@ def publish(pk, *, version, user_id) -> MailTemplate:
     """Une campagne part toujours d'un texte publié et relu par les contrôles."""
     with transaction.atomic():
         row = _open(pk, version)
-        contents = letters.checked(row.draft)
+        contents = letters.checked(row.draft, row.channel)
         last = row.versions.aggregate(n=Max("number"))["n"] or 0
         MailTemplateVersion.objects.create(
             template=row, number=last + 1, contents=contents, author_id=user_id

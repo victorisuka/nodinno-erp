@@ -2,7 +2,16 @@
 
 from django.urls import path
 
-from . import campaign_views, complaint_views, knowledge_views, profile_views, segment_views, views
+from . import (
+    automation_views,
+    campaign_views,
+    complaint_views,
+    knowledge_views,
+    profile_views,
+    review_views,
+    segment_views,
+    views,
+)
 
 urlpatterns = [
     path("profiles", profile_views.ProfileListView.as_view(), name="crm-profile-list"),
@@ -305,6 +314,98 @@ urlpatterns = [
         campaign_views.CampaignReportView.as_view(),
         name="crm-campaign-report",
     ),
+    path("automations", automation_views.AutomationListView.as_view(), name="crm-automation-list"),
+    path("automations/<uuid:pk>", automation_views.AutomationView.as_view(), name="crm-automation"),
+    path(
+        "automations/<uuid:pk>/activate",
+        automation_views.AutomationActivateView.as_view(),
+        name="crm-automation-activate",
+    ),
+    path(
+        "automations/<uuid:pk>/reopen",
+        automation_views.AutomationReopenView.as_view(),
+        name="crm-automation-reopen",
+    ),
+    path(
+        "automations/<uuid:pk>/pause",
+        automation_views.AutomationPauseView.as_view(),
+        name="crm-automation-pause",
+    ),
+    path(
+        "automations/<uuid:pk>/resume",
+        automation_views.AutomationResumeView.as_view(),
+        name="crm-automation-resume",
+    ),
+    path(
+        "automations/<uuid:pk>/stop",
+        automation_views.AutomationStopView.as_view(),
+        name="crm-automation-stop",
+    ),
+    path(
+        "automations/<uuid:pk>/copy",
+        automation_views.AutomationCopyView.as_view(),
+        name="crm-automation-copy",
+    ),
+    path(
+        "automations/<uuid:pk>/test",
+        automation_views.AutomationTestView.as_view(),
+        name="crm-automation-test",
+    ),
+    path(
+        "automations/<uuid:pk>/report",
+        automation_views.AutomationReportView.as_view(),
+        name="crm-automation-report",
+    ),
+    path("surveys", review_views.SurveyListView.as_view(), name="crm-survey-list"),
+    path("surveys/<uuid:pk>", review_views.SurveyView.as_view(), name="crm-survey"),
+    path(
+        "surveys/<uuid:pk>/activate",
+        review_views.SurveyActivateView.as_view(),
+        name="crm-survey-activate",
+    ),
+    path(
+        "surveys/<uuid:pk>/archive",
+        review_views.SurveyArchiveView.as_view(),
+        name="crm-survey-archive",
+    ),
+    path("surveys/<uuid:pk>/copy", review_views.SurveyCopyView.as_view(), name="crm-survey-copy"),
+    path(
+        "surveys/<uuid:pk>/poster",
+        review_views.SurveyPosterView.as_view(),
+        name="crm-survey-poster",
+    ),
+    path(
+        "surveys/<uuid:pk>/results",
+        review_views.SurveyResultsView.as_view(),
+        name="crm-survey-results",
+    ),
+    path(
+        "survey-responses", review_views.SurveyResponseListView.as_view(), name="crm-response-list"
+    ),
+    path(
+        "survey-responses/<uuid:pk>/hide",
+        review_views.SurveyResponseHideView.as_view(),
+        name="crm-response-hide",
+    ),
+    path(
+        "survey-responses/<uuid:pk>/complaint",
+        review_views.SurveyResponseComplaintView.as_view(),
+        name="crm-response-complaint",
+    ),
+    path("reviews", review_views.ReviewListView.as_view(), name="crm-review-list"),
+    path("reviews/summary", review_views.ReviewSummaryView.as_view(), name="crm-review-summary"),
+    path("reviews/import", review_views.ReviewImportView.as_view(), name="crm-review-import"),
+    path(
+        "reviews/<uuid:pk>/answer",
+        review_views.ReviewAnswerView.as_view(),
+        name="crm-review-answer",
+    ),
+    path("reviews/<uuid:pk>/hide", review_views.ReviewHideView.as_view(), name="crm-review-hide"),
+    path(
+        "reviews/<uuid:pk>/complaint",
+        review_views.ReviewComplaintView.as_view(),
+        name="crm-review-complaint",
+    ),
     path("consents", views.JournalView.as_view(), name="crm-consent-journal"),
     path("consents/import", views.ConsentImportView.as_view(), name="crm-consent-import"),
     path("consents/<uuid:pk>/paper", views.JournalPaperView.as_view(), name="crm-consent-paper"),
@@ -325,6 +426,11 @@ urlpatterns = [
         "public/preferences/<str:token>",
         views.PublicPreferencesView.as_view(),
         name="crm-public-preferences",
+    ),
+    path(
+        "public/surveys/<str:token>",
+        review_views.PublicSurveyView.as_view(),
+        name="crm-public-survey",
     ),
     path(
         "public/unsubscribe/<str:token>",

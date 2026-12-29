@@ -476,6 +476,7 @@ _DIRECTOR = [
     "complaint.direct",
     "complaint_gesture.approve",
     "campaign.approve",
+    "guest_review.view",
     "contact_consent.view",
     "contact_consent.create",
 ]
@@ -614,7 +615,7 @@ _ACCOUNTANT = [
 # exporter une liste reste à donner à une personne désignée.
 # 75 : campagnes. Le Chargé de marketing les prépare avec leurs modèles ; le Directeur les
 # approuve ; le Responsable relation client lit et règle.
-TEMPLATE_VERSION = 75
+TEMPLATE_VERSION = 76
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -1019,6 +1020,8 @@ TEMPLATES = {
             "contact_consent.create",
             "segment.create",
             "campaign.view",
+            "guest_review.view",
+            "guest_review.manage",
             "crm_config.manage",
         ],
     ),
@@ -1033,6 +1036,7 @@ TEMPLATES = {
             "segment.create",
             "campaign.create",
             "campaign_template.manage",
+            "guest_review.view",
         ],
     ),
     # Ni folio ni identité du client (RG-HSK-04).

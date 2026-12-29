@@ -351,7 +351,9 @@
       "config": "Réglages de la relation client",
       "segments": "Segments de clients",
       "campaigns": "Campagnes",
-      "templates": "Modèles de messages"
+      "templates": "Modèles de messages",
+      "automations": "Messages automatiques",
+      "reviews": "Avis et satisfaction"
     }
   },
   "context": {
@@ -581,7 +583,10 @@
     "crmSolicitationDays": "Période de ce plafond (jours)",
     "crmSendingFrom": "Campagnes : heure du premier envoi",
     "crmSendingTo": "Campagnes : heure du dernier envoi",
-    "crmCampaignOver": "Une campagne demande un accord au-dessus de (destinataires ; 0 : toujours)"
+    "crmCampaignOver": "Une campagne demande un accord au-dessus de (destinataires ; 0 : toujours)",
+    "crmSmsSender": "SMS : nom d’expéditeur (3 à 11 lettres ou chiffres, sans accent)",
+    "crmSmsStop": "SMS : numéro qui reçoit les STOP (vide : un lien personnel le remplace)",
+    "crmSmsPrice": "SMS : prix d’un SMS dans la devise principale (0 : inconnu)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -792,7 +797,12 @@
         "dropped_other": "La campagne « {{name}} » est terminée, mais {{count}} messages ne sont pas partis.",
         "complaints_one": "{{count}} personne a signalé la campagne « {{name}} » comme indésirable.",
         "complaints_other": "{{count}} personnes ont signalé la campagne « {{name}} » comme indésirable.",
-        "sender_lost": "Le domaine d’envoi {{domain}} n’est plus vérifié : aucune campagne ne part. Contrôlez-le dans les réglages de la relation client."
+        "sender_lost": "Le domaine d’envoi {{domain}} n’est plus vérifié : aucune campagne ne part. Contrôlez-le dans les réglages de la relation client.",
+        "abandoned_one": "« {{name}} » : {{count}} message n’est pas parti, le serveur d’envoi n’ayant pas répondu pendant 24 heures. Les suivants partiront.",
+        "abandoned_other": "« {{name}} » : {{count}} messages ne sont pas partis, le serveur d’envoi n’ayant pas répondu pendant 24 heures. Les suivants partiront."
+      },
+      "review": {
+        "low": "Un client a donné la note de {{score}} sur 10, avec un commentaire. Lisez-le dans Avis et satisfaction."
       }
     }
   },
@@ -10349,7 +10359,8 @@
       "import": "Ancien fichier",
       "fusion": "Fusion de fiches",
       "anonymisation": "Anonymisation",
-      "plainte": "Message signalé comme indésirable"
+      "plainte": "Message signalé comme indésirable",
+      "stop": "STOP envoyé par SMS"
     },
     "since": "{{date}}, {{method}}",
     "withdraw": "Retirer",
@@ -10670,7 +10681,9 @@
     "origins": {
       "parole": "Parole",
       "appel": "Appel",
-      "courrier": "Courrier"
+      "courrier": "Courrier",
+      "enquete": "Questionnaire",
+      "avis": "Avis public"
     },
     "photo": "Photo (facultatif)",
     "open": "Ouvrir le dossier",
@@ -10844,7 +10857,15 @@
     "openRequests_one": "{{count}} demande en attente, à traiter avant le {{date}}.",
     "openRequests_other": "{{count}} demandes en attente, la première avant le {{date}}.",
     "campaigns": "Campagnes en attente ou en cours",
-    "seeCampaigns": "Voir les campagnes"
+    "seeCampaigns": "Voir les campagnes",
+    "opinions_one": "Satisfaction sur {{count}} jour",
+    "opinions_other": "Satisfaction sur {{count}} jours",
+    "seeReviews": "Voir les avis",
+    "score_zero": "Score, aucune réponse",
+    "score_one": "Score, {{count}} réponse",
+    "score_other": "Score, {{count}} réponses",
+    "toRead": "Notes basses à lire",
+    "toAnswer": "Avis publics sans réponse"
   },
   "segments": {
     "help": "Des groupes de clients choisis par une règle. Un segment ne donne aucun droit de leur écrire.",
@@ -10937,7 +10958,8 @@
       "company": "Société de rattachement",
       "preference": "Préférence",
       "open_complaint": "Réclamation ouverte",
-      "campaign": "Campagne reçue"
+      "campaign": "Campagne reçue",
+      "score": "Note donnée"
     },
     "compare": "Comparer",
     "opNames": {
@@ -10956,7 +10978,8 @@
       "lead_time": "Jours",
       "arrival_days": "Séjours",
       "visits": "Repas ou passages",
-      "cancellations": "Annulations"
+      "cancellations": "Annulations",
+      "score": "Note de 0 à 10"
     },
     "amountIn": "Montant hors taxe ({{currency}})",
     "unit": "Unité",
@@ -11057,7 +11080,8 @@
       "cancellations_one": "ont annulé {{op}} {{n}} réservation",
       "cancellations_other": "ont annulé {{op}} {{n}} réservations",
       "campaign": "ont reçu la campagne {{names}}",
-      "campaign_all": "ont reçu une campagne"
+      "campaign_all": "ont reçu une campagne",
+      "score": "ont donné une note de {{op}} {{n}} sur 10"
     },
     "why": {
       "none": "Aucun fait de ce genre",
@@ -11103,7 +11127,9 @@
       "preference": "Préférence : {{names}}",
       "open_complaint": "Une réclamation est ouverte",
       "campaign_one": "{{count}} message reçu, le {{day}}",
-      "campaign_other": "{{count}} messages reçus, le dernier le {{day}}"
+      "campaign_other": "{{count}} messages reçus, le dernier le {{day}}",
+      "score_one": "{{count}} réponse avec cette note, le {{day}}",
+      "score_other": "{{count}} réponses avec cette note, la dernière le {{day}}"
     },
     "result": "Ce que dit la règle",
     "noRule": "Ajoutez un critère pour commencer.",
@@ -11147,7 +11173,7 @@
     "assess": "Avant d’activer un premier segment, l’organisation fait son analyse d’impact sur la vie privée et la déclare dans ses paramètres. D’ici là, vous pouvez préparer des brouillons."
   },
   "campaigns": {
-    "help": "Un message par e-mail à un segment de clients. Seules les personnes qui ont donné leur accord le reçoivent.",
+    "help": "Un message par e-mail ou par SMS à un segment de clients. Seules les personnes qui ont donné leur accord le reçoivent.",
     "new": "Nouvelle campagne",
     "edit": "Modifier",
     "show": "Afficher",
@@ -11173,7 +11199,8 @@
       "expediteur": "Le domaine d’envoi n’est plus vérifié.",
       "offre_finie": "Elle n’est pas partie : l’offre était finie.",
       "plaintes": "Trop de personnes ont signalé ce message comme indésirable. Relisez-le avant de reprendre.",
-      "panne": "Le serveur d’envoi n’a pas répondu pendant 24 heures : les messages restants sont abandonnés."
+      "panne": "Le serveur d’envoi n’a pas répondu pendant 24 heures : les messages restants sont abandonnés.",
+      "canal_ferme": "Les SMS ne sont plus ouverts."
     },
     "who": "Destinataires",
     "name": "Nom de la campagne",
@@ -11244,7 +11271,7 @@
     "unknownCode": "Aucune campagne envoyée ne porte ce code.",
     "preview": "Aperçu",
     "previewHelp": "L’adresse de l’hôtel et le lien pour ne plus rien recevoir s’ajoutent toujours.",
-    "noSender": "Le domaine d’envoi n’est pas encore vérifié : la campagne se prépare, mais ne peut pas partir.",
+    "noSender": "Le domaine d’envoi n’est pas encore vérifié : le message se prépare, mais ne peut pas partir.",
     "save": "Enregistrer le brouillon",
     "copy": "Copier",
     "date": "Date d’envoi",
@@ -11272,12 +11299,13 @@
       "joignables": "Ont une adresse e-mail valable",
       "avec_accord": "Ont donné leur accord",
       "sous_plafond": "N’ont pas trop reçu récemment",
-      "retenus": "Recevront le message"
+      "retenus": "Recevront le message",
+      "joignables_sms": "Ont un numéro de téléphone valable"
     },
     "sending": "Envoyer",
     "testHelp": "Envoyez-vous un essai : ouvrez-le sur votre téléphone et suivez les liens.",
     "test": "M’envoyer un essai en {{language}}",
-    "tested": "Essai envoyé à {{email}}.",
+    "tested": "Essai envoyé à {{to}}.",
     "now": "Dès que possible",
     "later": "À une date choisie",
     "at": "Date et heure",
@@ -11295,7 +11323,8 @@
       "complaints": "Signalés indésirables",
       "bookings": "Réservations avec le code",
       "queued": "En attente",
-      "dropped": "Abandonnés"
+      "dropped": "Abandonnés",
+      "sms": "SMS facturés"
     },
     "reportHelp": "Une réservation compte quand le code {{code}} y est noté. Les ouvertures ne sont pas suivies.",
     "skipped": "Écartés juste avant l’envoi",
@@ -11305,7 +11334,8 @@
       "plafond": "Trop de messages récents",
       "regle_interne": "Règle interne",
       "doublon": "Même adresse qu’un autre client",
-      "fiche_inactive": "Fiche archivée ou effacée"
+      "fiche_inactive": "Fiche archivée ou effacée",
+      "deja_questionne": "Un questionnaire il y a moins de 90 jours"
     },
     "templatesHelp": "Des messages prêts à reprendre, communs à tous vos établissements.",
     "newTemplate": "Nouveau modèle",
@@ -11339,6 +11369,207 @@
       "verify": "Vérifier maintenant",
       "checkedOn": "Dernier contrôle : {{date}}"
     },
-    "needsApproval_zero": "Une autre personne doit donner son accord, quel que soit le nombre de destinataires."
+    "needsApproval_zero": "Une autre personne doit donner son accord, quel que soit le nombre de destinataires.",
+    "channel": "Canal",
+    "smsText": "Texte du SMS",
+    "smsClosed": "Les SMS ne sont pas ouverts : il faut un prestataire et un nom d’expéditeur. Le message se prépare, mais ne peut pas partir.",
+    "smsSize_one": "{{characters}} caractères, {{count}} SMS facturé",
+    "smsSize_other": "{{characters}} caractères, {{count}} SMS facturés",
+    "smsCulprits": "Ces lettres réduisent la limite à {{limit}} caractères par SMS : {{letters}}",
+    "smsHelp": "Le nom de l’hôtel et le moyen de ne plus rien recevoir s’ajoutent toujours. Un prénom plus long ou accentué peut changer le compte.",
+    "smsTotal_one": "{{count}} SMS au total",
+    "smsTotal_other": "{{count}} SMS au total",
+    "smsNoPrice": "coût inconnu : le prix d’un SMS n’est pas réglé",
+    "smsCost": "environ {{cost}}",
+    "smsLongest_one": "Le texte le plus long tient en {{count}} SMS.",
+    "smsLongest_other": "Le texte le plus long demande {{count}} SMS.",
+    "smsLetters": "Lettres en cause : {{letters}}",
+    "testSmsHelp": "Envoyez-vous un essai au numéro de votre compte."
+  },
+  "automations": {
+    "help": "Ils partent seuls quand un fait se produit. Seules les personnes qui ont donné leur accord les reçoivent.",
+    "triggers": {
+      "sejour": "Après un séjour",
+      "repas": "Après un repas",
+      "evenement": "Après un événement",
+      "anniversaire": "Anniversaire",
+      "retour": "« Revenez »"
+    },
+    "when": {
+      "sejour": "Le lendemain du départ, avec un questionnaire. Une personne en reçoit un au plus tous les 90 jours, dans tout le groupe.",
+      "repas": "Le lendemain d’un repas enregistré au nom du client, avec un questionnaire. Une personne en reçoit un au plus tous les 90 jours, dans tout le groupe.",
+      "evenement": "Le lendemain d’un événement, à la personne qui l’a organisé, avec un questionnaire. Une personne en reçoit un au plus tous les 90 jours, dans tout le groupe.",
+      "anniversaire": "Sept jours avant l’anniversaire que le client a donné. Une fois par an dans tout le groupe.",
+      "retour": "Quand un client entre dans le segment choisi."
+    },
+    "off": "Rien n’est envoyé.",
+    "prepare": "Préparer",
+    "version": "Version {{number}}",
+    "versionLabel": "Version",
+    "since": "depuis le {{date}}",
+    "changeHelp": "Pour changer le message, ouvrez-le et créez une nouvelle version : l’actuelle continue jusqu’à ce que vous l’activiez.",
+    "statuses": {
+      "brouillon": "Brouillon",
+      "a_approuver": "À approuver",
+      "programmee": "Programmé",
+      "en_cours": "Actif",
+      "suspendue": "Suspendu",
+      "terminee": "Terminé",
+      "arretee": "Arrêté"
+    },
+    "notes": {
+      "expediteur": "Suspendu : le domaine d’envoi n’est plus vérifié.",
+      "canal_ferme": "Suspendu : les SMS ne sont plus ouverts.",
+      "offre_finie": "Suspendu : l’offre est finie. Préparez une nouvelle version.",
+      "plaintes": "Suspendu : trop de personnes ont signalé ce message comme indésirable. Relisez-le avant de reprendre.",
+      "inutilisable": "Il n’a pas démarré : son questionnaire ou son segment n’est plus actif.",
+      "panne": "Le serveur d’envoi n’a pas répondu pendant 24 heures."
+    },
+    "newVersion": "Nouvelle version",
+    "survey": "Questionnaire",
+    "chooseSurvey": "Choisissez un questionnaire.",
+    "noSurvey": "Aucun questionnaire actif pour ce moment.",
+    "repeat": "Au plus un message tous les",
+    "repeatDays": "Jours entre deux messages à la même personne (30 à 730)",
+    "days_one": "{{count}} jour",
+    "days_other": "{{count}} jours",
+    "start": "Début",
+    "end": "Fin",
+    "resume": "Reprendre",
+    "stopConfirm": "Arrêter ce message automatique ? Ce qui attend ne partira pas.",
+    "activate": "Activer",
+    "activateConfirm": "Activer ce message ? Son texte ne changera plus, et il remplacera la version en service.",
+    "now": "Maintenant",
+    "startHelp": "Seuls les faits qui se produisent à partir de cette date comptent.",
+    "seeAnswers": "Voir les réponses au questionnaire",
+    "rule": "Quand et comment",
+    "name": "Nom",
+    "consentHelp": "Accord demandé au client : {{purpose}}.",
+    "linkAdded": "Le bouton vers le questionnaire s’ajoute tout seul à la fin du message."
+  },
+  "surveys": {
+    "title": "Questionnaires",
+    "help": "Une note de recommandation, trois thèmes que vous écrivez, un commentaire. Moins d’une minute pour le client.",
+    "new": "Nouveau questionnaire",
+    "none": "Aucun questionnaire pour le moment.",
+    "name": "Nom, visible par votre équipe",
+    "variant": "Posé après",
+    "variants": {
+      "sejour": "Un séjour",
+      "repas": "Un repas",
+      "evenement": "Un événement"
+    },
+    "statuses": {
+      "brouillon": "Brouillon",
+      "actif": "Actif",
+      "archive": "Archivé"
+    },
+    "themes": "Trois thèmes notés de 1 à 5",
+    "themesHelp": "Par exemple l’accueil, la chambre, le petit déjeuner. Ils ne changent plus une fois le questionnaire actif.",
+    "themeIn": "Thème {{n}} ({{language}})",
+    "reviewUrl": "Page où publier un avis (facultatif)",
+    "reviewUrlHelp": "Elle est proposée à tous les clients après leur réponse, quelle que soit leur note.",
+    "save": "Enregistrer",
+    "edit": "Modifier",
+    "copy": "Copier",
+    "delete": "Supprimer",
+    "deleteConfirm": "Supprimer ce brouillon ?",
+    "activate": "Activer",
+    "activateConfirm": "Activer ce questionnaire ? Ses thèmes ne changeront plus.",
+    "archive": "Archiver",
+    "archiveConfirm": "Archiver ce questionnaire ? Son QR code ne marchera plus. Les réponses restent.",
+    "poster": "Affiche avec QR code",
+    "posterHelp": "Le QR code permet de répondre sur place, sans donner son nom.",
+    "alwaysAsked": "Toujours demandé : la note de recommandation de 0 à 10, et un commentaire facultatif.",
+    "toWrite": "à écrire",
+    "sendsTo": "Après la réponse, le client peut publier un avis ici : {{url}}",
+    "results": "Résultats",
+    "period": "Période",
+    "lastMonths_one": "Le dernier mois",
+    "lastMonths_other": "Les {{count}} derniers mois",
+    "score": "Score de recommandation",
+    "weak": "Échantillon faible",
+    "answers": "Réponses",
+    "rate": "Taux de réponse",
+    "rateOf_zero": "Aucun questionnaire remis",
+    "rateOf_one": "{{answered}} réponse sur {{count}} questionnaire remis",
+    "rateOf_other": "{{answered}} réponses sur {{count}} questionnaires remis",
+    "scoreHelp": "Part des notes 9 et 10 ({{high}}) moins part des notes de 0 à 6 ({{low}}). Le score va de −100 à +100.",
+    "outOf5": "{{note}}/5",
+    "month": "Mois"
+  },
+  "reviews": {
+    "help": "Ce que les clients répondent à vos questionnaires et publient sur Internet.",
+    "answersTab": "Réponses aux questionnaires",
+    "publicTab": "Avis publics",
+    "onlyLow": "Seulement les notes de 0 à 6",
+    "onlyWaiting": "Seulement ceux sans réponse",
+    "noAnswer": "Aucune réponse ici.",
+    "none": "Aucun avis ici.",
+    "outOf10": "{{score}}/10",
+    "anonymous": "Client anonyme",
+    "byCode": "QR code",
+    "complaint": "Réclamation ouverte :",
+    "openComplaint": "Ouvrir une réclamation",
+    "hide": "Masquer",
+    "hideReason": "Motif",
+    "hideNow": "Masquer le texte",
+    "hideHelp": "Réservé aux propos injurieux. La note reste comptée, et le masquage est inscrit au journal.",
+    "hidden": "Texte masqué : {{reason}}",
+    "byPlatform": "Note moyenne par site",
+    "platformHelp": "Nodinno ne lit pas les sites d’avis : saisissez-les ou importez un fichier.",
+    "count_one": "{{count}} avis",
+    "count_other": "{{count}} avis",
+    "add": "Ajouter un avis",
+    "import": "Importer un fichier",
+    "fields": {
+      "platform": "Site",
+      "published_on": "Date de l’avis",
+      "rating": "Note",
+      "scale": "Note sur",
+      "author": "Auteur affiché (facultatif)",
+      "url": "Lien vers l’avis (facultatif)",
+      "body": "Texte de l’avis"
+    },
+    "customer": "Client, seulement si vous en êtes certain (facultatif)",
+    "save": "Enregistrer",
+    "see": "Voir l’avis en ligne",
+    "ourAnswer": "Notre réponse",
+    "noteAnswer": "Noter notre réponse",
+    "changeAnswer": "Corriger notre réponse",
+    "answer": "Réponse publiée",
+    "answeredOn": "Publiée le",
+    "answerHelp": "Publiez d’abord la réponse sur le site : Nodinno en garde seulement la trace.",
+    "importHelp": "Fichier CSV avec les colonnes plateforme, date et note, et si possible sur (5 ou 10), texte, lien, auteur, réponse. Un avis déjà connu n’est pas ajouté deux fois.",
+    "importReady": "{{ready}} à ajouter, {{known}} déjà connus, {{refused}} refusés.",
+    "importDone": "{{ready}} ajoutés, {{known}} déjà connus, {{refused}} refusés.",
+    "importLine": "Ligne {{line}} : {{message}}",
+    "importConfirm_one": "Ajouter {{count}} avis",
+    "importConfirm_other": "Ajouter {{count}} avis"
+  },
+  "survey": {
+    "title": "Votre avis",
+    "otherLanguage": "Read this page in English",
+    "intro": {
+      "sejour": "Comment s’est passé votre séjour ? Moins d’une minute suffit.",
+      "repas": "Comment s’est passé votre repas ? Moins d’une minute suffit.",
+      "evenement": "Comment s’est passé votre événement ? Moins d’une minute suffit."
+    },
+    "recommend": "Nous recommanderiez-vous à un proche ?",
+    "no": "0 : pas du tout",
+    "yes": "10 : sans hésiter",
+    "bad": "1 : mauvais",
+    "good": "5 : excellent",
+    "noOpinion": "Effacer cette note",
+    "comment": "Un commentaire ? (facultatif)",
+    "signature": "Votre nom ou votre contact, si vous souhaitez une réponse (facultatif)",
+    "privacy": "Votre réponse est lue par l’équipe de l’hôtel et rattachée à votre fiche client.",
+    "privacyCode": "Votre réponse est lue par l’équipe de l’hôtel. Elle reste anonyme si vous n’écrivez pas votre nom.",
+    "send": "Envoyer ma réponse",
+    "thanks": "Merci, votre réponse est enregistrée.",
+    "already": "Vous avez déjà répondu. Merci !",
+    "publish": "Si vous le souhaitez, vous pouvez aussi publier un avis en ligne.",
+    "publishNow": "Publier un avis",
+    "closed": "Ce lien n’est plus valable."
   }
 }

@@ -41,9 +41,9 @@ def _token(customer, establishment, email, message=None) -> str:
     return token
 
 
-def for_message(customer, establishment, email, message) -> str:
+def for_message(customer, establishment, value, message) -> str:
     """Jeton d'un message de campagne : se retirer, choisir, suivre un bouton."""
-    return _token(customer, establishment, email, message)
+    return _token(customer, establishment, value, message)
 
 
 def _new(customer, establishment, email) -> str:
@@ -154,13 +154,17 @@ def _place(row) -> tuple[Customer, Establishment]:
     return customer, Establishment.objects.get(pk=row.establishment_id)
 
 
-def collecting(customer, establishment) -> bool:
-    """Un accord se donne si le module est actif ; un retrait est possible dans tous les cas."""
+def serving(establishment) -> bool:
+    """L'établissement utilise la relation client aujourd'hui."""
     return (
-        customer.status == Customer.Status.ACTIVE
-        and establishment.status == Establishment.Status.ACTIVE
+        establishment.status == Establishment.Status.ACTIVE
         and modules.situation(fresh=True).state(establishment.pk, "crm") == modules.State.ACTIVE
     )
+
+
+def collecting(customer, establishment) -> bool:
+    """Un accord se donne si le module est actif ; un retrait est possible dans tous les cas."""
+    return customer.status == Customer.Status.ACTIVE and serving(establishment)
 
 
 def public_view(token, language) -> dict:
@@ -236,7 +240,9 @@ def unsubscribe(token) -> None:
         if row.message_id is None:
             raise InvalidLink
         message = Message.objects.select_related("campaign").get(pk=row.message_id)
-        consents.close_contact(row, purpose=message.campaign.purpose)
+        consents.close_contact(
+            row, channel=message.channel, purposes=[message.campaign.purpose], method=Method.LINK
+        )
 
 
 def follow(token, language, rank) -> str:

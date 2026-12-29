@@ -553,6 +553,14 @@ class DashboardCampaignSerializer(serializers.Serializer):
     waiting = serializers.IntegerField()
 
 
+class DashboardOpinionsSerializer(serializers.Serializer):
+    count = serializers.IntegerField(help_text="Réponses de la période")
+    weak = serializers.BooleanField()
+    score = serializers.IntegerField(allow_null=True)
+    to_read = serializers.IntegerField(help_text="Notes basses commentées, sans suite")
+    to_answer = serializers.IntegerField(help_text="Avis publics sans réponse")
+
+
 class CrmDashboardSerializer(serializers.Serializer):
     period_days = serializers.IntegerField()
     guests = serializers.IntegerField(help_text="Clients ayant séjourné en 12 mois")
@@ -560,6 +568,7 @@ class CrmDashboardSerializer(serializers.Serializer):
     complaints = DashboardComplaintsSerializer(allow_null=True)
     requests = DashboardRequestsSerializer(allow_null=True)
     campaigns = DashboardCampaignSerializer(many=True, allow_null=True)
+    opinions = DashboardOpinionsSerializer(allow_null=True)
 
 
 @headers

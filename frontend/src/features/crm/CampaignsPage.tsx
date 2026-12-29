@@ -32,7 +32,7 @@ export function CampaignsPage() {
                 <Badge tone={TONES[row.status]}>{t(`campaigns.statuses.${row.status}`)}</Badge>
               </p>
               <p className="text-sm text-neutral-600">
-                {[t(`preferences.purposes.${row.purpose}`), row.segment, row.scheduled_at && moment(row.scheduled_at),
+                {[t(`preferences.purposes.${row.purpose}`), t(`preferences.channels.${row.channel}`), row.segment, row.scheduled_at && moment(row.scheduled_at),
                   row.launched_at && t('campaigns.reached', { count: row.reached }), row.waiting > 0 && t('campaigns.waiting', { count: row.waiting })].filter(Boolean).join(' · ')}
               </p>
               {row.note && <p className="text-sm text-amber-800">{t(`campaigns.notes.${row.note}`)}</p>}

@@ -6,6 +6,7 @@ par une empreinte.
 """
 
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
 
@@ -49,6 +50,7 @@ class Method(models.TextChoices):
     MERGE = "fusion"
     ERASURE = "anonymisation"
     COMPLAINT = "plainte"  # Message signalé comme indésirable.
+    STOP = "stop"  # Réponse STOP à un SMS.
 
 
 def org_id(name):
@@ -585,6 +587,8 @@ class Complaint(TenantModel):
         SPOKEN = "parole"
         CALL = "appel"
         LETTER = "courrier"
+        SURVEY = "enquete"
+        REVIEW = "avis"
 
     class Category(models.TextChoices):
         ROOM = "chambre"
@@ -941,6 +945,7 @@ class MailTemplate(TenantModel):
 
     name = models.CharField(max_length=80)
     purpose = models.CharField(max_length=20, choices=Purpose)
+    channel = models.CharField(max_length=20, choices=Channel, default=Channel.EMAIL)
     status = models.CharField(max_length=10, choices=Status, default=Status.ACTIVE)
     draft = models.JSONField(default=dict)
     version = models.PositiveIntegerField(default=1)
@@ -972,8 +977,48 @@ class MailTemplateVersion(TenantModel):
         return f"{self.template_id} {self.number}"
 
 
+class Survey(TenantModel):
+    """Questionnaire d'un établissement : une recommandation, trois thèmes, un commentaire (9.1).
+
+    Actif, il ne change plus : ses notes restent comparables. On le remplace par une copie.
+    """
+
+    class Variant(models.TextChoices):
+        STAY = "sejour"
+        MEAL = "repas"
+        EVENT = "evenement"
+
+    class Status(models.TextChoices):
+        DRAFT = "brouillon"
+        ACTIVE = "actif"
+        ARCHIVED = "archive"
+
+    establishment = cited(Establishment)
+    variant = models.CharField(max_length=10, choices=Variant)
+    name = models.CharField(max_length=80)
+    # Trois thèmes écrits par l'hôtel : [{"fr", "en"}].
+    themes = models.JSONField(default=list)
+    # Page où publier un avis, proposée à tous quelle que soit la note (K12).
+    review_url = models.CharField(max_length=500, blank=True)
+    status = models.CharField(max_length=10, choices=Status, default=Status.DRAFT)
+    # Le QR code affiché dans l'établissement : public, il ne désigne personne.
+    token = models.CharField(max_length=64)
+    token_hash = models.CharField(max_length=64, unique=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [org_id("survey")]
+
+    def __str__(self):
+        return self.name
+
+
 class Campaign(TenantModel):
-    """Message envoyé une fois à une audience figée au lancement (7.1, 7.2)."""
+    """Message envoyé une fois à une audience figée au lancement (7.1, 7.2).
+
+    Avec un déclencheur, c'est un message automatique (7.5) : ses mots sont figés de la même façon,
+    mais il ne finit pas ; chaque fait qui l'intéresse ajoute un destinataire.
+    """
 
     class Status(models.TextChoices):
         DRAFT = "brouillon"
@@ -986,6 +1031,21 @@ class Campaign(TenantModel):
 
     LIVE = [Status.WAITING, Status.SCHEDULED, Status.RUNNING, Status.PAUSED]
 
+    class Trigger(models.TextChoices):
+        STAY = "sejour"
+        MEAL = "repas"
+        EVENT = "evenement"
+        BIRTHDAY = "anniversaire"
+        RETURN = "retour"
+
+    AFTER = [Trigger.STAY, Trigger.MEAL, Trigger.EVENT]
+
+    trigger = models.CharField(max_length=15, choices=Trigger, blank=True)
+    survey = cited(Survey, null=True)
+    # Jours entre deux messages « revenez » à la même personne.
+    repeat_days = models.PositiveIntegerField(null=True)
+    # Dernière recherche de nouveaux destinataires.
+    filled_at = models.DateTimeField(null=True)
     # L'expéditeur : l'accord vaut pour sa société.
     establishment = cited(Establishment)
     name = models.CharField(max_length=80)
@@ -1023,8 +1083,14 @@ class Campaign(TenantModel):
             models.UniqueConstraint(fields=["organisation", "code"], name="crm_campaign_code"),
             models.CheckConstraint(
                 condition=Q(status__in=["brouillon", "a_approuver"])
-                | Q(segment__isnull=False, scheduled_at__isnull=False),
+                | Q(scheduled_at__isnull=False) & (Q(segment__isnull=False) | ~Q(trigger="")),
                 name="crm_campaign_ready",
+            ),
+            # Une seule version d'un message automatique écrit à la fois.
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "trigger"],
+                condition=Q(status__in=["en_cours", "suspendue"]) & ~Q(trigger=""),
+                name="crm_automation_once",
             ),
             models.CheckConstraint(
                 condition=Q(offer="", offer_conditions="", offer_until=None)
@@ -1063,6 +1129,10 @@ class Message(TenantModel):
     # Vide après une anonymisation : le bilan garde son compte.
     customer = cited(Customer, null=True)
     channel = models.CharField(max_length=20, choices=Channel, default=Channel.EMAIL)
+    # Le fait qui déclenche un message automatique ; vide pour une campagne.
+    occasion = models.CharField(max_length=60, blank=True)
+    # SMS facturés.
+    parts = models.PositiveSmallIntegerField(default=0)
     contact_hash = models.CharField(max_length=64, blank=True)
     consent = cited(ConsentEvent, null=True)
     status = models.CharField(max_length=10, choices=Status, default=Status.QUEUED)
@@ -1076,7 +1146,7 @@ class Message(TenantModel):
             org_id("message"),
             # Une campagne n'écrit qu'une fois à un client (RG-CAM-02).
             models.UniqueConstraint(
-                fields=["organisation", "campaign", "customer"], name="crm_message_once"
+                fields=["organisation", "campaign", "customer", "occasion"], name="crm_message_once"
             ),
             models.CheckConstraint(
                 condition=~Q(status__in=["envoi", "envoye", "remis", "rejete"])
@@ -1094,6 +1164,11 @@ class Message(TenantModel):
             ),
             models.Index(
                 fields=["organisation", "customer", "sent_at"], name="crm_message_customer"
+            ),
+            models.Index(
+                fields=["organisation", "customer", "occasion"],
+                condition=~Q(occasion=""),
+                name="crm_message_occasion",
             ),
         ]
 
@@ -1147,3 +1222,118 @@ class DeadContact(TenantModel):
 
     def __str__(self):
         return self.channel
+
+
+# Questionnaires et avis (section 9 ; lot CRM-L7).
+
+
+class SurveyInvitation(TenantModel):
+    """Lien personnel vers un questionnaire : trente jours, une seule réponse (9.1)."""
+
+    survey = models.ForeignKey(Survey, on_delete=models.PROTECT, related_name="invitations")
+    message = cited(Message, null=True)
+    customer = cited(Customer, null=True)
+    token_hash = models.CharField(max_length=64, unique=True)
+    expires_at = models.DateTimeField()
+    opened_at = models.DateTimeField(null=True)
+    answered_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [org_id("invitation")]
+        indexes = [models.Index(fields=["organisation", "customer"], name="crm_invitation_person")]
+
+    def __str__(self):
+        return str(self.survey_id)
+
+
+def note(low, high, **options):
+    return models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(low), MaxValueValidator(high)], **options
+    )
+
+
+class SurveyResponse(TenantModel):
+    """Réponse d'un client ; elle ne se modifie pas (RG-AVI-01).
+
+    Masquée, elle ne s'affiche plus ; sa note reste comptée.
+    """
+
+    survey = models.ForeignKey(Survey, on_delete=models.PROTECT, related_name="responses")
+    # Vide : le QR code de l'établissement, sans aucun envoi.
+    invitation = models.OneToOneField(SurveyInvitation, null=True, on_delete=models.PROTECT)
+    customer = cited(Customer, null=True)
+    score = note(0, 10)
+    # Un thème peut ne pas concerner le client.
+    first = note(1, 5, null=True)
+    second = note(1, 5, null=True)
+    third = note(1, 5, null=True)
+    comment = models.CharField(max_length=2000, blank=True)
+    # Par le QR code : ce que le client veut bien dire de lui.
+    signature = models.CharField(max_length=150, blank=True)
+    language = models.CharField(max_length=2)
+    hidden_at = models.DateTimeField(null=True)
+    hidden_by = person()
+    hidden_reason = models.CharField(max_length=300, blank=True)
+    complaint = cited(Complaint, null=True)
+
+    class Meta:
+        constraints = [
+            org_id("response"),
+            models.CheckConstraint(
+                condition=Q(score__lte=10)
+                & (Q(first=None) | Q(first__range=(1, 5)))
+                & (Q(second=None) | Q(second__range=(1, 5)))
+                & (Q(third=None) | Q(third__range=(1, 5))),
+                name="crm_response_notes",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["organisation", "survey", "-created_at"], name="crm_response_time")
+        ]
+
+    def __str__(self):
+        return str(self.score)
+
+
+class Review(TenantModel):
+    """Avis publié sur Internet, saisi ou importé (9.3). Reçu, il ne se modifie pas."""
+
+    establishment = cited(Establishment)
+    platform = models.CharField(max_length=40)
+    published_on = models.DateField()
+    rating = models.DecimalField(max_digits=4, decimal_places=1)
+    scale = models.PositiveSmallIntegerField()  # Sur 5 ou sur 10.
+    author = models.CharField(max_length=100, blank=True)
+    body = models.CharField(max_length=4000, blank=True)
+    url = models.CharField(max_length=500, blank=True)
+    # Un même avis importé deux fois n'en fait qu'un.
+    digest = models.CharField(max_length=64)
+    # Seulement si le lien est certain.
+    customer = cited(Customer, null=True)
+    answer = models.CharField(max_length=4000, blank=True)
+    answered_on = models.DateField(null=True)
+    hidden_at = models.DateTimeField(null=True)
+    hidden_by = person()
+    hidden_reason = models.CharField(max_length=300, blank=True)
+    complaint = cited(Complaint, null=True)
+    added_by = person()
+
+    class Meta:
+        constraints = [
+            org_id("review"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "digest"], name="crm_review_once"
+            ),
+            models.CheckConstraint(
+                condition=Q(scale__in=[5, 10], rating__gte=0, rating__lte=models.F("scale")),
+                name="crm_review_rating",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "establishment", "-published_on"], name="crm_review_time"
+            )
+        ]
+
+    def __str__(self):
+        return self.platform

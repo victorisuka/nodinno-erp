@@ -308,6 +308,8 @@ CAMPAIGN_EMAIL = {
 # Ce que le domaine d'un hôtel doit autoriser, par exemple « include:spf.prestataire.example ».
 CAMPAIGN_SPF = os.environ.get("CAMPAIGN_SPF", "")
 CAMPAIGN_MESSAGES_PER_MINUTE = int(os.environ.get("CAMPAIGN_MESSAGES_PER_MINUTE", "60"))
+# Prestataire de SMS. Vide : canal fermé. « simulation » ne sert qu'en développement.
+SMS_PROVIDER = os.environ.get("SMS_PROVIDER", "simulation" if DEBUG else "")
 # Retours signés du prestataire ; vide : la route n'existe pas.
 MESSAGING_WEBHOOK_SECRET = os.environ.get("MESSAGING_WEBHOOK_SECRET", "")
 # Résolveurs DNS pour vérifier un domaine ; vide : ceux du système (/etc/resolv.conf).
@@ -366,6 +368,7 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "ENUM_NAME_OVERRIDES": {
+        "CampaignChannelEnum": "apps.crm.campaign_views.CHANNELS",
         "EventTabLevelEnum": "apps.events.services.tabs.LEVELS",
         "HrContractKindEnum": "apps.hr.models.ContractKind",
         "HrContractStatusEnum": "apps.hr.models.Contract.Status",

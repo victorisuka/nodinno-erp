@@ -14,11 +14,11 @@ from html import escape
 from urllib.parse import urlsplit
 
 from apps.core.errors_identity import Refused
-from apps.core.services import files
+from apps.core.services import files, sms
 from apps.socle.services import languages
 from apps.socle.services.languages import say
 
-from ..models import MailImage
+from ..models import Channel, MailImage
 
 TITLE, TEXT, BUTTON, IMAGE = KINDS = ["titre", "texte", "bouton", "image"]
 # Champ → peut-il être vide pour un client ? Alors un texte de remplacement est obligatoire.
@@ -85,9 +85,13 @@ def _block(block) -> dict:
     return found
 
 
-def _one(content) -> dict:
+def _one(content, channel) -> dict:
     subject = " ".join(content["subject"].split())
-    if not subject:
+    if channel == Channel.SMS:
+        subject = ""
+        if [block["kind"] for block in content["blocks"]] != [TEXT]:
+            _bad("Un SMS est un seul texte.", "CONTENU_SMS")
+    elif not subject:
         _bad("L'objet est obligatoire.", "OBJET_VIDE")
     if not content["blocks"]:
         _bad("Le message est vide.", "CONTENU_VIDE")
@@ -108,11 +112,11 @@ def _one(content) -> dict:
     return found
 
 
-def checked(contents) -> dict:
+def checked(contents, channel=Channel.EMAIL) -> dict:
     """Le contenu prêt à servir, langue par langue ; sinon, la raison précise."""
     if not contents or set(contents) - set(languages.CHOICES):
         _bad("Écrivez le message en français ou en anglais.", "CONTENU_VIDE")
-    return {language: _one(content) for language, content in contents.items()}
+    return {language: _one(content, channel) for language, content in contents.items()}
 
 
 def kept(contents) -> dict:
@@ -195,6 +199,26 @@ BOX = "font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1f2933
 PLAIN = 'style="margin:0 0 16px"'
 
 
+def _button(url, said) -> str:
+    return (
+        f'<p {PLAIN}><a href="{escape(url)}" style="display:inline-block;padding:12px 20px;'
+        f'background:#0b6e99;color:#ffffff;text-decoration:none;border-radius:6px">{said}</a></p>'
+    )
+
+
+def short(contents, language, *, values, establishment, stop, offer=None, extra=None) -> str:
+    """Le SMS entier : les mots de l'auteur, puis l'offre, l'expéditeur et le moyen d'arrêt."""
+    content, name = contents[language], sms.plain(establishment.name)
+    values = {**values, "etablissement": name}
+    lines = [_filled(content["blocks"][0]["text"], values, content.get("fallbacks", {}))]
+    if extra:
+        lines.append(extra)
+    if offer:
+        lines += _offer_lines(offer, language)
+    # Le téléphone et le courriel de l'hôtel sont sur la page du lien, pas dans le SMS.
+    return "\n".join([*lines, f"{name}. {stop}"])
+
+
 def write(
     contents,
     language,
@@ -204,10 +228,12 @@ def write(
     establishment,
     stop_url,
     offer=None,
+    extra=None,
     link=None,
     inline=False,
 ) -> Letter:
-    """`link(rang, url)` : l'adresse à suivre pour un bouton. `inline` : images dans la page, pour
+    """`link(rang, url)` : l'adresse à suivre pour un bouton. `extra` : l'adresse du questionnaire,
+    sous un bouton que l'auteur n'a pas à écrire. `inline` : images dans la page, pour
     l'aperçu à l'écran."""
     content = contents[language]
     fallbacks = content.get("fallbacks", {})
@@ -228,11 +254,7 @@ def write(
         elif block["kind"] == BUTTON:
             url = link(rank, block.get("url", "")) if link else block.get("url", "")
             text.append(f"{said} : {url}")
-            page.append(
-                f'<p {PLAIN}><a href="{escape(url)}" style="display:inline-block;padding:12px 20px;'
-                f'background:#0b6e99;color:#ffffff;text-decoration:none;border-radius:6px">'
-                f"{safe}</a></p>"
-            )
+            page.append(_button(url, safe))
         else:
             image = (
                 MailImage.objects.select_related("file").filter(pk=block.get("image_id")).first()
@@ -250,6 +272,10 @@ def write(
                 f'<p {PLAIN}><img src="{source}" alt="{escape(said)}" '
                 f'style="max-width:100%;height:auto;border:0"></p>'
             )
+    if extra:
+        said = say(language, "Donner mon avis", "Give my opinion")
+        text.append(f"{said} : {extra}")
+        page.append(_button(extra, said))
     if offer:
         lines = _offer_lines(offer, language)
         text.append("\n".join(lines))

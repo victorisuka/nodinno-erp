@@ -6,7 +6,7 @@ from django.db.models import Count, Min, Q
 from django.utils import timezone
 
 from ..models import Complaint, CustomerFact, CustomerMetric, DataRequest
-from . import campaigns, complaints, measures, requests
+from . import campaigns, complaints, measures, requests, surveys
 
 PERIOD = datetime.timedelta(days=90)
 SHOWN = 5
@@ -21,9 +21,12 @@ def of(establishment_id, rights, user_id) -> dict:
         "complaints": None,
         "requests": None,
         "campaigns": None,
+        "opinions": None,
     }
     if rights.has(campaigns.VIEW, establishment_id):
         found["campaigns"] = campaigns.coming(establishment_id)
+    if rights.has(surveys.VIEW, establishment_id):
+        found["opinions"] = surveys.lately(establishment_id, since=timezone.now() - PERIOD)
     if rights.has(complaints.HANDLE, establishment_id):
         found["complaints"] = _complaints(establishment_id, rights, user_id)
     if rights.has(requests.EXPORT, establishment_id):

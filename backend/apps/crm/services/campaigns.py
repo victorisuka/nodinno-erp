@@ -6,11 +6,12 @@ Une campagne part d'un établissement : l'accord de chacun vaut pour sa sociét�
 
 import datetime
 import secrets
+from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Count, Exists, OuterRef, Q
+from django.db.models import Count, Exists, OuterRef, Q, Sum
 from django.utils import timezone
 
 from apps.core.context import current
@@ -24,6 +25,7 @@ from apps.core.services import (
     mail,
     notifications,
     parameters,
+    sms,
 )
 from apps.core.services.legal_entities import VersionConflict
 from apps.pms.services import history as hotel
@@ -31,6 +33,7 @@ from apps.socle.services import languages
 
 from ..models import (
     Campaign,
+    Channel,
     ConsentEvent,
     Decision,
     MailTemplate,
@@ -39,7 +42,7 @@ from ..models import (
     MessageEvent,
     Segment,
 )
-from . import audiences, letters, segments, senders, templates
+from . import audiences, automations, letters, segments, senders, surveys, templates, texting
 
 VIEW, CREATE, APPROVE = (f"campaign.{action}" for action in ("view", "create", "approve"))
 APPROVAL = "campaign"
@@ -59,7 +62,11 @@ NOTES = [
     "offre_finie",
     "plaintes",
     "panne",
+    "canal_ferme",
+    "inutilisable",
 ]
+# Ce que les campagnes savent envoyer ; la messagerie viendra avec son connecteur.
+CHANNELS = [Channel.EMAIL, Channel.SMS]
 
 
 def _changed(row, action, **after) -> None:
@@ -90,13 +97,17 @@ def tell(row, kind, **params) -> None:
 
 def merged(keep, drop) -> None:
     """La fiche conservée reprend les messages ; une campagne ne lui écrit qu'une fois."""
-    theirs = Message.objects.filter(customer=drop)
-    twice = theirs.filter(campaign__in=Message.objects.filter(customer=keep).values("campaign"))
-    twice.filter(status=Message.Status.QUEUED).update(
+    kept = Message.objects.filter(
+        customer=keep, campaign=OuterRef("campaign"), occasion=OuterRef("occasion")
+    )
+    twice = Message.objects.filter(Exists(kept), customer=drop)
+    ids = list(twice.values_list("pk", flat=True))
+    rows = Message.objects.filter(pk__in=ids)
+    rows.filter(status=Message.Status.QUEUED).update(
         status=Message.Status.SKIPPED, reason=audiences.TWIN, next_attempt_at=None
     )
     # Déjà partis deux fois : le bilan les garde, sans nom.
-    twice.update(customer=None)
+    rows.update(customer=None)
     Message.objects.filter(customer=drop).update(customer=keep)
 
 
@@ -131,7 +142,13 @@ def _choices(held, establishment_id, data) -> dict:
             frozen = segment.lists.get(pk=data["list_id"])
     if data.get("template_version_id"):
         version = MailTemplateVersion.objects.get(pk=data["template_version_id"])
-    return {"segment": segment, "list": frozen, "template_version": version}
+    chosen = {"segment": segment, "list": frozen, "template_version": version}
+    if data.get("trigger"):
+        chosen |= automations.chosen(data, establishment_id)
+        chosen["list"] = None
+        if data["trigger"] != Campaign.Trigger.RETURN:
+            chosen["segment"] = None
+    return chosen
 
 
 def _offer(data) -> dict:
@@ -151,13 +168,19 @@ def _name(name) -> str:
     return name
 
 
+def _purpose(data) -> str:
+    """Un message automatique ne choisit pas l'accord qu'il demande : son déclencheur le dit."""
+    return automations.PURPOSES[data["trigger"]] if data.get("trigger") else data["purpose"]
+
+
 def create(held, establishment_id, data) -> Campaign:
     with transaction.atomic():
         user_id = current().user_id
         row = Campaign.objects.create(
             establishment_id=establishment_id,
             name=_name(data["name"]),
-            purpose=data["purpose"],
+            purpose=_purpose(data),
+            channel=data.get("channel", Channel.EMAIL),
             contents=letters.kept(data["contents"]),
             code=_new_code(),
             author_id=user_id,
@@ -189,10 +212,11 @@ def _draft(pk, version) -> Campaign:
 def update(held, pk, version, data) -> Campaign:
     with transaction.atomic():
         row = _draft(pk, version)
-        chosen = _choices(held, row.establishment_id, data)
+        chosen = _choices(held, row.establishment_id, {**data, "trigger": row.trigger})
         values = {
             "name": _name(data["name"]),
-            "purpose": data["purpose"],
+            "purpose": _purpose({**data, "trigger": row.trigger}),
+            "channel": data.get("channel", Channel.EMAIL),
             "contents": letters.kept(data["contents"]),
             **chosen,
             **_offer(data),
@@ -228,6 +252,10 @@ def copy(held, pk) -> Campaign:
         {
             "name": row.name,
             "purpose": row.purpose,
+            "channel": row.channel,
+            "trigger": row.trigger,
+            "survey_id": row.survey_id,
+            "repeat_days": row.repeat_days,
             "contents": row.contents,
             "segment_id": row.segment_id if usable else None,
             "list_id": row.list_id if usable else None,
@@ -265,18 +293,55 @@ def example(row, language, *, first_name="", inline=False, contents=None) -> let
         establishment=row.establishment,
         stop_url=f"{settings.FRONTEND_URL}/mes-preferences/exemple",
         offer=offer_of(row),
+        extra=surveys.address("exemple", language) if _asks(row) else None,
         inline=inline,
     )
 
 
+def _asks(row) -> bool:
+    """Un message d'après séjour porte toujours le lien du questionnaire, même pas encore choisi."""
+    return row.trigger in Campaign.AFTER
+
+
+def sms_example(row, language, *, first_name="", contents=None) -> str:
+    """Le SMS tel qu'il partirait, liens de la vraie longueur compris."""
+    page = f"{settings.FRONTEND_URL}/mes-preferences/{texting.FAKE}"
+    return letters.short(
+        contents or row.contents,
+        language,
+        values={
+            "prenom": first_name,
+            "etablissement": row.establishment.name,
+            "dernier_passage": languages.day(day_at(row.establishment), language),
+            "code": row.code,
+        },
+        establishment=row.establishment,
+        stop=texting.stop(row.establishment_id, language, page),
+        offer=offer_of(row),
+        extra=surveys.address(texting.FAKE, language) if _asks(row) else None,
+    )
+
+
+def _try_sms(row, language, user, contents) -> str:
+    if not user.phone:
+        raise Refused("Votre compte n'a pas de numéro de téléphone.", code="NUMERO_ABSENT")
+    name = texting.ready(row.establishment_id)
+    text = sms_example(row, language, first_name=user.first_name, contents=contents)
+    sms.answer(sms.Text(user.phone, name, text, "essai"))
+    _changed(row, "test", language=language)
+    return user.phone
+
+
 def try_out(pk, language, user) -> str:
     """Un essai à soi-même, par le serveur ordinaire : ce n'est pas un message commercial."""
-    if not user.email:
-        raise Refused("Votre compte n'a pas d'adresse e-mail.", code="ADRESSE_ABSENTE")
     row = Campaign.objects.select_related("establishment").get(pk=pk)
-    contents = letters.checked(row.contents)
+    contents = letters.checked(row.contents, row.channel)
     if language not in contents:
         raise Refused("Ce message n'existe pas dans cette langue.", code="CONTENU_VIDE")
+    if row.channel == Channel.SMS:
+        return _try_sms(row, language, user, contents)
+    if not user.email:
+        raise Refused("Votre compte n'a pas d'adresse e-mail.", code="ADRESSE_ABSENTE")
     letter = example(row, language, first_name=user.first_name, contents=contents)
     mail.message(user.email, f"[Essai] {letter.subject}", letter.text, letter.html)
     _changed(row, "test", language=language)
@@ -295,7 +360,31 @@ def audience(pk) -> dict:
     with transaction.atomic():
         if row.segment.status == Segment.Status.ACTIVE:
             _fresh(row)
-        return audiences.count(row)[0]
+        return _measured(row, example=True)[0]
+
+
+def _measured(row, *, example=False) -> tuple[dict, list]:
+    """Le décompte, et pour un SMS ce qu'il coûterait. Le prix du jour se fige au lancement."""
+    size, people = audiences.count(row)
+    if row.channel == Channel.SMS:
+        try:
+            contents = letters.checked(row.contents, row.channel)
+        except Refused:
+            return size, people  # Pas encore écrit : rien à compter.
+        fallback = languages.code(row.establishment.language)
+        size["sms"] = texting.estimate(
+            people,
+            row.establishment,
+            lambda language, first_name: sms_example(
+                row,
+                language if language in contents else fallback,
+                first_name=first_name,
+                contents=contents,
+            ),
+        )
+        if not example:  # Il porte un prénom : il se montre, il ne se garde pas.
+            del size["sms"]["example"]
+    return size, people
 
 
 def approval_over(establishment_id) -> int:
@@ -303,15 +392,24 @@ def approval_over(establishment_id) -> int:
 
 
 def _complete(row, starts_at) -> None:
-    senders.ready(row.establishment_id)
-    row.contents = letters.checked(row.contents)
+    _channel_ready(row)
+    row.contents = letters.checked(row.contents, row.channel)
     letters.needs_default(row.contents, row.establishment)
-    if row.segment is None:
-        raise Refused("Choisissez un segment.", code="SEGMENT_OBLIGATOIRE")
-    if row.segment.status != Segment.Status.ACTIVE:
-        raise Refused("Ce segment n'est pas actif.", code="SEGMENT_INACTIF")
     if row.offer_until and row.offer_until < day_at(row.establishment, starts_at):
         raise Refused("L'offre finit avant l'envoi.", code="OFFRE_FINIE")
+    if row.trigger:
+        automations.complete(row)
+    elif row.segment is None:
+        raise Refused("Choisissez un segment.", code="SEGMENT_OBLIGATOIRE")
+    if row.segment and row.segment.status != Segment.Status.ACTIVE:
+        raise Refused("Ce segment n'est pas actif.", code="SEGMENT_INACTIF")
+
+
+def _channel_ready(row) -> None:
+    if row.channel == Channel.SMS:
+        texting.ready(row.establishment_id)
+    else:
+        senders.ready(row.establishment_id)
 
 
 def _fresh(row) -> None:
@@ -329,7 +427,7 @@ def submit(pk, *, version, scheduled_at=None) -> Campaign:
         row = _draft(pk, version)
         _complete(row, scheduled_at or now)
         _fresh(row)
-        size = audiences.count(row)[0]
+        size = _measured(row)[0]
         if not size["retenus"]:
             raise Refused(
                 "Personne ne recevrait ce message : lisez le décompte.", code="AUDIENCE_VIDE"
@@ -401,18 +499,20 @@ def launch(pk) -> None:
         if row.status != Status.SCHEDULED or row.scheduled_at > timezone.now():
             return
         try:
-            senders.ready(row.establishment_id)
+            _channel_ready(row)
         except Refused:
-            return _hold(row, "expediteur")
+            return _hold(row, "canal_ferme" if row.channel == Channel.SMS else "expediteur")
         if row.offer_until and row.offer_until < day_at(row.establishment):
             return _hold(row, "offre_finie")
+        if row.trigger:
+            return _start(row)
         if row.segment.status != Segment.Status.ACTIVE or (
             # Accord donné pour une règle, règle changée depuis : il ne vaut plus.
             row.approved_rule is not None and row.approved_rule != row.segment.rule_version
         ):
             return _hold(row, "segment_change")
         _fresh(row)
-        size, people = audiences.count(row)
+        size, people = _measured(row)
         if not people:
             return _hold(row, "audience_vide")
         if row.approved_rule is None and len(people) > approval_over(row.establishment_id):
@@ -424,6 +524,7 @@ def launch(pk) -> None:
                     organisation_id=row.organisation_id,
                     campaign=row,
                     customer_id=customer_id,
+                    channel=row.channel,
                     next_attempt_at=now,
                 )
                 for customer_id in people
@@ -433,6 +534,37 @@ def launch(pk) -> None:
         row.status, row.launched_at, row.audience = Status.RUNNING, now, size
         _saved(row)
         _changed(row, "launch", people=len(people))
+
+
+def activate(pk, *, version, starts_at=None) -> Campaign:
+    """Un message automatique : pas d'audience à approuver, une date de début (7.5)."""
+    now = timezone.now()
+    if starts_at is not None and starts_at <= now:
+        raise Refused("Choisissez une date à venir.", code="DATE_PASSEE")
+    with transaction.atomic():
+        row = _draft(pk, version)
+        _complete(row, starts_at or now)
+        row.status, row.scheduled_at, row.note = Status.SCHEDULED, starts_at or now, ""
+        _saved(row)
+        _changed(row, "activate", trigger=row.trigger, at=row.scheduled_at.isoformat())
+        if starts_at is None:
+            _start(row)
+    return row
+
+
+def _start(row) -> None:
+    """La nouvelle version écrit ; l'ancienne se tait. Ses destinataires en file seront repris."""
+    try:
+        automations.complete(row)
+    except Refused:
+        return _hold(row, "inutilisable")
+    for old in automations.previous(row).select_for_update():
+        end(old, Status.STOPPED, "remplacee")
+    unit = texting.price(row.establishment_id) if row.channel == Channel.SMS else None
+    row.status, row.launched_at = Status.RUNNING, timezone.now()
+    row.audience = {"sms": {"price": str(unit) if unit else None}} if row.channel == "sms" else {}
+    _saved(row)
+    _changed(row, "launch", trigger=row.trigger)
 
 
 def due() -> list:
@@ -461,7 +593,7 @@ def resume(pk, *, version) -> Campaign:
         row = _locked(pk, version)
         if row.status != Status.PAUSED:
             raise Refused("Cette campagne n'est pas suspendue.", code="CAMPAGNE_FIGEE")
-        senders.ready(row.establishment_id)
+        _channel_ready(row)
         row.status, row.note, row.outage_since, row.retry_at = Status.RUNNING, "", None, None
         _saved(row)
         _changed(row, "resume")
@@ -494,7 +626,9 @@ def end(row, status, why="") -> None:
 
 
 def sender_lost(establishment_id) -> None:
-    rows = Campaign.objects.filter(establishment=establishment_id, status=Status.RUNNING)
+    rows = Campaign.objects.filter(
+        establishment=establishment_id, status=Status.RUNNING, channel=Channel.EMAIL
+    )
     for pk in list(rows.values_list("pk", flat=True)):
         pause(pk, why="expediteur")
 
@@ -503,7 +637,7 @@ def sender_lost(establishment_id) -> None:
 
 
 def listing(establishment_id, *, status=""):
-    rows = Campaign.objects.filter(establishment=establishment_id)
+    rows = Campaign.objects.filter(establishment=establishment_id, trigger="")
     if status:
         rows = rows.filter(status=status)
     return _counted(rows).order_by("-scheduled_at", "-created_at")
@@ -517,10 +651,16 @@ def _counted(rows):
     )
 
 
+def automatic(establishment_id) -> list:
+    """Tous les messages automatiques d'un établissement, celui qui écrit en tête de chacun."""
+    rows = Campaign.objects.filter(establishment=establishment_id).exclude(trigger="")
+    return list(_counted(rows).select_related("list", "survey").order_by("trigger", "-created_at"))
+
+
 def one(establishment_id, pk) -> Campaign:
     rows = _counted(Campaign.objects.filter(establishment=establishment_id))
     return rows.select_related(
-        "establishment", "segment", "list", "author", "template_version__template"
+        "establishment", "segment", "list", "author", "template_version__template", "survey"
     ).get(pk=pk)
 
 
@@ -560,7 +700,17 @@ def report(row) -> dict:
         "complaints": seen[MessageEvent.Kind.COMPLAINT],
         "withdrawals": rows.filter(Exists(left), status__in=Message.LEFT).count(),
         "bookings": hotel.quoted(row.code),
+        "sms": _spent(row),
     }
+
+
+def _spent(row) -> dict | None:
+    """SMS partis et leur coût, au prix saisi au lancement."""
+    if row.channel != Channel.SMS:
+        return None
+    parts = row.messages.filter(status__in=Message.LEFT).aggregate(n=Sum("parts", default=0))["n"]
+    unit = row.audience.get("sms", {}).get("price")
+    return {"parts": parts, **texting.cost(parts, Decimal(unit) if unit else None)}
 
 
 def by_code(code) -> Campaign | None:
@@ -576,12 +726,14 @@ def pending(establishment_id) -> list[str]:
     count = Campaign.objects.filter(
         establishment=establishment_id, status__in=Campaign.LIVE
     ).count()
-    return [f"{count} campagne(s) en attente ou en cours d'envoi."] if count else []
+    return [f"{count} campagne(s) ou message(s) automatique(s) en cours."] if count else []
 
 
 def coming(establishment_id) -> list:
     """Pour le tableau de bord : ce qui part, et ce qui attend."""
-    rows = Campaign.objects.filter(establishment=establishment_id, status__in=Campaign.LIVE)
+    rows = Campaign.objects.filter(
+        establishment=establishment_id, status__in=Campaign.LIVE, trigger=""
+    )
     return list(_counted(rows).order_by("scheduled_at")[:5])
 
 
@@ -606,6 +758,7 @@ def offered(held, establishment) -> dict:
                 "version_id": last.pk,
                 "name": row.name,
                 "purpose": row.purpose,
+                "channel": row.channel,
                 "contents": last.contents,
             }
             for row in published()
@@ -615,22 +768,53 @@ def offered(held, establishment) -> dict:
         "language": languages.code(establishment.language),
         "sender": sender.address if sender and sender.verified_at else "",
         "approval_over": approval_over(establishment.pk),
+        "sms_sender": _open_sms(establishment.pk),
+        "surveys": surveys.usable(establishment.pk),
     }
 
 
-def preview(place, user, *, purpose, language, content, code="", **offer) -> letters.Letter:
+def _open_sms(establishment_id) -> str:
+    try:
+        return texting.ready(establishment_id)
+    except Refused:
+        return ""
+
+
+def preview(
+    place, user, *, purpose, language, content, code="", channel="email", trigger="", **offer
+) -> dict:
     """Ce qui est en cours d'écriture, à l'écran ; une campagne pas encore gardée suffit."""
     row = Campaign(
         organisation_id=place.organisation_id,
         establishment=place,
         purpose=purpose,
+        channel=channel,
+        trigger=trigger,
         code=code or "XXXXXX",
         **offer,
     )
     contents = letters.kept({language: content})
     if not all((row.offer, row.offer_conditions, row.offer_until)):
         row.offer = ""
-    return example(row, language, first_name=user.first_name, inline=True, contents=contents)
+    if channel == Channel.SMS:
+        # Un seul texte ; ce qui n'en est pas un ne partirait pas.
+        words = " ".join(b["text"] for b in contents[language]["blocks"] if b["kind"] == "texte")
+        contents[language]["blocks"] = [{"kind": "texte", "text": words}]
+        text = sms_example(row, language, first_name=user.first_name, contents=contents)
+        found = sms.size(text)
+        return {
+            "subject": "",
+            "html": "",
+            "sms": {
+                "text": text,
+                "characters": found.characters,
+                "parts": found.parts,
+                "limit": found.limit,
+                "culprits": found.culprits,
+            },
+        }
+    letter = example(row, language, first_name=user.first_name, inline=True, contents=contents)
+    return {"subject": letter.subject, "html": letter.html, "sms": None}
 
 
 def published() -> list[MailTemplate]:

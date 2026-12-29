@@ -5,7 +5,8 @@ les accords de contact, leur journal, la liste d'opposition et le centre de pré
 CRM-L2 : le profil, l'historique lu dans les autres modules, les mesures et le résumé. Lot
 CRM-L3 : les préférences, les remarques, l'anniversaire et les demandes du client sur ses données.
 Lot CRM-L4 : les réclamations et le tableau de bord. Lot CRM-L5 : les segments de clients. Lot
-CRM-L6 : les modèles de messages, les campagnes par e-mail et leurs bilans.
+CRM-L6 : les modèles de messages, les campagnes par e-mail et leurs bilans. Lot CRM-L7 : les
+SMS, les messages automatiques, les questionnaires et les avis.
 """
 
 from decimal import Decimal
@@ -96,7 +97,7 @@ def _count(code, label, default, maximum, levels, low=1) -> Setting:
 MANIFEST = Manifest(
     code=CRM,
     name="Relation client",
-    version="0.6.0",
+    version="0.7.0",
     optional=("pms", "pos", "events", "maintenance"),
     permissions=(
         *declare(
@@ -118,6 +119,7 @@ MANIFEST = Manifest(
         # Le plafond compte des destinataires.
         *declare(CRM, ESTABLISHMENT, "campaign", "view create approve", (), ("approve",)),
         *declare(CRM, ESTABLISHMENT, "campaign_template", "manage"),
+        *declare(CRM, ESTABLISHMENT, "guest_review", "view manage"),
         *declare(CRM, ESTABLISHMENT, "crm_config", "manage"),
     ),
     menus=(
@@ -127,8 +129,10 @@ MANIFEST = Manifest(
         Menu("menu.crm.segments", "/segments", "segment.view", 50),
         Menu("menu.crm.campaigns", "/campagnes", "campaign.view", 51),
         Menu("menu.crm.templates", "/modeles-messages", "campaign_template.manage", 52),
-        Menu("menu.crm.consents", "/accords", "contact_consent.view", 53),
-        Menu("menu.crm.requests", "/demandes-donnees", "customer_profile.export", 54),
+        Menu("menu.crm.automations", "/messages-automatiques", "campaign.view", 53),
+        Menu("menu.crm.reviews", "/avis", "guest_review.view", 54),
+        Menu("menu.crm.consents", "/accords", "contact_consent.view", 55),
+        Menu("menu.crm.requests", "/demandes-donnees", "customer_profile.export", 56),
         Menu("menu.crm.config", "/reglages-crm", "crm_config.manage", 64),
     ),
     sequences=(SequenceType("complaint", CRM, "sequences.complaint", "REC-{ETB}-{YYYY}-{N}", 5),),
@@ -206,6 +210,22 @@ MANIFEST = Manifest(
         _count("crm.sending_to_hour", "settings.crmSendingTo", 20, 24, EVERYWHERE),
         # RG-CAM-03 : zéro, toute campagne demande un accord.
         _count("crm.campaign_approval_over", "settings.crmCampaignOver", 200, 10**6, EVERYWHERE, 0),
+        # Un SMS porte un nom court et, si un numéro reçoit les réponses, « STOP au … ».
+        Setting("crm.sms_sender", CRM, "settings.crmSmsSender", "text", "", EVERYWHERE, maximum=11),
+        Setting(
+            "crm.sms_stop_number", CRM, "settings.crmSmsStop", "text", "", EVERYWHERE, maximum=20
+        ),
+        # Prix d'un SMS dans la devise principale. Zéro : inconnu, aucun coût ne s'affiche.
+        Setting(
+            "crm.sms_price",
+            CRM,
+            "settings.crmSmsPrice",
+            "decimal",
+            Decimal(0),
+            EVERYWHERE,
+            minimum=0,
+            maximum=1000,
+        ),
         # RG-ACC-07. Un choix de l'organisation : l'accord vaut dans tout le groupe.
         Setting(
             "crm.consent_renewal_months",

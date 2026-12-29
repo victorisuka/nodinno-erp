@@ -6,11 +6,11 @@ import { Button, ErrorMessage, Field } from '@/components/ui'
 import { useOrganisation } from '@/features/admin/api'
 import { Select } from '@/features/admin/shared'
 import { upload } from '@/features/socle/billing'
-import { emptyContent, FIELDS, KINDS, LANGUAGES, moved, toReplace, turned, type Block, type Content, type Contents, type Language } from './campaigns'
+import { emptyContent, FIELDS, KINDS, LANGUAGES, moved, toReplace, turned, type Block, type Content, type Contents, type Language, type SendChannel } from './campaigns'
 
 /** Le message, langue par langue : un objet et des blocs. Aucun code HTML ne se saisit (7.4). */
-export function MessageEditor({ contents, onChange, language, onLanguage }: {
-  contents: Contents; onChange: (contents: Contents) => void; language: Language; onLanguage: (language: Language) => void
+export function MessageEditor({ channel = 'email', contents, onChange, language, onLanguage }: {
+  channel?: SendChannel; contents: Contents; onChange: (contents: Contents) => void; language: Language; onLanguage: (language: Language) => void
 }) {
   const { t } = useTranslation()
   const content = contents[language]
@@ -32,6 +32,7 @@ export function MessageEditor({ contents, onChange, language, onLanguage }: {
       {!content && <Button onClick={() => set(emptyContent())}>{t('campaigns.writeLanguage', { language: t(`languages.${language}`) })}</Button>}
       {content && (
         <>
+          {channel === 'sms' ? <TextWithFields label={t('campaigns.smsText')} text={content.blocks[0]?.text ?? ''} rows={5} onChange={(text) => set({ ...content, blocks: [{ kind: 'texte', text }] })} /> : <>
           <Field label={t('campaigns.subject')} value={content.subject} maxLength={150} autoComplete="off" onChange={(e) => set({ ...content, subject: e.target.value })} />
           <ol className="space-y-3">
             {content.blocks.map((block, rank) => (
@@ -44,6 +45,7 @@ export function MessageEditor({ contents, onChange, language, onLanguage }: {
           <div className="flex flex-wrap gap-2">
             {KINDS.map((kind) => <Button key={kind} disabled={content.blocks.length >= 20} onClick={() => set({ ...content, blocks: [...content.blocks, turned({ kind, text: '' }, kind)] })}>{t(`campaigns.add.${kind}`)}</Button>)}
           </div>
+          </>}
           <p className="text-sm text-neutral-600">{t('campaigns.fieldsHelp')}</p>
           {toReplace(content).map((name) => (
             <Field key={name} label={t('campaigns.fallback', { field: t(`campaigns.fields.${name}`) })} value={content.fallbacks?.[name] ?? ''} maxLength={60} autoComplete="off"
@@ -60,13 +62,7 @@ function BlockEditor({ block, rank, last, onChange, onMove, onRemove }: {
   block: Block; rank: number; last: boolean; onChange: (block: Block) => void; onMove: (by: -1 | 1) => void; onRemove: () => void
 }) {
   const { t } = useTranslation()
-  const id = useId()
-  const area = useRef<HTMLTextAreaElement>(null)
   const n = rank + 1
-  const insert = (name: string) => {
-    const at = area.current?.selectionStart ?? block.text.length
-    onChange({ ...block, text: `${block.text.slice(0, at)}{${name}}${block.text.slice(at)}` })
-  }
   return (
     <li className="space-y-3 rounded border border-neutral-200 p-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
@@ -79,20 +75,34 @@ function BlockEditor({ block, rank, last, onChange, onMove, onRemove }: {
           <Button aria-label={t('campaigns.removeOne', { n })} onClick={onRemove}>{t('campaigns.remove')}</Button>
         </div>
       </div>
+      <TextWithFields label={t(`campaigns.texts.${block.kind}`)} text={block.text} rows={block.kind === 'texte' ? 5 : 1} fields={block.kind !== 'image'} onChange={(text) => onChange({ ...block, text })} />
+      {block.kind === 'bouton' && <Field label={t('campaigns.url')} type="url" placeholder="https://" value={block.url ?? ''} maxLength={1000} onChange={(e) => onChange({ ...block, url: e.target.value })} />}
+      {block.kind === 'image' && <ImageField chosen={!!block.image_id} onChoose={(image_id) => onChange({ ...block, image_id })} />}
+    </li>
+  )
+}
+
+function TextWithFields({ label, text, rows, fields = true, onChange }: { label: string; text: string; rows: number; fields?: boolean; onChange: (text: string) => void }) {
+  const { t } = useTranslation()
+  const id = useId()
+  const area = useRef<HTMLTextAreaElement>(null)
+  const insert = (name: string) => {
+    const at = area.current?.selectionStart ?? text.length
+    onChange(`${text.slice(0, at)}{${name}}${text.slice(at)}`)
+  }
+  return (
+    <>
       <div className="space-y-1.5">
-        <label htmlFor={id} className="block text-sm font-medium text-neutral-700">{t(`campaigns.texts.${block.kind}`)}</label>
-        <textarea ref={area} id={id} className={`control ${block.kind === 'texte' ? 'min-h-32' : 'min-h-11'}`} rows={block.kind === 'texte' ? 5 : 1} maxLength={4000}
-          value={block.text} onChange={(e) => onChange({ ...block, text: e.target.value })} />
+        <label htmlFor={id} className="block text-sm font-medium text-neutral-700">{label}</label>
+        <textarea ref={area} id={id} className={`control ${rows > 1 ? 'min-h-32' : 'min-h-11'}`} rows={rows} maxLength={4000} value={text} onChange={(e) => onChange(e.target.value)} />
       </div>
-      {block.kind !== 'image' && (
+      {fields && (
         <p className="flex flex-wrap items-center gap-2 text-sm">
           {t('campaigns.insert')}
           {Object.keys(FIELDS).map((name) => <button key={name} type="button" className="underline" onClick={() => insert(name)}>{t(`campaigns.fields.${name}`)}</button>)}
         </p>
       )}
-      {block.kind === 'bouton' && <Field label={t('campaigns.url')} type="url" placeholder="https://" value={block.url ?? ''} maxLength={1000} onChange={(e) => onChange({ ...block, url: e.target.value })} />}
-      {block.kind === 'image' && <ImageField chosen={!!block.image_id} onChoose={(image_id) => onChange({ ...block, image_id })} />}
-    </li>
+    </>
   )
 }
 

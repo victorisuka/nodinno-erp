@@ -599,9 +599,13 @@ Aucun nom, numéro ni adresse : un contact n'est cité que par une empreinte à 
 | `crm_mailimage` | Image d'un message, redessinée à la réception | → core_storedfile |
 | `crm_mailtemplate` | Modèle de message et son brouillon | |
 | `crm_mailtemplateversion` | Texte publié d'un modèle ; **immuable** (`version_frozen`) | → mailtemplate, → core_user |
-| `crm_campaign` | Campagne : audience, message, offre, code unique, statut ; message **figé** après le lancement (`campaign_frozen`) | → core_establishment, → segment, → segmentlist, → mailtemplateversion, → core_user |
-| `crm_message` | Message à une personne, une fois par campagne ; refusé par la base s'il part sans accord ; client vidé à l'anonymisation | → campaign, → socle_customer, → consentevent |
+| `crm_campaign` | Campagne, ou message automatique (`trigger`, une seule version active par établissement) : audience, message, offre, code unique, statut ; message **figé** après le lancement (`campaign_frozen`) | → core_establishment, → segment, → segmentlist, → mailtemplateversion, → core_user |
+| `crm_message` | Message à une personne, une fois par campagne et par fait déclencheur (`occasion`) ; refusé par la base s'il part sans accord ; client vidé à l'anonymisation | → campaign, → socle_customer, → consentevent |
 | `crm_messageevent` | Retour du prestataire ou clic ; **immuable** (`event_frozen`) | → message |
+| `crm_survey` | Questionnaire : variante, trois thèmes, jeton du QR code ; thèmes **figés** une fois actif (`survey_frozen`) | → core_establishment |
+| `crm_surveyinvitation` | Lien personnel de 30 jours, une réponse ; jeton gardé par son empreinte | → survey, → message, → socle_customer |
+| `crm_surveyresponse` | Réponse : note 0 à 10, trois notes 1 à 5, commentaire ; **figée**, se masque (`response_frozen`) | → survey, → surveyinvitation, → socle_customer, → complaint |
+| `crm_review` | Avis public saisi ou importé, unique par empreinte ; **figé**, se masque (`review_frozen`) | → core_establishment, → socle_customer, → complaint |
 | `crm_deadcontact` | Empreinte d'une adresse rejetée définitivement | |
 
 ## Migrations

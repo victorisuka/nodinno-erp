@@ -4,10 +4,12 @@ import { useNavigate, useParams } from 'react-router'
 import { Badge, Button, CardTitle, ErrorMessage, Field, LinkButton } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { showDates } from '@/lib/dates'
-import { LANGUAGES, share, STEPS, TONES, type Audience, type Campaign, type CampaignReport, type Language } from './campaigns'
-import { MessagePreview } from './MessagePreview'
+import { money, STEPS, TONES, type Audience, type Campaign, type CampaignReport, type SendChannel, type SmsEstimate } from './campaigns'
+import { MessageCard } from './MessageCard'
 import { moment } from './model'
+import { ReportFigures } from './ReportFigures'
 import { CrmPage } from './shared'
+import { TestSend } from './TestSend'
 
 const EVERY = 20_000
 
@@ -26,7 +28,7 @@ export function CampaignPage() {
   const creates = canHere('campaign.create')
   const copy = useOrgMutation<Campaign, void>(() => ({ path: `crm/campaigns/${id}/copy`, here: true }), (row) => navigate(`/campagnes/${row.id}/modifier`))
   return (
-    <CrmPage title={c?.name ?? t('menu.crm.campaigns')} subtitle={c && t(`preferences.purposes.${c.purpose}`)} back="/campagnes"
+    <CrmPage title={c?.name ?? t('menu.crm.campaigns')} subtitle={c && `${t(`preferences.purposes.${c.purpose}`)} · ${t(`preferences.channels.${c.channel}`)}`} back="/campagnes"
       loading={campaign.isPending && !!establishmentId} error={campaign.error}
       actions={creates && c && <Button disabled={copy.isPending} onClick={() => copy.mutate()}>{t('campaigns.copy')}</Button>}>
       {c && (
@@ -34,7 +36,7 @@ export function CampaignPage() {
           <Summary c={c} creates={creates} />
           {c.launched_at ? <Report c={c} moving={runs} /> : <Counts c={c} />}
           {c.status === 'brouillon' && creates && <Send c={c} />}
-          <Message c={c} />
+          <MessageCard c={c} />
         </>
       )}
     </CrmPage>
@@ -90,14 +92,14 @@ function Summary({ c, creates }: { c: Campaign; creates: boolean }) {
   )
 }
 
-function Steps({ audience }: { audience: Audience }) {
+function Steps({ audience, channel }: { audience: Audience; channel: SendChannel }) {
   const { t } = useTranslation()
   const most = Math.max(1, audience.vises)
   return (
     <ol className="space-y-2">
       {STEPS.map((step) => (
         <li key={step} className="grid grid-cols-[minmax(0,14rem)_1fr_4rem] items-center gap-3 text-sm">
-          <span className={step === 'retenus' ? 'font-semibold' : undefined}>{t(`campaigns.steps.${step}`)}</span>
+          <span className={step === 'retenus' ? 'font-semibold' : undefined}>{t(`campaigns.steps.${step === 'joignables' && channel === 'sms' ? 'joignables_sms' : step}`)}</span>
           <span aria-hidden="true" className="h-3 rounded-r bg-brand-600" style={{ width: `${(100 * audience[step]) / most}%` }} />
           <strong className="text-right tabular-nums">{audience[step].toLocaleString('fr-FR')}</strong>
         </li>
@@ -114,7 +116,8 @@ function Counts({ c }: { c: Campaign }) {
       <CardTitle action={c.segment_id && <Button disabled={audience.isFetching} onClick={() => audience.refetch()}>{t('campaigns.recount')}</Button>}>{t('campaigns.audience')}</CardTitle>
       {!c.segment_id && <p>{t('campaigns.chooseSegment')}</p>}
       <ErrorMessage error={audience.error} />
-      {audience.data && <Steps audience={audience.data} />}
+      {audience.data && <Steps audience={audience.data} channel={c.channel} />}
+      {audience.data?.sms && <SmsCost sms={audience.data.sms} />}
       <p className="text-sm text-neutral-600">{t('campaigns.audienceHelp')}</p>
       {audience.data && audience.data.retenus > c.approval_over && <p>{t('campaigns.needsApproval', { count: c.approval_over })}</p>}
     </section>
@@ -125,21 +128,13 @@ function Send({ c }: { c: Campaign }) {
   const { t } = useTranslation()
   const [later, setLater] = useState(false)
   const [at, setAt] = useState('')
-  const test = useOrgMutation<{ email: string }, Language>((language) => ({ path: `crm/campaigns/${c.id}/test`, here: true, body: { language }, reads: true }))
   const submit = useOrgMutation<Campaign, void>(() => ({
     path: `crm/campaigns/${c.id}/submit`, here: true, body: { version: c.version, scheduled_at: later ? new Date(at).toISOString() : null },
   }))
   return (
     <section className="space-y-4">
       <CardTitle>{t('campaigns.sending')}</CardTitle>
-      <div className="space-y-2">
-        <p className="text-sm text-neutral-600">{t('campaigns.testHelp')}</p>
-        <div className="flex flex-wrap gap-2">
-          {LANGUAGES.filter((code) => c.contents[code]).map((code) => <Button key={code} disabled={test.isPending} onClick={() => test.mutate(code)}>{t('campaigns.test', { language: t(`languages.${code}`) })}</Button>)}
-        </div>
-        {test.data && <p role="status">{t('campaigns.tested', { email: test.data.email })}</p>}
-        <ErrorMessage error={test.error} />
-      </div>
+      <TestSend c={c} path={`crm/campaigns/${c.id}`} />
       <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (window.confirm(t('campaigns.submitConfirm'))) submit.mutate() }}>
         <fieldset className="space-y-1">
           <legend className="text-sm font-medium text-neutral-700">{t('campaigns.date')}</legend>
@@ -160,48 +155,25 @@ function Report({ c, moving }: { c: Campaign; moving: boolean }) {
   const report = useHereQuery<CampaignReport>(`crm/campaigns/${c.id}/report`, true, moving ? EVERY : undefined)
   const r = report.data
   if (!r) return <ErrorMessage error={report.error} />
-  const of = (count: number, whole: number) => [count.toLocaleString('fr-FR'), share(count, whole)].filter(Boolean).join(' · ')
-  const figures: [string, string][] = [
-    ['sent', r.sent.toLocaleString('fr-FR')], ['delivered', of(r.delivered, r.sent)], ['bounced', of(r.bounced, r.sent)], ['clicks', of(r.clicks, r.delivered)],
-    ['withdrawals', of(r.withdrawals, r.delivered)], ['complaints', of(r.complaints, r.delivered)], ['bookings', r.bookings.toLocaleString('fr-FR')],
-  ]
-  if (r.queued) figures.push(['queued', r.queued.toLocaleString('fr-FR')])
-  if (r.dropped) figures.push(['dropped', r.dropped.toLocaleString('fr-FR')])
   return (
     <>
-      <section className="space-y-4">
-        <CardTitle action={<Button disabled={report.isFetching} onClick={() => report.refetch()}>{t('campaigns.refresh')}</Button>}>{t('campaigns.report')}</CardTitle>
-        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {figures.map(([name, value]) => <div key={name}><dt className="text-sm text-neutral-600">{t(`campaigns.figures.${name}`)}</dt><dd className="text-xl font-semibold tabular-nums">{value}</dd></div>)}
-        </dl>
-        <p className="text-sm text-neutral-600">{t('campaigns.reportHelp', { code: c.code })}</p>
-      </section>
+      <ReportFigures c={c} r={r} action={<Button disabled={report.isFetching} onClick={() => report.refetch()}>{t('campaigns.refresh')}</Button>} />
       <section className="space-y-3">
         <CardTitle>{t('campaigns.audienceAtLaunch')}</CardTitle>
-        <Steps audience={r.audience} />
-        {r.skipped.length > 0 && (
-          <>
-            <h3 className="font-medium">{t('campaigns.skipped')}</h3>
-            <ul className="text-sm">{r.skipped.map((row) => <li key={row.reason}>{t(`campaigns.reasons.${row.reason}`)} : <strong>{row.count}</strong></li>)}</ul>
-          </>
-        )}
+        <Steps audience={r.audience} channel={c.channel} />
       </section>
     </>
   )
 }
 
-function Message({ c }: { c: Campaign }) {
+/** Compté personne par personne : un prénom accentué peut doubler le prix (7.4). */
+function SmsCost({ sms }: { sms: SmsEstimate }) {
   const { t } = useTranslation()
-  const written = LANGUAGES.filter((code) => c.contents[code])
-  const [language, setLanguage] = useState<Language>(c.contents[c.language as Language] ? (c.language as Language) : written[0])
-  const content = c.contents[language]
   return (
-    <section className="space-y-3">
-      <CardTitle action={written.length > 1 && (
-        <div className="flex gap-2">{written.map((code) => <Button key={code} aria-pressed={code === language} variant={code === language ? 'primary' : 'secondary'} onClick={() => setLanguage(code)}>{t(`languages.${code}`)}</Button>)}</div>
-      )}>{t('campaigns.message')}</CardTitle>
-      {content ? <MessagePreview purpose={c.purpose} language={language} content={content} code={c.code}
-        offer={{ offer: c.offer, offer_conditions: c.offer_conditions, offer_until: c.offer_until }} /> : <p>{t('campaigns.notWritten')}</p>}
-    </section>
+    <div className="space-y-1">
+      <p><strong>{t('campaigns.smsTotal', { count: sms.parts })}</strong> · {sms.cost === null ? t('campaigns.smsNoPrice') : t('campaigns.smsCost', { cost: money(sms.cost, sms.currency) })}</p>
+      {sms.longest > 0 && <p className="text-sm">{t('campaigns.smsLongest', { count: sms.longest })}{sms.culprits && ` ${t('campaigns.smsLetters', { letters: [...sms.culprits].join(' ') })}`}</p>}
+      {sms.example && <p className="rounded-2xl bg-neutral-100 p-3 text-sm whitespace-pre-line [overflow-wrap:anywhere]">{sms.example}</p>}
+    </div>
   )
 }

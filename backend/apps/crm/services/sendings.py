@@ -16,12 +16,23 @@ from django.db.models import Max
 from django.utils import timezone
 
 from apps.core.context import tenant_context
+from apps.core.errors_identity import Refused
 from apps.core.models import Organisation
-from apps.core.services import bulk_mail, parameters
+from apps.core.services import bulk_mail, parameters, sms
 from apps.socle.services import languages
 
-from ..models import Campaign, CustomerMetric, Message
-from . import audiences, campaigns, letters, links, returns, senders
+from ..models import Campaign, Channel, CustomerMetric, Message
+from . import (
+    audiences,
+    automations,
+    campaigns,
+    letters,
+    links,
+    returns,
+    senders,
+    surveys,
+    texting,
+)
 
 FROM_HOUR, TO_HOUR = "crm.sending_from_hour", "crm.sending_to_hour"
 Status = Message.Status
@@ -51,7 +62,8 @@ def _last_visit(customer, language) -> str:
     return languages.day(last, language) if last else ""
 
 
-def _written(message, campaign, sender, contact) -> bulk_mail.Envelope:
+def _written(message, campaign, sender, contact):
+    """L'enveloppe ou le SMS, prêt à partir."""
     customer, place = message.customer, campaign.establishment
     language = letters.language_for(campaign.contents, customer, place)
     token = links.for_message(customer, place, contact.value, message)
@@ -59,19 +71,35 @@ def _written(message, campaign, sender, contact) -> bulk_mail.Envelope:
     if language == languages.ENGLISH:
         page += "?lang=en"
     public = f"{settings.FRONTEND_URL}/api/v1/crm/public"
+    values = {
+        "prenom": customer.first_name,
+        "etablissement": place.name,
+        "dernier_passage": _last_visit(customer, language),
+        "code": campaign.code,
+    }
+    extra = surveys.invite(message, campaign.survey, language) if campaign.survey_id else None
+    if campaign.channel == Channel.SMS:
+        text = letters.short(
+            campaign.contents,
+            language,
+            values=values,
+            establishment=place,
+            stop=texting.stop(place.pk, language, page),
+            offer=campaigns.offer_of(campaign),
+            extra=extra,
+        )
+        message.parts = sms.size(text).parts
+        message.save(update_fields=["parts", "updated_at"])
+        return sms.Text(contact.value, sender, text, returns.reference(message))
     letter = letters.write(
         campaign.contents,
         language,
-        values={
-            "prenom": customer.first_name,
-            "etablissement": place.name,
-            "dernier_passage": _last_visit(customer, language),
-            "code": campaign.code,
-        },
+        values=values,
         purpose=campaign.purpose,
         establishment=place,
         stop_url=page,
         offer=campaigns.offer_of(campaign),
+        extra=extra,
         link=lambda rank, url: f"{public}/clicks/{token}/{language}/{rank}",
     )
     return bulk_mail.Envelope(
@@ -92,13 +120,33 @@ def _written(message, campaign, sender, contact) -> bulk_mail.Envelope:
     )
 
 
+def _sender(campaign):
+    """Qui signe : une adresse vérifiée, ou un nom d'expéditeur de SMS."""
+    if campaign.channel == Channel.SMS:
+        try:
+            return texting.ready(campaign.establishment_id)
+        except Refused:
+            return None
+    sender = senders.of(campaign.establishment_id)
+    return sender if sender and sender.verified_at else None
+
+
+def _forget(campaign, rows, why) -> None:
+    """Un message automatique survit à une panne ; ce qui attendait depuis un jour, non."""
+    count = rows.update(status=Status.DROPPED, reason=why, next_attempt_at=None)
+    campaign.outage_since = campaign.retry_at = None
+    campaign.save()
+    if count:
+        campaigns.tell(campaign, "campaign.abandoned", count=count)
+
+
 def _reserve(campaign_id):
     """(message, enveloppe) à envoyer ; MORE : un autre suit peut-être ; LATER : rien à faire."""
     with transaction.atomic():
         now = timezone.now()
         campaign = (
             Campaign.objects.select_for_update(of=("self",))
-            .select_related("establishment")
+            .select_related("establishment", "survey")
             .get(pk=campaign_id)
         )
         if campaign.status != Campaign.Status.RUNNING:
@@ -108,12 +156,26 @@ def _reserve(campaign_id):
             status=Status.DROPPED, reason="interrompu"
         )
         if campaign.outage_since and campaign.outage_since <= now - OUTAGE_LIMIT:
-            campaigns.end(campaign, Campaign.Status.DONE, "panne")
+            if campaign.trigger:
+                _forget(campaign, rows.filter(status=Status.QUEUED), "panne")
+            else:
+                campaigns.end(campaign, Campaign.Status.DONE, "panne")
             return LATER
         if campaign.offer_until and campaign.offer_until < campaigns.day_at(campaign.establishment):
-            campaigns.end(campaign, Campaign.Status.DONE, "offre_finie")
+            if campaign.trigger:
+                campaigns.pause(campaign.pk, why="offre_finie")
+            else:
+                campaigns.end(campaign, Campaign.Status.DONE, "offre_finie")
             return LATER
+        if campaign.trigger:
+            # Un vœu ou un merci qui arrive une semaine trop tard ne se dit plus.
+            late = rows.filter(status=Status.QUEUED, created_at__lte=now - automations.STALE)
+            late.update(status=Status.DROPPED, reason="trop_tard", next_attempt_at=None)
+            start = campaigns.day_at(campaign.establishment, campaign.scheduled_at)
+            automations.fill(campaign, campaigns.day_at(campaign.establishment), start, now)
         if not rows.filter(status__in=[Status.QUEUED, Status.SENDING]).exists():
+            if campaign.trigger:
+                return LATER
             campaigns.end(campaign, Campaign.Status.DONE)
             return LATER
         if (campaign.retry_at and campaign.retry_at > now) or not open_now(campaign.establishment):
@@ -127,9 +189,10 @@ def _reserve(campaign_id):
         )
         if message is None:
             return LATER
-        sender = senders.of(campaign.establishment_id)
-        if sender is None or sender.verified_at is None:
-            campaigns.pause(campaign.pk, why="expediteur")
+        sender = _sender(campaign)
+        if sender is None:
+            closed = campaign.channel == Channel.SMS
+            campaigns.pause(campaign.pk, why="canal_ferme" if closed else "expediteur")
             return LATER
         contact, proof, why = audiences.barrier(message, campaign)
         message.next_attempt_at = None
@@ -205,7 +268,8 @@ def step(organisation_id, campaign_id) -> str:
         return found
     message, envelope = found
     try:
-        bulk_mail.send(envelope, proof=message.consent_id)
+        carrier = sms if message.channel == Channel.SMS else bulk_mail
+        carrier.send(envelope, proof=message.consent_id)
         result = None
     except (bulk_mail.Refusal, bulk_mail.TemporaryRefusal, bulk_mail.Outage) as error:
         result = error

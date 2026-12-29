@@ -97,6 +97,7 @@ ouverts soient prévenus.
 Hors debug, définir aussi `DJANGO_FIELD_ENCRYPTION_KEY`, `FRONTEND_URL` et les variables `EMAIL_*`.
 Les campagnes ont leur propre serveur : `CAMPAIGN_EMAIL_HOST`, `_PORT`, `_HOST_USER`, `_HOST_PASSWORD`, puis `CAMPAIGN_SPF`,
 `CAMPAIGN_MESSAGES_PER_MINUTE` et `MESSAGING_WEBHOOK_SECRET` (retours du prestataire). `DNS_SERVERS` est facultatif.
+`SMS_PROVIDER` vide ferme les SMS ; `simulation`, valeur par défaut en debug, les écrit dans la console.
 
 ## Console Nodinno et recette
 

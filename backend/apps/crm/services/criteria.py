@@ -45,6 +45,7 @@ from ..models import (
     CustomerPreference,
     CustomerProfile,
     Message,
+    SurveyResponse,
 )
 from . import tastes
 
@@ -383,6 +384,23 @@ def _written_proof(scope, v, profile):
     return _seen(_written_to(scope, v).filter(customer=profile.customer_id), "sent_at__date")
 
 
+def _scored(scope, v):
+    """Notes de recommandation données par un lien personnel ; le QR code ne nomme personne."""
+    rows = SurveyResponse.objects.filter(
+        survey__establishment__in=scope.places,
+        customer__isnull=False,
+        **{SCORE[v["op"]]: v["value"]},
+    )
+    return _recent(rows, scope, v, "created_at__date")
+
+
+SCORE = {"at_least": "score__gte", "at_most": "score__lte", "exactly": "score"}
+
+
+def _scored_proof(scope, v, profile):
+    return _seen(_scored(scope, v).filter(customer=profile.customer_id), "created_at__date")
+
+
 def _of_rows(rows, field):
     return lambda scope, v, profile: _seen(rows(scope, v).filter(profile=profile), field)
 
@@ -532,6 +550,14 @@ CRITERIA = {
         period=True,
         choices="campaigns",
         optional=True,
+    ),
+    # 9.2 : « ont donné une note d'au plus 6 ».
+    "score": Criterion(
+        "relation",
+        lambda scope, v: Q(customer__in=_scored(scope, v).values("customer")),
+        _scored_proof,
+        count=True,
+        period=True,
     ),
 }
 

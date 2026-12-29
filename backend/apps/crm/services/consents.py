@@ -473,21 +473,22 @@ def withdraw(
     return made
 
 
-def close_contact(link_row, *, purpose) -> None:
-    """Désinscription en un clic : ce contact, par e-mail, pour cet usage. Elle vaut même si
-    l'adresse a quitté la fiche depuis."""
-    customer = customers.resolve(link_row.customer_id)
-    known = {contacts.digest(row.value): row.pk for row in contacts.of(customer)}
-    if link_row.contact_hash in known:
+def close_contact(row, *, channel, purposes, method) -> None:
+    """Désinscription en un clic, ou STOP : ce contact, par ce canal, pour ces usages. Elle vaut
+    même si le contact a quitté la fiche depuis. `row` : un lien personnel ou un message."""
+    customer = customers.resolve(row.customer_id) if row.customer_id else None
+    known = {contacts.digest(c.value): c.pk for c in contacts.of(customer)} if customer else {}
+    if row.contact_hash in known:
         withdraw(
             customer.pk,
-            establishment_id=link_row.establishment_id,
-            method=Method.LINK,
-            targets=[(known[link_row.contact_hash], Channel.EMAIL, purpose)],
+            establishment_id=row.establishment_id,
+            method=method,
+            targets=[(known[row.contact_hash], channel, purpose) for purpose in purposes],
         )
         return
-    entity = Establishment.objects.get(pk=link_row.establishment_id).legal_entity_id
-    _oppose(Key(link_row.contact_hash, Channel.EMAIL, purpose, entity), Method.LINK)
+    entity = Establishment.objects.get(pk=row.establishment_id).legal_entity_id
+    for purpose in purposes:
+        _oppose(Key(row.contact_hash, channel, purpose, entity), method)
 
 
 def skip(customer_id, *, source_module, source_ref, user_id) -> None:

@@ -4,7 +4,7 @@ import json
 
 from django.http import HttpResponse, HttpResponseRedirect
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema, extend_schema_field, inline_serializer
+from drf_spectacular.utils import extend_schema, extend_schema_field
 from rest_framework import serializers
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import AllowAny
@@ -17,7 +17,7 @@ from apps.core.services.uploads import MAX_BYTES
 from apps.socle.services import languages
 
 from .complaint_views import named
-from .models import Campaign, MailImage, MailSender, MailTemplate, Purpose
+from .models import Campaign, Channel, MailImage, MailSender, MailTemplate, Purpose, Survey
 from .services import (
     campaigns,
     letters,
@@ -30,6 +30,8 @@ from .services import (
 from .views import CONFIG, CrmView, asked, headers, valid
 
 JPEG = "image/jpeg"
+# La messagerie attend son connecteur ; l'appel ne s'automatise pas.
+CHANNELS = [(code, code) for code in campaigns.CHANNELS]
 
 
 # Contenu.
@@ -66,6 +68,7 @@ class MailTemplateRowSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     name = serializers.CharField()
     purpose = serializers.ChoiceField(choices=Purpose.choices)
+    channel = serializers.ChoiceField(choices=CHANNELS)
     status = serializers.ChoiceField(choices=MailTemplate.Status.choices)
     number = serializers.SerializerMethodField(help_text="Dernière version publiée.")
     published_at = serializers.SerializerMethodField()
@@ -103,6 +106,7 @@ class MailTemplateSerializer(MailTemplateRowSerializer):
 class MailTemplateInput(serializers.Serializer):
     name = serializers.CharField(max_length=80)
     purpose = serializers.ChoiceField(choices=Purpose.choices)
+    channel = serializers.ChoiceField(choices=CHANNELS, required=False, default=Channel.EMAIL)
     contents = MailContentsSerializer()
 
 
@@ -204,6 +208,18 @@ class MailImageView(CrmView):
 # Campagnes.
 
 
+class SmsEstimateSerializer(serializers.Serializer):
+    """Ce que coûterait l'envoi, compté personne par personne (7.4, 15.1)."""
+
+    parts = serializers.IntegerField(help_text="SMS facturés, en tout.")
+    longest = serializers.IntegerField(help_text="Pour la personne au texte le plus long.")
+    culprits = serializers.CharField(help_text="Lettres qui réduisent la limite.")
+    example = serializers.CharField(required=False, help_text="Le cas le plus long.")
+    price = serializers.CharField(allow_null=True, help_text="Vide : prix inconnu.")
+    cost = serializers.CharField(allow_null=True)
+    currency = serializers.CharField()
+
+
 class CampaignAudienceSerializer(serializers.Serializer):
     """Le décompte (7.1)."""
 
@@ -212,6 +228,7 @@ class CampaignAudienceSerializer(serializers.Serializer):
     avec_accord = serializers.IntegerField()
     sous_plafond = serializers.IntegerField()
     retenus = serializers.IntegerField()
+    sms = SmsEstimateSerializer(required=False)
 
 
 class CampaignRowSerializer(serializers.Serializer):
@@ -219,6 +236,7 @@ class CampaignRowSerializer(serializers.Serializer):
     name = serializers.CharField()
     code = serializers.CharField()
     purpose = serializers.ChoiceField(choices=Purpose.choices)
+    channel = serializers.ChoiceField(choices=CHANNELS)
     status = serializers.ChoiceField(choices=Campaign.Status.choices)
     note = serializers.CharField(help_text="Pourquoi elle est revenue ou s'est arrêtée seule.")
     segment = serializers.SerializerMethodField()
@@ -271,6 +289,7 @@ class CampaignSerializer(CampaignRowSerializer):
 class CampaignInput(serializers.Serializer):
     name = serializers.CharField(max_length=80)
     purpose = serializers.ChoiceField(choices=Purpose.choices)
+    channel = serializers.ChoiceField(choices=CHANNELS, required=False, default=Channel.EMAIL)
     segment_id = serializers.UUIDField(required=False, allow_null=True, default=None)
     list_id = serializers.UUIDField(required=False, allow_null=True, default=None)
     template_version_id = serializers.UUIDField(required=False, allow_null=True, default=None)
@@ -292,7 +311,8 @@ class CampaignFilter(serializers.Serializer):
 
 class CampaignBase(CrmView):
     def own(self, pk):
-        if not Campaign.objects.filter(pk=pk, establishment=self.establishment_id).exists():
+        rows = Campaign.objects.filter(establishment=self.establishment_id, trigger="")
+        if not rows.filter(pk=pk).exists():
             raise NotFound
         return pk
 
@@ -332,7 +352,14 @@ class CampaignTemplateChoiceSerializer(serializers.Serializer):
     version_id = serializers.UUIDField()
     name = serializers.CharField()
     purpose = serializers.ChoiceField(choices=Purpose.choices)
+    channel = serializers.ChoiceField(choices=CHANNELS)
     contents = MailContentsSerializer()
+
+
+class SurveyChoiceSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    variant = serializers.ChoiceField(choices=Survey.Variant.choices)
 
 
 class CampaignOptionsSerializer(serializers.Serializer):
@@ -344,6 +371,8 @@ class CampaignOptionsSerializer(serializers.Serializer):
     language = serializers.ChoiceField(choices=languages.CHOICES)
     sender = serializers.CharField(help_text="Vide : le domaine d'envoi n'est pas vérifié.")
     approval_over = serializers.IntegerField()
+    sms_sender = serializers.CharField(help_text="Vide : les SMS ne peuvent pas partir.")
+    surveys = SurveyChoiceSerializer(many=True)
 
 
 @headers
@@ -358,6 +387,10 @@ class CampaignOptionsView(CrmView):
 
 class MailPreviewInput(serializers.Serializer):
     purpose = serializers.ChoiceField(choices=Purpose.choices)
+    channel = serializers.ChoiceField(choices=CHANNELS, required=False, default=Channel.EMAIL)
+    trigger = serializers.ChoiceField(
+        choices=Campaign.Trigger.choices, required=False, allow_blank=True, default=""
+    )
     language = serializers.ChoiceField(choices=languages.CHOICES)
     content = MailContentSerializer()
     offer = serializers.CharField(max_length=200, required=False, allow_blank=True, default="")
@@ -368,9 +401,18 @@ class MailPreviewInput(serializers.Serializer):
     code = serializers.CharField(max_length=20, required=False, allow_blank=True, default="")
 
 
+class SmsPreviewSerializer(serializers.Serializer):
+    text = serializers.CharField()
+    characters = serializers.IntegerField()
+    parts = serializers.IntegerField(help_text="SMS facturés.")
+    limit = serializers.IntegerField(help_text="Caractères par partie.")
+    culprits = serializers.CharField(help_text="Lettres hors de l'alphabet de base.")
+
+
 class MailPreviewSerializer(serializers.Serializer):
     subject = serializers.CharField()
     html = serializers.CharField()
+    sms = SmsPreviewSerializer(allow_null=True)
 
 
 @headers
@@ -381,8 +423,8 @@ class MailPreviewView(CrmView):
 
     @extend_schema(request=MailPreviewInput, responses=MailPreviewSerializer)
     def post(self, request):
-        letter = campaigns.preview(self.place, request.user, **valid(MailPreviewInput, request))
-        return Response(MailPreviewSerializer(letter).data)
+        found = campaigns.preview(self.place, request.user, **valid(MailPreviewInput, request))
+        return Response(MailPreviewSerializer(found).data)
 
 
 @headers
@@ -491,17 +533,21 @@ class CampaignTestInput(serializers.Serializer):
     language = serializers.ChoiceField(choices=languages.CHOICES)
 
 
+class CampaignTestSerializer(serializers.Serializer):
+    sent_to = serializers.CharField(help_text="Adresse ou numéro du compte.")
+
+
 @headers
 class CampaignTestView(CampaignBase):
     required = {"POST": campaigns.CREATE}
 
     @extend_schema(
         request=CampaignTestInput,
-        responses=inline_serializer("CampaignTest", {"email": serializers.EmailField()}),
+        responses=CampaignTestSerializer,
     )
     def post(self, request, pk):
         language = valid(CampaignTestInput, request)["language"]
-        return Response({"email": campaigns.try_out(self.own(pk), language, request.user)})
+        return Response({"sent_to": campaigns.try_out(self.own(pk), language, request.user)})
 
 
 class CampaignSkippedSerializer(serializers.Serializer):
@@ -509,8 +555,13 @@ class CampaignSkippedSerializer(serializers.Serializer):
     count = serializers.IntegerField()
 
 
-class CampaignReportSerializer(serializers.Serializer):
-    audience = CampaignAudienceSerializer()
+class SmsSpentSerializer(serializers.Serializer):
+    parts = serializers.IntegerField()
+    cost = serializers.CharField(allow_null=True, help_text="Vide : prix inconnu.")
+    currency = serializers.CharField()
+
+
+class CampaignFiguresSerializer(serializers.Serializer):
     sent = serializers.IntegerField()
     delivered = serializers.IntegerField()
     bounced = serializers.IntegerField()
@@ -521,6 +572,11 @@ class CampaignReportSerializer(serializers.Serializer):
     complaints = serializers.IntegerField()
     withdrawals = serializers.IntegerField(help_text="Reçus dans les sept jours.")
     bookings = serializers.IntegerField(help_text="Réservations portant le code.")
+    sms = SmsSpentSerializer(allow_null=True)
+
+
+class CampaignReportSerializer(CampaignFiguresSerializer):
+    audience = CampaignAudienceSerializer()
 
 
 @headers
@@ -659,9 +715,22 @@ class PublicClickView(OutsideView):
 
 class MessageReturnSerializer(serializers.Serializer):
     id = serializers.CharField(max_length=150, help_text="Identifiant du retour chez lui.")
-    ref = serializers.CharField(max_length=65, help_text="Notre en-tête X-Nodinno-Ref.")
-    kind = serializers.ChoiceField(choices=returns.FROM_PROVIDER)
+    ref = serializers.CharField(
+        max_length=65,
+        required=False,
+        allow_blank=True,
+        default="",
+        help_text="Notre en-tête X-Nodinno-Ref ; vide pour un STOP.",
+    )
+    kind = serializers.ChoiceField(choices=[*returns.FROM_PROVIDER, returns.STOP])
     at = serializers.DateTimeField()
+    from_number = serializers.CharField(
+        max_length=30,
+        required=False,
+        allow_blank=True,
+        default="",
+        help_text="Numéro international qui répond STOP.",
+    )
 
 
 class MessageReturnsInput(serializers.Serializer):

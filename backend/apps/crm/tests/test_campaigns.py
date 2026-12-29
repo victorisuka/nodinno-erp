@@ -18,7 +18,7 @@ from django.utils import timezone
 from PIL import Image
 
 from apps.core.models import Approval, Notification, Role
-from apps.core.services import approvals, dns, parameters, rights
+from apps.core.services import approvals, dns, parameters
 from apps.crm import tasks
 from apps.crm.models import (
     Campaign,
@@ -53,88 +53,10 @@ from apps.pms.services import reservations
 from apps.pms.tests.test_reservations import prepare
 from apps.socle.services import customers
 
-from .conftest import acting, refused
+from .conftest import DAY, FR, acting, refused
 
 pytestmark = pytest.mark.django_db
 API = "/api/v1/crm"
-DAY = datetime.timedelta(days=1)
-RULE = {
-    "match": "all",
-    "groups": [
-        {
-            "match": "all",
-            "exclude": False,
-            "criteria": [{"criterion": "kind", "choices": ["personne"]}],
-        }
-    ],
-}
-FR = {
-    "subject": "Bonjour {prenom}",
-    "blocks": [
-        {"kind": "titre", "text": "Un week-end au lac"},
-        {"kind": "texte", "text": "Cher {prenom}, revenez <b>nous</b> voir."},
-        {"kind": "bouton", "text": "Réserver", "url": "https://hotel.example.com/lac?a=1&b=2"},
-    ],
-    "fallbacks": {"prenom": "client"},
-}
-
-
-@pytest.fixture
-def desk(ready, settings):
-    """Un segment de toutes les personnes, un expéditeur vérifié, des envois à toute heure."""
-    settings.CAMPAIGN_EMAIL = {**settings.CAMPAIGN_EMAIL, "host": "smtp.example.com"}
-    settings.CAMPAIGN_EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
-    parameters.update("organisation", values={segments.ASSESSED: True})
-    here = {sendings.FROM_HOUR: 0, sendings.TO_HOUR: 24}
-    parameters.update("etablissement", establishment=ready.place, values=here)
-    ready.held = rights.for_membership(ready.tenant.membership.pk)
-    row = segments.create(ready.held, name="Tous", rule=RULE, establishment_id=ready.pk)
-    ready.segment = segments.activate(ready.held, row.pk)
-    ready.sender = MailSender.objects.create(
-        establishment_id=ready.pk,
-        address="offres@hotel.example.com",
-        dkim_selector="s1",
-        checks=dict.fromkeys(senders.CHECKS, True),
-        checked_at=timezone.now(),
-        verified_at=timezone.now(),
-    )
-    ready.yes(ready.grace)
-
-    def came(customer):
-        """Un segment ne connaît que les clients venus ou attendus."""
-        profile, _ = CustomerProfile.objects.get_or_create(customer=customer)
-        CustomerMetric.objects.get_or_create(profile=profile, establishment_id=ready.pk)
-
-    came(ready.grace)
-    ready.came = came
-
-    def guest(name, address, agree=True):
-        customer = ready.customer(name, values=(address,))
-        came(customer)
-        if agree:
-            ready.yes(customer, address)
-        return customer
-
-    def draft(**more):
-        data = {
-            "name": "Week-end",
-            "purpose": "offres",
-            "contents": {"fr": FR},
-            "segment_id": ready.segment.pk,
-            **more,
-        }
-        return campaigns.create(ready.held, ready.pk, data)
-
-    def launched(**more):
-        row = draft(**more)
-        campaigns.submit(row.pk, version=1)
-        campaigns.launch(row.pk)
-        row.refresh_from_db()
-        assert row.status == "en_cours", row.note
-        return row
-
-    ready.guest, ready.draft, ready.launched = guest, draft, launched
-    return ready
 
 
 def run(house):
@@ -253,10 +175,11 @@ def test_plafond_plainte_et_vigilance_se_revoient_a_l_envoi(desk):
     assert state(first, upset) == state(first, watched) == ("ecarte", audiences.INTERNAL)
     # Trois campagnes le même jour, deux messages au plus.
     assert Message.objects.filter(customer=desk.grace, status="envoye").count() == 2
-    assert state(third, desk.grace) == ("ecarte", audiences.CAPPED)
-    found = campaigns.report(first)["skipped"]
-    assert found == [{"reason": "regle_interne", "count": 2}]
-    assert second
+    # Laquelle des trois s'abstient dépend de l'ordre des messages, tiré au hasard.
+    states = [state(row, desk.grace) for row in (first, second, third)]
+    assert states.count(("ecarte", audiences.CAPPED)) == 1
+    found = {row["reason"]: row["count"] for row in campaigns.report(first)["skipped"]}
+    assert found["regle_interne"] == 2
 
 
 def test_une_meme_adresse_ne_recoit_qu_un_message(desk):

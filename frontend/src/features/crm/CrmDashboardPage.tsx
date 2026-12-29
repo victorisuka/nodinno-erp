@@ -8,6 +8,7 @@ import { showDates } from '@/lib/dates'
 import { TONES } from './campaigns'
 import { ComplaintLine } from './ComplaintLine'
 import { moment } from './model'
+import { signed } from './surveys'
 import { CrmPage } from './shared'
 
 type Board = components['schemas']['CrmDashboard']
@@ -28,6 +29,16 @@ export function CrmDashboardPage() {
           <Figures rows={[
             [t('crmBoard.stayed'), d.guests],
             [t('crmBoard.returning'), d.guests ? t('crmBoard.share', { count: d.returning, percent: Math.round((100 * d.returning) / d.guests) }) : d.returning],
+          ]} />
+        </section>
+      )}
+      {d?.opinions && (
+        <section className="space-y-4">
+          <CardTitle action={<Link className="underline" to="/avis">{t('crmBoard.seeReviews')}</Link>}>{t('crmBoard.opinions', { count: d.period_days })}</CardTitle>
+          <Figures rows={[
+            [t('crmBoard.score', { count: d.opinions.count }), <span key="score">{signed(d.opinions.score)}{d.opinions.weak && d.opinions.count > 0 && <> <Badge tone="warning">{t('surveys.weak')}</Badge></>}</span>],
+            [t('crmBoard.toRead'), d.opinions.to_read],
+            [t('crmBoard.toAnswer'), d.opinions.to_answer],
           ]} />
         </section>
       )}

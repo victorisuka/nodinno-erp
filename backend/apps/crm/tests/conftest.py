@@ -4,16 +4,37 @@ import datetime
 from contextlib import contextmanager
 
 import pytest
+from django.utils import timezone
 
 from apps.core.context import current, switch_context, tenant_context
 from apps.core.errors_identity import Refused
 from apps.core.models import Membership, Role, User
-from apps.core.services import accounts, modules, rights, roles
-from apps.crm.models import ConsentEvent, Purpose
-from apps.crm.services import consents, contacts, texts
+from apps.core.services import accounts, modules, parameters, rights, roles
+from apps.crm.models import ConsentEvent, CustomerMetric, CustomerProfile, MailSender, Purpose
+from apps.crm.services import campaigns, consents, contacts, segments, senders, sendings, texts
 from apps.socle.services import customers
 
 EMAIL, PHONE = "grace@example.test", "+243810000001"
+DAY = datetime.timedelta(days=1)
+RULE = {
+    "match": "all",
+    "groups": [
+        {
+            "match": "all",
+            "exclude": False,
+            "criteria": [{"criterion": "kind", "choices": ["personne"]}],
+        }
+    ],
+}
+FR = {
+    "subject": "Bonjour {prenom}",
+    "blocks": [
+        {"kind": "titre", "text": "Un week-end au lac"},
+        {"kind": "texte", "text": "Cher {prenom}, revenez <b>nous</b> voir."},
+        {"kind": "bouton", "text": "Réserver", "url": "https://hotel.example.com/lac?a=1&b=2"},
+    ],
+    "fallbacks": {"prenom": "client"},
+}
 
 
 @contextmanager
@@ -136,3 +157,61 @@ def ready(house):
         house.text(purpose, body=f"Texte {purpose}")
     house.grace = house.customer()
     return house
+
+
+@pytest.fixture
+def desk(ready, settings):
+    """Un segment de toutes les personnes, un expéditeur vérifié, des envois à toute heure."""
+    settings.CAMPAIGN_EMAIL = {**settings.CAMPAIGN_EMAIL, "host": "smtp.example.com"}
+    settings.CAMPAIGN_EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    parameters.update("organisation", values={segments.ASSESSED: True})
+    here = {sendings.FROM_HOUR: 0, sendings.TO_HOUR: 24}
+    parameters.update("etablissement", establishment=ready.place, values=here)
+    ready.held = rights.for_membership(ready.tenant.membership.pk)
+    row = segments.create(ready.held, name="Tous", rule=RULE, establishment_id=ready.pk)
+    ready.segment = segments.activate(ready.held, row.pk)
+    ready.sender = MailSender.objects.create(
+        establishment_id=ready.pk,
+        address="offres@hotel.example.com",
+        dkim_selector="s1",
+        checks=dict.fromkeys(senders.CHECKS, True),
+        checked_at=timezone.now(),
+        verified_at=timezone.now(),
+    )
+    ready.yes(ready.grace)
+
+    def came(customer):
+        """Un segment ne connaît que les clients venus ou attendus."""
+        profile, _ = CustomerProfile.objects.get_or_create(customer=customer)
+        CustomerMetric.objects.get_or_create(profile=profile, establishment_id=ready.pk)
+
+    came(ready.grace)
+    ready.came = came
+
+    def guest(name, address, agree=True):
+        customer = ready.customer(name, values=(address,))
+        came(customer)
+        if agree:
+            ready.yes(customer, address)
+        return customer
+
+    def draft(**more):
+        data = {
+            "name": "Week-end",
+            "purpose": "offres",
+            "contents": {"fr": FR},
+            "segment_id": ready.segment.pk,
+            **more,
+        }
+        return campaigns.create(ready.held, ready.pk, data)
+
+    def launched(**more):
+        row = draft(**more)
+        campaigns.submit(row.pk, version=1)
+        campaigns.launch(row.pk)
+        row.refresh_from_db()
+        assert row.status == "en_cours", row.note
+        return row
+
+    ready.guest, ready.draft, ready.launched = guest, draft, launched
+    return ready

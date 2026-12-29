@@ -24,8 +24,10 @@ from ..models import (
     CustomerProfile,
     DataRequest,
     Message,
+    Review,
+    SurveyResponse,
 )
-from . import arrival, contacts, profiles, requests, tastes
+from . import arrival, contacts, profiles, requests, surveys, tastes
 
 FACTS = {
     "reservation": ("Réservation", "Booking"),
@@ -162,6 +164,25 @@ def _messages(customer, both, moment) -> list:
     ]
 
 
+def _opinions(customer, both, moment, language) -> list:
+    """Ses réponses et ses avis, même masqués ; pas le motif, qui parle de l'équipe."""
+    found = []
+    answers = SurveyResponse.objects.filter(customer=customer)
+    for row in answers.select_related("survey__establishment"):
+        notes = zip(
+            surveys.labels(row.survey, language), (row.first, row.second, row.third), strict=True
+        )
+        said = [f"{row.score}/10", *(f"{label} {note}/5" for label, note in notes if note)]
+        found.append((row.created_at.date(), said, row.comment, row.survey.establishment.name))
+    for row in Review.objects.filter(customer=customer).select_related("establishment"):
+        said = [f"{row.platform} {row.rating.normalize():f}/{row.scale}"]
+        found.append((row.published_on, said, row.body, row.establishment.name))
+    return [
+        [day(on, language), ", ".join(said), text, place]
+        for on, said, text, place in sorted(found, key=lambda line: line[0], reverse=True)
+    ]
+
+
 def content(customer, establishment) -> dict:
     language = languages.of(customer, establishment)
     zone = ZoneInfo(establishment.timezone or "UTC")
@@ -210,6 +231,7 @@ def content(customer, establishment) -> dict:
         "history": _history(customer, both, date),
         "consents": _consents(customer, both, moment),
         "messages": _messages(customer, both, moment),
+        "opinions": _opinions(customer, both, moment, language),
     }
 
 

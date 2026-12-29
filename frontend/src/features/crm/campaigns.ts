@@ -15,6 +15,18 @@ export type Template = Schemas['MailTemplate']
 export type TemplateRow = Schemas['MailTemplateRow']
 export type Sender = Schemas['MailSender']
 export type Language = keyof Contents
+export type SendChannel = Schemas['CampaignChannelEnum']
+export type Automation = Schemas['Automation']
+export type Trigger = Schemas['TriggerEnum']
+export type Figures = Schemas['CampaignFigures']
+export type SmsEstimate = Schemas['SmsEstimate']
+
+export const SEND_CHANNELS: SendChannel[] = ['email', 'sms']
+export const TRIGGERS: Trigger[] = ['sejour', 'repas', 'evenement', 'anniversaire', 'retour']
+/** Ceux qui envoient un questionnaire. */
+export const AFTER: Trigger[] = ['sejour', 'repas', 'evenement']
+/** L’accord que chacun demande : il ne se choisit pas. */
+export const purposeOf = (trigger: Trigger) => (AFTER.includes(trigger) ? 'satisfaction' : trigger === 'anniversaire' ? 'anniversaire' : 'offres')
 
 export const LANGUAGES: Language[] = ['fr', 'en']
 export const KINDS: Block['kind'][] = ['titre', 'texte', 'bouton', 'image']
@@ -33,6 +45,18 @@ export function toReplace(content: Content): string[] {
   const text = [content.subject, ...content.blocks.map((b) => b.text)].join(' ')
   return Object.keys(FIELDS).filter((name) => FIELDS[name] && text.includes(`{${name}}`))
 }
+
+/** Un SMS est un seul texte, sans objet ; revenu à l’e-mail, le texte reste. */
+export function carried(contents: Contents, channel: SendChannel): Contents {
+  if (channel !== 'sms') return contents
+  return Object.fromEntries(Object.entries(contents).map(([code, content]) => [code, {
+    ...content, subject: '', blocks: [{ kind: 'texte' as const, text: content.blocks.filter((b) => b.kind !== 'image').map((b) => b.text).filter(Boolean).join(' ') }],
+  }]))
+}
+
+/** Un coût ne s’affiche que si le prix d’un SMS est connu. */
+export const money = (cost: string | null, currency: string) =>
+  (cost === null ? '' : `${Number(cost).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`)
 
 /** Déplace un bloc d'un rang ; au bord, rien ne bouge. */
 export function moved(blocks: Block[], rank: number, by: -1 | 1): Block[] {

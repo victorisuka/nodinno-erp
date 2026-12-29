@@ -2,10 +2,14 @@
 
 import io
 
+from reportlab.graphics import renderPDF
+from reportlab.graphics.barcode.qr import QrCodeWidget
+from reportlab.graphics.shapes import Drawing
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import mm
+from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from apps.socle.pdf import _plain
@@ -65,7 +69,51 @@ PARTS = {
         ),
         (24, 70, 40, 40),
     ),
+    "opinions": (
+        ("Vos avis", "Your opinions"),
+        (
+            ("Date", "Date"),
+            ("Notes", "Scores"),
+            ("Commentaire", "Comment"),
+            ("Établissement", "Property"),
+        ),
+        (24, 40, 76, 34),
+    ),
 }
+
+
+def render_poster(hotel, name, languages) -> bytes:
+    """Affiche A4 d'un questionnaire : un QR code par langue, à poser à la réception.
+    `languages` : [(langue, adresse)]."""
+    content = io.BytesIO()
+    sheet = Canvas(content, pagesize=A4)
+    width, height = A4
+    sheet.setTitle(name)
+    sheet.setFont("Helvetica-Bold", 28)
+    sheet.drawCentredString(width / 2, height - 45 * mm, _plain(hotel))
+    side = 70 * mm if len(languages) > 1 else 95 * mm
+    for rank, (language, url) in enumerate(languages):
+        centre = width * (2 * rank + 1) / (2 * len(languages))
+        sheet.setFont("Helvetica-Bold", 20)
+        sheet.drawCentredString(
+            centre, height - 90 * mm, say(language, "Votre avis compte", "Tell us how it was")
+        )
+        widget = QrCodeWidget(url, barLevel="M")
+        left, bottom, right, top = widget.getBounds()
+        drawing = Drawing(
+            side, side, transform=[side / (right - left), 0, 0, side / (top - bottom), 0, 0]
+        )
+        drawing.add(widget)
+        renderPDF.draw(drawing, sheet, centre - side / 2, height - 105 * mm - side)
+        sheet.setFont("Helvetica", 12)
+        sheet.drawCentredString(
+            centre,
+            height - 115 * mm - side,
+            say(language, "Moins d'une minute, sans compte.", "Less than a minute, no account."),
+        )
+    sheet.showPage()
+    sheet.save()
+    return content.getvalue()
 
 
 def render_dossier(content: dict) -> bytes:

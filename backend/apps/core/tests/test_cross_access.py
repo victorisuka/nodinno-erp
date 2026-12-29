@@ -451,6 +451,55 @@ def _segment(kind="actif"):
 
 LETTER = {"fr": {"subject": "Essai", "blocks": [{"kind": "texte", "text": "Bonjour"}]}}
 CAMPAIGN = {"name": "Essai", "purpose": "offres", "contents": LETTER}
+AUTOMATION = {"name": "Essai", "trigger": "anniversaire", "contents": LETTER}
+SURVEY = {"name": "Essai", "themes": [{"fr": word, "en": word} for word in ("A", "B", "C")]}
+REVIEW = {"platform": "Essai", "published_on": "2026-01-05", "rating": "2.0", "scale": 5}
+
+
+def _automation(kind="brouillon"):
+    """Argument d'une route des messages automatiques, dans un état donné."""
+
+    def build(tenant):
+        from apps.core.services import rights
+        from apps.crm.models import Campaign
+        from apps.crm.services import campaigns
+
+        with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+            held = rights.for_membership(tenant.membership.pk)
+            row = campaigns.create(held, tenant.establishment.pk, AUTOMATION)
+            if kind != "brouillon":
+                now = timezone.now()
+                Campaign.objects.filter(pk=row.pk).update(
+                    status=kind, scheduled_at=now, launched_at=now
+                )
+        return [row.pk]
+
+    return build
+
+
+def _opinion(kind):
+    """Argument d'une route des avis : questionnaire, réponse, ou avis public."""
+
+    def build(tenant):
+        from apps.crm.models import SurveyResponse
+        from apps.crm.services import reviews, surveys
+
+        with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+            place = tenant.establishment.pk
+            if kind == "avis":
+                data = {**REVIEW, "published_on": date(2026, 1, 5), "rating": 2}
+                return [reviews.create(place, {**data, "body": f"Froid {uuid4()}"}).pk]
+            row = surveys.create(place, {**SURVEY, "variant": "sejour"})
+            if kind != "brouillon":
+                row = surveys.activate(row.pk, version=1)
+            if kind != "reponse":
+                return [row.pk]
+            answer = SurveyResponse.objects.create(
+                survey=row, score=2, comment="Froid", language="fr"
+            )
+            return [answer.pk]
+
+    return build
 
 
 def _letter(kind="brouillon"):
@@ -2371,6 +2420,38 @@ CLIENT_ROUTES = {
     "crm-campaign-copy": (_letter(), {"post": {}}),
     "crm-campaign-test": (_letter(), {"post": {"language": "fr"}}),
     "crm-campaign-report": (_letter("terminee"), {"get": None}),
+    "crm-automation-list": (None, {"get": None, "post": AUTOMATION}),
+    "crm-automation": (
+        _automation(),
+        {"get": None, "put": {**AUTOMATION, "version": 1}, "delete": {"version": 1}},
+    ),
+    "crm-automation-activate": (_automation(), {"post": {"version": 1}}),
+    "crm-automation-reopen": (_automation("programmee"), {"post": {"version": 1}}),
+    "crm-automation-pause": (_automation("en_cours"), {"post": {"version": 1}}),
+    "crm-automation-resume": (_automation("suspendue"), {"post": {"version": 1}}),
+    "crm-automation-stop": (_automation("en_cours"), {"post": {"version": 1}}),
+    "crm-automation-copy": (_automation(), {"post": {}}),
+    "crm-automation-test": (_automation(), {"post": {"language": "fr"}}),
+    "crm-automation-report": (_automation("arretee"), {"get": None}),
+    "crm-survey-list": (None, {"get": None, "post": {**SURVEY, "variant": "repas"}}),
+    "crm-survey": (_opinion("brouillon"), {"get": None, "put": {**SURVEY, "version": 1}}),
+    "crm-survey-activate": (_opinion("brouillon"), {"post": {"version": 1}}),
+    "crm-survey-archive": (_opinion("brouillon"), {"post": {"version": 1}}),
+    "crm-survey-copy": (_opinion("brouillon"), {"post": {}}),
+    "crm-survey-poster": (_opinion("actif"), {"get": None}),
+    "crm-survey-results": (_opinion("actif"), {"get": None}),
+    "crm-response-list": (None, {"get": None}),
+    "crm-response-hide": (_opinion("reponse"), {"post": {"reason": "Essai"}}),
+    "crm-response-complaint": (_opinion("reponse"), {"post": {}}),
+    "crm-review-list": (None, {"get": None, "post": REVIEW}),
+    "crm-review-summary": (None, {"get": None}),
+    "crm-review-import": (None, {"post": {}}),
+    "crm-review-answer": (
+        _opinion("avis"),
+        {"post": {"body": "Pardon", "answered_on": "2026-01-06"}},
+    ),
+    "crm-review-hide": (_opinion("avis"), {"post": {"reason": "Essai"}}),
+    "crm-review-complaint": (_opinion("avis"), {"post": {}}),
     "crm-complaint-list": (None, {"get": None, "post": {**COMPLAINT, "contact_name": "M. K."}}),
     "crm-complaint-options": (None, {"get": None}),
     "crm-complaint": (
@@ -3582,14 +3663,15 @@ CLOCK_ROUTES = {
     "hr-clock-punch",
     "hr-clock-sync",
 }
-# Centre de préférences : lui aussi présente un jeton, testé dans apps/crm/tests/test_links.py.
+# Centre de préférences : lui aussi présente un jeton, testé dans apps/crm/tests/test_links.py ;
+# questionnaire : test_reviews.py.
 # Messageries et prestataire d'envoi : jeton ou signature, dans apps/crm/tests/test_campaigns.py.
 MAIL_ROUTES = {"crm-public-unsubscribe", "crm-public-click", "crm-webhook-messaging"}
 PUBLIC_ROUTES = (
     IDENTITY_ROUTES
     | CLOCK_ROUTES
     | MAIL_ROUTES
-    | {"health", "pms-public-pre-registration", "crm-public-preferences", None}
+    | {"health", "pms-public-pre-registration", "crm-public-preferences", "crm-public-survey", None}
 )
 
 

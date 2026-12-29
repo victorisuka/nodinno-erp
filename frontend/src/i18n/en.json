@@ -74,5 +74,30 @@
     "birthday": "Your birthday (optional)",
     "birthdayHelp": "So that we can mark the day. We do not ask for the year.",
     "wishes": "Tell us what you like, if you wish. We will remember it for your next stays, although we cannot always guarantee it."
+  },
+  "survey": {
+    "title": "Your opinion",
+    "otherLanguage": "Lire cette page en français",
+    "intro": {
+      "sejour": "How was your stay? It takes less than a minute.",
+      "repas": "How was your meal? It takes less than a minute.",
+      "evenement": "How was your event? It takes less than a minute."
+    },
+    "recommend": "Would you recommend us to a friend?",
+    "no": "0: not at all",
+    "yes": "10: absolutely",
+    "bad": "1: poor",
+    "good": "5: excellent",
+    "noOpinion": "Clear this score",
+    "comment": "Any comment? (optional)",
+    "signature": "Your name or contact details, if you would like a reply (optional)",
+    "privacy": "Your answer is read by the hotel team and linked to your guest record.",
+    "privacyCode": "Your answer is read by the hotel team. It stays anonymous unless you write your name.",
+    "send": "Send my answer",
+    "thanks": "Thank you, your answer has been saved.",
+    "already": "You have already answered. Thank you!",
+    "publish": "If you wish, you can also post a review online.",
+    "publishNow": "Post a review",
+    "closed": "This link is no longer valid."
   }
 }

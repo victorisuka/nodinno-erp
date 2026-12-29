@@ -21,7 +21,7 @@ export function MailTemplatesPage() {
             <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
               <span>
                 <Link className="font-medium underline" to={`/modeles-messages/${row.id}`}>{row.name}</Link>
-                <span className="block text-sm text-neutral-600">{t(`preferences.purposes.${row.purpose}`)}</span>
+                <span className="block text-sm text-neutral-600">{t(`preferences.purposes.${row.purpose}`)} · {t(`preferences.channels.${row.channel}`)}</span>
               </span>
               {row.number && row.published_at
                 ? <Badge tone="good">{t('campaigns.versionOf', { number: row.number, date: dayOf(row.published_at) })}</Badge>

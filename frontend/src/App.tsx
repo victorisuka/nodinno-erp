@@ -105,6 +105,13 @@ import { CampaignPage } from '@/features/crm/CampaignPage'
 import { CampaignsPage } from '@/features/crm/CampaignsPage'
 import { TemplateEditorPage } from '@/features/crm/TemplateEditorPage'
 import { MailTemplatesPage } from '@/features/crm/MailTemplatesPage'
+import { AutomationEditorPage } from '@/features/crm/AutomationEditorPage'
+import { AutomationPage } from '@/features/crm/AutomationPage'
+import { AutomationsPage } from '@/features/crm/AutomationsPage'
+import { PublicSurveyPage } from '@/features/crm/PublicSurveyPage'
+import { ReviewsPage } from '@/features/crm/ReviewsPage'
+import { SurveyDetailPage } from '@/features/crm/SurveyDetailPage'
+import { SurveysPage } from '@/features/crm/SurveysPage'
 import { PreferencesPage } from '@/features/crm/PreferencesPage'
 import { LaundryArticlesPage } from '@/features/laundry/ArticlesPage'
 import { LinenBatchPage, LinenBatchesPage } from '@/features/laundry/BatchesPages'
@@ -401,6 +408,13 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/modeles-messages/:id', TemplateEditorPage],
   ['/accords', ConsentsPage],
   ['/demandes-donnees', DataRequestsPage],
+  ['/messages-automatiques', AutomationsPage],
+  ['/messages-automatiques/nouveau', AutomationEditorPage],
+  ['/messages-automatiques/:id', AutomationPage],
+  ['/messages-automatiques/:id/modifier', AutomationEditorPage],
+  ['/avis', ReviewsPage],
+  ['/questionnaires', SurveysPage],
+  ['/questionnaires/:id', SurveyDetailPage],
   ['/reglages-crm', CrmConfigPage],
   ['/linge', LinenBoardPage],
   ['/linge/mouvements', LinenMovementsPage],
@@ -508,6 +522,7 @@ export default function App() {
       <Route path="/invitation/:token" element={<InvitationPage />} />
       <Route path="/pre-enregistrement/:token" element={<PreRegistrationPage />} />
       <Route path="/mes-preferences/:token" element={<PreferencesPage />} />
+      <Route path="/questionnaire/:token" element={<PublicSurveyPage />} />
       <Route path="/pointage" element={<ClockPage />} />
       <Route path="/" element={<Private render={(me) => <HomePage me={me} />} />} />
       <Route path="/profil" element={<Private render={(me) => <ProfilePage me={me} />} />} />
