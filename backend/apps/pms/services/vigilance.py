@@ -56,6 +56,12 @@ def read(target, customer_ids=None, *, include_lifted=False) -> list[WatchEntry]
     return rows
 
 
+def flagged(customer_ids) -> set:
+    """Clients à écarter des offres, sans dire pourquoi (CRM, 7.3)."""
+    rows = WatchEntry.objects.filter(customer_id__in=customer_ids, active=True)
+    return set(rows.values_list("customer_id", flat=True))
+
+
 def people_of(reservation) -> set:
     """Client et occupants installés, lus sans passer par `reservation.stay` (mis en cache)."""
     return {reservation.customer_id} | set(

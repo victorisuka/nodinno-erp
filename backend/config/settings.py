@@ -156,6 +156,14 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.crm.tasks.follow_complaints",
         "schedule": 60.0,
     },
+    "crm-follow-campaigns": {
+        "task": "apps.crm.tasks.follow_campaigns",
+        "schedule": 60.0,
+    },
+    "crm-follow-senders": {
+        "task": "apps.crm.tasks.follow_senders",
+        "schedule": 3600.0,
+    },
     "crm-follow-segments": {
         "task": "apps.crm.tasks.follow_segments",
         "schedule": crontab(hour=2, minute=0),
@@ -288,6 +296,22 @@ EMAIL_USE_TLS = True
 # Un serveur muet ne bloque pas le worker : l'envoi échoue, puis se rejoue.
 EMAIL_TIMEOUT = 20
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "ne-pas-repondre@localhost")
+# Campagnes : un serveur à part, pour protéger les confirmations de réservation (décision 0109).
+CAMPAIGN_EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+CAMPAIGN_EMAIL = {
+    "host": os.environ.get("CAMPAIGN_EMAIL_HOST", ""),
+    "port": int(os.environ.get("CAMPAIGN_EMAIL_PORT", "587")),
+    "username": os.environ.get("CAMPAIGN_EMAIL_HOST_USER", ""),
+    "password": os.environ.get("CAMPAIGN_EMAIL_HOST_PASSWORD", ""),
+    "use_tls": True,
+}
+# Ce que le domaine d'un hôtel doit autoriser, par exemple « include:spf.prestataire.example ».
+CAMPAIGN_SPF = os.environ.get("CAMPAIGN_SPF", "")
+CAMPAIGN_MESSAGES_PER_MINUTE = int(os.environ.get("CAMPAIGN_MESSAGES_PER_MINUTE", "60"))
+# Retours signés du prestataire ; vide : la route n'existe pas.
+MESSAGING_WEBHOOK_SECRET = os.environ.get("MESSAGING_WEBHOOK_SECRET", "")
+# Résolveurs DNS pour vérifier un domaine ; vide : ceux du système (/etc/resolv.conf).
+DNS_SERVERS = [s.strip() for s in os.environ.get("DNS_SERVERS", "").split(",") if s.strip()]
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.Argon2PasswordHasher"]
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": f"django.contrib.auth.password_validation.{name}"}
@@ -332,7 +356,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     # Limite par adresse IP des routes publiques d'authentification (EN-SEC-07).
-    "DEFAULT_THROTTLE_RATES": {"auth": "20/min", "clock": "180/min"},
+    "DEFAULT_THROTTLE_RATES": {"auth": "20/min", "clock": "180/min", "mail": "600/min"},
     # Ne pas croire X-Forwarded-For tant qu'aucun proxy de confiance n'est déclaré.
     "NUM_PROXIES": 0,
     "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.DefaultPagination",
@@ -490,6 +514,10 @@ SPECTACULAR_SETTINGS = {
         "ComplaintGestureStatusEnum": "apps.crm.models.ComplaintGesture.Status",
         "ComplaintChannelEnum": "apps.crm.services.complaints.CHANNELS",
         "ComplaintSourceEnum": "apps.crm.services.complaints.SOURCES",
+        "CampaignStatusEnum": "apps.crm.models.Campaign.Status",
+        "MailBlockKindEnum": "apps.crm.services.letters.KINDS",
+        "MailCheckEnum": "apps.crm.services.senders.CHECKS",
+        "MessageReturnKindEnum": "apps.crm.services.returns.FROM_PROVIDER",
         "SegmentStatusEnum": "apps.crm.models.Segment.Status",
         "SegmentMatchEnum": "apps.crm.services.criteria.MATCHES",
         "SegmentOperatorEnum": "apps.crm.services.criteria.OPERATORS",

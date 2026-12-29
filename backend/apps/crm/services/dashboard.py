@@ -6,7 +6,7 @@ from django.db.models import Count, Min, Q
 from django.utils import timezone
 
 from ..models import Complaint, CustomerFact, CustomerMetric, DataRequest
-from . import complaints, measures, requests
+from . import campaigns, complaints, measures, requests
 
 PERIOD = datetime.timedelta(days=90)
 SHOWN = 5
@@ -20,7 +20,10 @@ def of(establishment_id, rights, user_id) -> dict:
         "returning": guests.filter(stays_year__gte=measures.RETURNING).count(),
         "complaints": None,
         "requests": None,
+        "campaigns": None,
     }
+    if rights.has(campaigns.VIEW, establishment_id):
+        found["campaigns"] = campaigns.coming(establishment_id)
     if rights.has(complaints.HANDLE, establishment_id):
         found["complaints"] = _complaints(establishment_id, rights, user_id)
     if rights.has(requests.EXPORT, establishment_id):

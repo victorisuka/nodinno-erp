@@ -123,6 +123,15 @@ def stay_guest(stay_id):
     return stay.reservation.customer_id if stay else None
 
 
+def quoted(code) -> int:
+    """Réservations qui portent ce code de campagne et tiennent toujours."""
+    return (
+        Reservation.objects.filter(campaign_code__iexact=code)
+        .exclude(status__in=[Status.CANCELLED, Status.OPTION])
+        .count()
+    )
+
+
 def next_arrival(customer_id, establishment_ids, today) -> dict | None:
     """Prochaine arrivée attendue dans ces établissements."""
     row = (

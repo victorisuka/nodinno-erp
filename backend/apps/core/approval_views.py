@@ -323,18 +323,21 @@ class ApprovalPolicyListView(ApprovalBase):
                         for role, limit in approvals.eligible_roles(kind)
                     ],
                     "circuits": [
-                        self.circuit(None, "", policies.get(None), everywhere),
-                        *(self.circuit(p.pk, p.name, policies.get(p.pk), True) for p in places),
+                        self.circuit(kind, None, "", policies.get(None), everywhere),
+                        *(
+                            self.circuit(kind, p.pk, p.name, policies.get(p.pk), True)
+                            for p in places
+                        ),
                     ],
                 }
             )
         return found
 
-    def circuit(self, establishment_id, name, policy, editable) -> dict:
+    def circuit(self, kind, establishment_id, name, policy, editable) -> dict:
         return {
             "establishment_id": establishment_id,
             "establishment_name": name,
-            "currency": approvals.currency_of(establishment_id),
+            "currency": approvals.unit_of(kind, establishment_id),
             "editable": editable,
             "version": policy.version if policy else 0,
             "tiers": [

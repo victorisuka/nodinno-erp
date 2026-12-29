@@ -12,7 +12,7 @@ from apps.core.errors import NotFound
 from apps.core.services import approvals, files, notifications, parameters, uploads
 from apps.socle.services import money
 
-from .models import Complaint, ComplaintGesture, ComplaintPhoto, ComplaintStep
+from .models import Campaign, Complaint, ComplaintGesture, ComplaintPhoto, ComplaintStep
 from .services import complaints, dashboard, profiles
 from .views import CrmView, asked, headers, valid
 
@@ -544,12 +544,22 @@ class DashboardRequestsSerializer(serializers.Serializer):
     due_on = serializers.DateField(allow_null=True)
 
 
+class DashboardCampaignSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    status = serializers.ChoiceField(choices=Campaign.Status.choices)
+    scheduled_at = serializers.DateTimeField(allow_null=True)
+    reached = serializers.IntegerField()
+    waiting = serializers.IntegerField()
+
+
 class CrmDashboardSerializer(serializers.Serializer):
     period_days = serializers.IntegerField()
     guests = serializers.IntegerField(help_text="Clients ayant séjourné en 12 mois")
     returning = serializers.IntegerField()
     complaints = DashboardComplaintsSerializer(allow_null=True)
     requests = DashboardRequestsSerializer(allow_null=True)
+    campaigns = DashboardCampaignSerializer(many=True, allow_null=True)
 
 
 @headers

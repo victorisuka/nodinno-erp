@@ -5,7 +5,7 @@ import type { components } from '@/api/schema'
 import { Badge, Button, CardTitle, ErrorMessage, Field, Form, type Tone } from '@/components/ui'
 import { useOrgMutation, useOrgQuery } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
-import { amount } from '@/features/socle/billing'
+import { size } from './size'
 import { showDates } from '@/lib/dates'
 
 type Item = components['schemas']['ApprovalItem']
@@ -55,7 +55,7 @@ function Request({ item }: { item: Item }) {
         <Badge tone={TONES[item.status]}>{t(`circuits.statuses.${item.status}`)}</Badge>
         {item.late && <Badge tone="critical">{t('circuits.late')}</Badge>}
       </p>
-      <p className="text-lg font-semibold">{amount(item.amount, item.currency)}</p>
+      <p className="text-lg font-semibold">{size(item.amount, item.currency, t)}</p>
       <p className="text-sm text-neutral-600">
         {[item.title, item.establishment_name, t('circuits.askedBy', { name: item.requested_by_name, date: moment(item.created_at) })].filter(Boolean).join(' · ')}
       </p>

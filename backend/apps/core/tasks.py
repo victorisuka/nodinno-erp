@@ -22,8 +22,8 @@ class TenantTask(Task):
 
 # Tâche plateforme : ne lit aucune donnée cliente, le message est déjà composé.
 @shared_task(autoretry_for=(OSError,), retry_backoff=True, max_retries=5)
-def send_email(recipient: str, subject: str, body: str) -> None:
-    send_mail(subject, body, None, [recipient])
+def send_email(recipient: str, subject: str, body: str, html: str = "") -> None:
+    send_mail(subject, body, None, [recipient], html_message=html or None)
 
 
 @shared_task(base=TenantTask)

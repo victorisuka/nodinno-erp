@@ -305,6 +305,7 @@ def create(
     option_expires_at=None,
     agent_id=None,
     external_reference="",
+    campaign_code="",
     notes="",
     guest_requests="",
     expected_arrival_time=None,
@@ -346,6 +347,7 @@ def create(
         agreed_price=agreed_price,
         awaiting_name=awaiting_name,
         external_reference=external_reference.strip(),
+        campaign_code=campaign_code.strip().upper(),
         arrival=arrival,
         departure=departure,
         adults=adults,
@@ -447,10 +449,13 @@ def modify(
         "notes",
         "guest_requests",
         "expected_arrival_time",
+        "campaign_code",
     }
     unknown = set(changes) - allowed
     if unknown:
         raise Refused(f"Champ non modifiable : {', '.join(sorted(unknown))}.")
+    if "campaign_code" in changes:
+        changes["campaign_code"] = changes["campaign_code"].strip().upper()
     with transaction.atomic():
         reservation = _open(reservation_id, expected_version)
         old_total = reservation.total

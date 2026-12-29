@@ -55,6 +55,16 @@ PARTS = {
         ),
         (24, 40, 52, 36, 22),
     ),
+    "messages": (
+        ("Messages que nous vous avons envoyés", "Messages we sent you"),
+        (
+            ("Date", "Date"),
+            ("Message", "Message"),
+            ("Usage", "Purpose"),
+            ("Établissement", "Property"),
+        ),
+        (24, 70, 40, 40),
+    ),
 }
 
 

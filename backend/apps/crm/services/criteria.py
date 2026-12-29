@@ -38,11 +38,13 @@ from apps.socle.models import Customer, CustomerAddress
 from apps.socle.services import languages
 
 from ..models import (
+    Campaign,
     Complaint,
     CustomerFact,
     CustomerMetric,
     CustomerPreference,
     CustomerProfile,
+    Message,
 )
 from . import tastes
 
@@ -56,6 +58,7 @@ MAX_GROUPS, MAX_CRITERIA, MAX_CHOICES = 5, 8, 30
 MAX_COUNT, MAX_DAYS, MAX_MONTHS = 9999, 3650, 120
 MAX_AMOUNT = Decimal(1_000_000_000)
 ADULT = 18
+MAX_CAMPAIGNS = 100
 
 
 @dataclass(frozen=True)
@@ -364,6 +367,22 @@ def _complaining(scope, v):
     )
 
 
+def _written_to(scope, v):
+    """Messages d'une campagne partis vers le client."""
+    rows = Message.objects.filter(
+        campaign__establishment__in=scope.places,
+        status__in=Message.LEFT,
+        customer__isnull=False,
+    )
+    if v["choices"]:
+        rows = rows.filter(campaign__in=v["choices"])
+    return _recent(rows, scope, v, "sent_at__date")
+
+
+def _written_proof(scope, v, profile):
+    return _seen(_written_to(scope, v).filter(customer=profile.customer_id), "sent_at__date")
+
+
 def _of_rows(rows, field):
     return lambda scope, v, profile: _seen(rows(scope, v).filter(profile=profile), field)
 
@@ -505,6 +524,15 @@ CRITERIA = {
         lambda scope, v: Q(customer__in=_complaining(scope, v).values("customer")),
         _nothing,
     ),
+    # 7.6 : « ont reçu la campagne A ».
+    "campaign": Criterion(
+        "relation",
+        lambda scope, v: Q(customer__in=_written_to(scope, v).values("customer")),
+        _written_proof,
+        period=True,
+        choices="campaigns",
+        optional=True,
+    ),
 }
 
 
@@ -538,6 +566,14 @@ def choices(places) -> dict:
         "event_types": dict.fromkeys(feasts.TYPES, ""),
         "kinds": dict.fromkeys(Customer.Kind.values, ""),
         "languages": dict.fromkeys(languages.CHOICES, ""),
+        "campaigns": {
+            str(pk): name
+            for pk, name in Campaign.objects.filter(
+                establishment__in=places, launched_at__isnull=False
+            )
+            .order_by("-launched_at")
+            .values_list("pk", "name")[:MAX_CAMPAIGNS]
+        },
         "cities": {city: city for city in cities.values()},
         "preferences": {
             taste.code: taste.label

@@ -475,6 +475,7 @@ _DIRECTOR = [
     "complaint.close",
     "complaint.direct",
     "complaint_gesture.approve",
+    "campaign.approve",
     "contact_consent.view",
     "contact_consent.create",
 ]
@@ -611,7 +612,9 @@ _ACCOUNTANT = [
 # le Directeur répond aux dossiers réservés, reçoit les escalades et accorde les gestes.
 # 74 : segments. Le Chargé de marketing et le Responsable relation client les construisent ;
 # exporter une liste reste à donner à une personne désignée.
-TEMPLATE_VERSION = 74
+# 75 : campagnes. Le Chargé de marketing les prépare avec leurs modèles ; le Directeur les
+# approuve ; le Responsable relation client lit et règle.
+TEMPLATE_VERSION = 75
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -1015,6 +1018,7 @@ TEMPLATES = {
             "contact_consent.view",
             "contact_consent.create",
             "segment.create",
+            "campaign.view",
             "crm_config.manage",
         ],
     ),
@@ -1027,6 +1031,8 @@ TEMPLATES = {
             "customer_profile.view",
             "contact_consent.view",
             "segment.create",
+            "campaign.create",
+            "campaign_template.manage",
         ],
     ),
     # Ni folio ni identité du client (RG-HSK-04).

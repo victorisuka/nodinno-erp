@@ -21,6 +21,7 @@ from apps.socle.services import history as pieces
 from apps.socle.services import money
 
 from ..models import (
+    Campaign,
     Channel,
     CustomerFact,
     CustomerProfile,
@@ -310,6 +311,8 @@ def archive(held, pk) -> Segment:
     with transaction.atomic():
         segment = _active(pk)
         _sees(held, CREATE, segment.establishment_id)
+        if Campaign.objects.filter(segment=segment, status__in=Campaign.LIVE).exists():
+            raise Refused("Une campagne en attente s'en sert.", code="SEGMENT_UTILISE")
         now = timezone.now()
         segment.members.filter(left_at=None).update(left_at=now)
         segment.status, segment.archived_at = Status.ARCHIVED, now

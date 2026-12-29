@@ -19,7 +19,7 @@ export const FAMILIES: Schemas['PreferenceFamilyEnum'][] = ['chambre', 'literie'
 export const CHANNELS: Channel[] = ['email', 'sms', 'messagerie', 'appel']
 export const PURPOSES: Purpose[] = ['offres', 'anniversaire', 'satisfaction']
 export const DECISIONS = ['accord', 'refus', 'retrait'] as const
-export const METHODS = ['tablette', 'papier', 'telephone', 'reception', 'pre_enregistrement', 'lien', 'import', 'fusion', 'anonymisation'] as const
+export const METHODS = ['tablette', 'papier', 'telephone', 'reception', 'pre_enregistrement', 'lien', 'import', 'fusion', 'anonymisation', 'plainte'] as const
 
 export const STATE_TONES: Record<State, 'neutral' | 'info' | 'good' | 'warning' | 'critical'> = {
   aucun: 'neutral', accord: 'good', refus: 'neutral', retrait: 'critical', oppose: 'critical', a_renouveler: 'warning',

@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import complaint_views, knowledge_views, profile_views, segment_views, views
+from . import campaign_views, complaint_views, knowledge_views, profile_views, segment_views, views
 
 urlpatterns = [
     path("profiles", profile_views.ProfileListView.as_view(), name="crm-profile-list"),
@@ -229,6 +229,82 @@ urlpatterns = [
         segment_views.CustomerSegmentView.as_view(),
         name="crm-customer-segments",
     ),
+    path("mail-templates", campaign_views.MailTemplateListView.as_view(), name="crm-template-list"),
+    path(
+        "mail-templates/<uuid:pk>", campaign_views.MailTemplateView.as_view(), name="crm-template"
+    ),
+    path(
+        "mail-templates/<uuid:pk>/publish",
+        campaign_views.MailTemplatePublishView.as_view(),
+        name="crm-template-publish",
+    ),
+    path(
+        "mail-templates/<uuid:pk>/archive",
+        campaign_views.MailTemplateArchiveView.as_view(),
+        name="crm-template-archive",
+    ),
+    path("mail-images", campaign_views.MailImageListView.as_view(), name="crm-mail-images"),
+    path("mail-images/<uuid:pk>", campaign_views.MailImageView.as_view(), name="crm-mail-image"),
+    path("mail-preview", campaign_views.MailPreviewView.as_view(), name="crm-mail-preview"),
+    path("mail-sender", campaign_views.MailSenderView.as_view(), name="crm-mail-sender"),
+    path(
+        "mail-sender/verify",
+        campaign_views.MailSenderVerifyView.as_view(),
+        name="crm-mail-sender-verify",
+    ),
+    path("campaigns", campaign_views.CampaignListView.as_view(), name="crm-campaign-list"),
+    path(
+        "campaigns/options",
+        campaign_views.CampaignOptionsView.as_view(),
+        name="crm-campaign-options",
+    ),
+    path("campaigns/offer", campaign_views.CampaignOfferView.as_view(), name="crm-campaign-offer"),
+    path("campaigns/<uuid:pk>", campaign_views.CampaignView.as_view(), name="crm-campaign"),
+    path(
+        "campaigns/<uuid:pk>/audience",
+        campaign_views.CampaignAudienceView.as_view(),
+        name="crm-campaign-audience",
+    ),
+    path(
+        "campaigns/<uuid:pk>/submit",
+        campaign_views.CampaignSubmitView.as_view(),
+        name="crm-campaign-submit",
+    ),
+    path(
+        "campaigns/<uuid:pk>/reopen",
+        campaign_views.CampaignReopenView.as_view(),
+        name="crm-campaign-reopen",
+    ),
+    path(
+        "campaigns/<uuid:pk>/pause",
+        campaign_views.CampaignPauseView.as_view(),
+        name="crm-campaign-pause",
+    ),
+    path(
+        "campaigns/<uuid:pk>/resume",
+        campaign_views.CampaignResumeView.as_view(),
+        name="crm-campaign-resume",
+    ),
+    path(
+        "campaigns/<uuid:pk>/stop",
+        campaign_views.CampaignStopView.as_view(),
+        name="crm-campaign-stop",
+    ),
+    path(
+        "campaigns/<uuid:pk>/copy",
+        campaign_views.CampaignCopyView.as_view(),
+        name="crm-campaign-copy",
+    ),
+    path(
+        "campaigns/<uuid:pk>/test",
+        campaign_views.CampaignTestView.as_view(),
+        name="crm-campaign-test",
+    ),
+    path(
+        "campaigns/<uuid:pk>/report",
+        campaign_views.CampaignReportView.as_view(),
+        name="crm-campaign-report",
+    ),
     path("consents", views.JournalView.as_view(), name="crm-consent-journal"),
     path("consents/import", views.ConsentImportView.as_view(), name="crm-consent-import"),
     path("consents/<uuid:pk>/paper", views.JournalPaperView.as_view(), name="crm-consent-paper"),
@@ -249,5 +325,20 @@ urlpatterns = [
         "public/preferences/<str:token>",
         views.PublicPreferencesView.as_view(),
         name="crm-public-preferences",
+    ),
+    path(
+        "public/unsubscribe/<str:token>",
+        campaign_views.PublicUnsubscribeView.as_view(),
+        name="crm-public-unsubscribe",
+    ),
+    path(
+        "public/clicks/<str:token>/<str:language>/<int:rank>",
+        campaign_views.PublicClickView.as_view(),
+        name="crm-public-click",
+    ),
+    path(
+        "webhooks/messaging/<str:adapter>",
+        campaign_views.MessagingWebhookView.as_view(),
+        name="crm-webhook-messaging",
     ),
 ]

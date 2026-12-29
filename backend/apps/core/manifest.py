@@ -96,6 +96,8 @@ class ApprovalKind:
     permission: str
     manage: str
     route: str = ""
+    # Le circuit compte des personnes, pas de l'argent : sa devise est vide.
+    counted: bool = False
     decided: Callable | None = field(default=None, compare=False)
 
 

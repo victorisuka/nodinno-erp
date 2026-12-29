@@ -3994,6 +3994,310 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/crm/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_campaigns_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_campaigns_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/campaigns/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_campaigns_retrieve"];
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["crm_campaigns_update"];
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["crm_campaigns_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/campaigns/{id}/audience": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_campaigns_audience_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/campaigns/{id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_campaigns_copy_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/campaigns/{id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un geste sur une campagne ; la réponse est la campagne. */
+        post: operations["crm_campaigns_pause_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/campaigns/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un geste sur une campagne ; la réponse est la campagne. */
+        post: operations["crm_campaigns_reopen_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/campaigns/{id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_campaigns_report_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/campaigns/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un geste sur une campagne ; la réponse est la campagne. */
+        post: operations["crm_campaigns_resume_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/campaigns/{id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un geste sur une campagne ; la réponse est la campagne. */
+        post: operations["crm_campaigns_stop_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/campaigns/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un geste sur une campagne ; la réponse est la campagne. */
+        post: operations["crm_campaigns_submit_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/campaigns/{id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_campaigns_test_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/campaigns/offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Le geste promis, pour qui prend la réservation (RG-CAM-08). */
+        get: operations["crm_campaigns_offer_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/campaigns/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_campaigns_options_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/crm/complaint-photos/{id}": {
         parameters: {
             query?: never;
@@ -4699,6 +5003,250 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/crm/mail-images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_mail_images_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/mail-images/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_mail_images_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/mail-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Le message tel qu'il sera lu, avec les mentions ajoutées ; rien n'est gardé. */
+        post: operations["crm_mail_preview_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/mail-sender": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_mail_sender_retrieve"];
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["crm_mail_sender_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/mail-sender/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_mail_sender_verify_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/mail-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_mail_templates_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_mail_templates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/mail-templates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_mail_templates_retrieve"];
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["crm_mail_templates_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/mail-templates/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_mail_templates_archive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/mail-templates/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_mail_templates_publish_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/crm/notes/{id}": {
         parameters: {
             query?: never;
@@ -5270,6 +5818,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/crm/public/clicks/{token}/{language}/{rank}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Suit un bouton, puis mène à son adresse, prise dans la campagne. */
+        get: operations["crm_public_clicks_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/crm/public/preferences/{token}": {
         parameters: {
             query?: never;
@@ -5282,6 +5847,23 @@ export interface paths {
         put?: never;
         /** @description L'ouvrir ne change rien ; seul un POST donne ou retire un accord (13.2). */
         post: operations["crm_public_preferences_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/public/unsubscribe/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Désinscription en un clic (RFC 8058). Pas de GET : une messagerie ouvre les liens seule. */
+        post: operations["crm_public_unsubscribe_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5577,6 +6159,23 @@ export interface paths {
         get: operations["crm_suppressions_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/webhooks/messaging/{adapter}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Retours d'envoi. La signature est lue avant le contenu. */
+        post: operations["crm_webhooks_messaging_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -28068,6 +28667,201 @@ export interface components {
             status: components["schemas"]["EventSpaceStatusEnum"];
             readonly sellable: boolean;
         };
+        Campaign: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            code: string;
+            purpose: components["schemas"]["ConsentPurposeEnum"];
+            status: components["schemas"]["CampaignStatusEnum"];
+            /** @description Pourquoi elle est revenue ou s'est arrêtée seule. */
+            note: string;
+            readonly segment: string;
+            /** Format: date-time */
+            scheduled_at: string | null;
+            /** Format: date-time */
+            launched_at: string | null;
+            /** Format: date-time */
+            finished_at: string | null;
+            /** @description Messages remis. */
+            reached: number;
+            /** @description Messages en file. */
+            waiting: number;
+            version: number;
+            /** Format: uuid */
+            segment_id: string | null;
+            /** Format: uuid */
+            list_id: string | null;
+            readonly list: string;
+            /** Format: uuid */
+            template_version_id: string | null;
+            contents: components["schemas"]["MailContents"];
+            offer: string;
+            offer_conditions: string;
+            /** Format: date */
+            offer_until: string | null;
+            readonly author: string;
+            readonly approved: boolean;
+            /** @description Au-delà, un accord est demandé. */
+            readonly approval_over: number;
+            /** @description Le serveur d'envoi ne répond pas. */
+            readonly in_outage: boolean;
+            /** @description Langue de l'établissement. */
+            readonly language: components["schemas"]["DocumentLanguageEnum"];
+        };
+        /** @description Le décompte (7.1). */
+        CampaignAudience: {
+            vises: number;
+            joignables: number;
+            avec_accord: number;
+            sous_plafond: number;
+            retenus: number;
+        };
+        CampaignInput: {
+            name: string;
+            purpose: components["schemas"]["ConsentPurposeEnum"];
+            /** Format: uuid */
+            segment_id?: string | null;
+            /** Format: uuid */
+            list_id?: string | null;
+            /** Format: uuid */
+            template_version_id?: string | null;
+            contents: components["schemas"]["MailContents"];
+            /** @default  */
+            offer: string;
+            /** @default  */
+            offer_conditions: string;
+            /** Format: date */
+            offer_until?: string | null;
+        };
+        CampaignListChoice: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            size: number;
+        };
+        CampaignOffer: {
+            name: string;
+            code: string;
+            establishment: string;
+            offer: string;
+            offer_conditions: string;
+            /** Format: date */
+            offer_until: string | null;
+        };
+        CampaignOptions: {
+            segments: components["schemas"]["CampaignSegmentChoice"][];
+            templates: components["schemas"]["CampaignTemplateChoice"][];
+            /** @description Champ → un remplacement est obligatoire. */
+            replaceable: {
+                [key: string]: boolean;
+            };
+            language: components["schemas"]["DocumentLanguageEnum"];
+            /** @description Vide : le domaine d'envoi n'est pas vérifié. */
+            sender: string;
+            approval_over: number;
+        };
+        CampaignReport: {
+            audience: components["schemas"]["CampaignAudience"];
+            sent: number;
+            delivered: number;
+            bounced: number;
+            queued: number;
+            dropped: number;
+            skipped: components["schemas"]["CampaignSkipped"][];
+            clicks: number;
+            complaints: number;
+            /** @description Reçus dans les sept jours. */
+            withdrawals: number;
+            /** @description Réservations portant le code. */
+            bookings: number;
+        };
+        CampaignRow: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            code: string;
+            purpose: components["schemas"]["ConsentPurposeEnum"];
+            status: components["schemas"]["CampaignStatusEnum"];
+            /** @description Pourquoi elle est revenue ou s'est arrêtée seule. */
+            note: string;
+            readonly segment: string;
+            /** Format: date-time */
+            scheduled_at: string | null;
+            /** Format: date-time */
+            launched_at: string | null;
+            /** Format: date-time */
+            finished_at: string | null;
+            /** @description Messages remis. */
+            reached: number;
+            /** @description Messages en file. */
+            waiting: number;
+        };
+        CampaignSegmentChoice: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            size: number | null;
+            lists: components["schemas"]["CampaignListChoice"][];
+        };
+        CampaignSkipped: {
+            reason: string;
+            count: number;
+        };
+        /**
+         * @description * `brouillon` - Draft
+         *     * `a_approuver` - Waiting
+         *     * `programmee` - Scheduled
+         *     * `en_cours` - Running
+         *     * `suspendue` - Paused
+         *     * `terminee` - Done
+         *     * `arretee` - Stopped
+         * @enum {string}
+         */
+        CampaignStatusEnum: "brouillon" | "a_approuver" | "programmee" | "en_cours" | "suspendue" | "terminee" | "arretee";
+        CampaignSubmitInput: {
+            version: number;
+            /**
+             * Format: date-time
+             * @description Vide : tout de suite.
+             */
+            scheduled_at?: string | null;
+        };
+        CampaignTemplateChoice: {
+            /** Format: uuid */
+            version_id: string;
+            name: string;
+            purpose: components["schemas"]["ConsentPurposeEnum"];
+            contents: components["schemas"]["MailContents"];
+        };
+        CampaignTest: {
+            /** Format: email */
+            email: string;
+        };
+        CampaignTestInput: {
+            language: components["schemas"]["DocumentLanguageEnum"];
+        };
+        CampaignUpdate: {
+            name: string;
+            purpose: components["schemas"]["ConsentPurposeEnum"];
+            /** Format: uuid */
+            segment_id?: string | null;
+            /** Format: uuid */
+            list_id?: string | null;
+            /** Format: uuid */
+            template_version_id?: string | null;
+            contents: components["schemas"]["MailContents"];
+            /** @default  */
+            offer: string;
+            /** @default  */
+            offer_conditions: string;
+            /** Format: date */
+            offer_until?: string | null;
+            version: number;
+        };
+        CampaignVersionInput: {
+            version: number;
+        };
         CancelRoomsInput: {
             reservation_ids: string[];
             reason?: string;
@@ -29410,9 +30204,10 @@ export interface components {
          *     * `import` - Import
          *     * `fusion` - Merge
          *     * `anonymisation` - Erasure
+         *     * `plainte` - Complaint
          * @enum {string}
          */
-        ConsentMethodEnum: "tablette" | "papier" | "telephone" | "reception" | "pre_enregistrement" | "lien" | "import" | "fusion" | "anonymisation";
+        ConsentMethodEnum: "tablette" | "papier" | "telephone" | "reception" | "pre_enregistrement" | "lien" | "import" | "fusion" | "anonymisation" | "plainte";
         ConsentOverview: {
             contacts: components["schemas"]["ContactConsents"][];
             /** @description Aucune réponse connue : la question se pose. */
@@ -29995,6 +30790,7 @@ export interface components {
             returning: number;
             complaints: components["schemas"]["DashboardComplaints"] | null;
             requests: components["schemas"]["DashboardRequests"] | null;
+            campaigns: components["schemas"]["DashboardCampaign"][] | null;
         };
         CrmEntity: {
             /** Format: uuid */
@@ -30210,6 +31006,16 @@ export interface components {
             birthday_known: boolean;
             /** @description Avec le droit de lire la fiche. */
             birthday: components["schemas"]["BirthdayInput"] | null;
+        };
+        DashboardCampaign: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            status: components["schemas"]["CampaignStatusEnum"];
+            /** Format: date-time */
+            scheduled_at: string | null;
+            reached: number;
+            waiting: number;
         };
         DashboardComplaints: {
             /** @description Sans responsable */
@@ -30712,11 +31518,7 @@ export interface components {
             reason: string;
             ids: string[];
         };
-        /**
-         * @description * `fr` - fr
-         *     * `en` - en
-         * @enum {string}
-         */
+        /** @enum {string} */
         DocumentLanguageEnum: "fr" | "en";
         DocumentSummary: {
             active: boolean;
@@ -36684,6 +37486,135 @@ export interface components {
             id: string;
             supplier: string;
         };
+        MailBlock: {
+            kind: components["schemas"]["MailBlockKindEnum"];
+            text: string;
+            url?: string;
+            /** Format: uuid */
+            image_id?: string | null;
+        };
+        /**
+         * @description * `titre` - titre
+         *     * `texte` - texte
+         *     * `bouton` - bouton
+         *     * `image` - image
+         * @enum {string}
+         */
+        MailBlockKindEnum: "titre" | "texte" | "bouton" | "image";
+        /**
+         * @description * `propriete` - propriete
+         *     * `spf` - spf
+         *     * `dkim` - dkim
+         *     * `dmarc` - dmarc
+         * @enum {string}
+         */
+        MailCheckEnum: "propriete" | "spf" | "dkim" | "dmarc";
+        MailContent: {
+            subject: string;
+            blocks: components["schemas"]["MailBlock"][];
+            /** @description Par champ, le texte qui le remplace quand il est vide. */
+            fallbacks?: {
+                [key: string]: string;
+            };
+        };
+        /** @description Une version par langue écrite. */
+        MailContents: {
+            fr?: components["schemas"]["MailContent"];
+            en?: components["schemas"]["MailContent"];
+        };
+        MailImage: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description Octets, une fois allégée. */
+            size: number;
+        };
+        MailImageInput: {
+            /** Format: uri */
+            file: string;
+        };
+        MailPreview: {
+            subject: string;
+            html: string;
+        };
+        MailPreviewInput: {
+            purpose: components["schemas"]["ConsentPurposeEnum"];
+            language: components["schemas"]["DocumentLanguageEnum"];
+            content: components["schemas"]["MailContent"];
+            /** @default  */
+            offer: string;
+            /** @default  */
+            offer_conditions: string;
+            /** Format: date */
+            offer_until?: string | null;
+            /** @default  */
+            code: string;
+        };
+        MailRecord: {
+            check: components["schemas"]["MailCheckEnum"];
+            name: string;
+            /** @description Vide : donné par le prestataire d'envoi. */
+            value: string;
+            ok: boolean;
+        };
+        MailSender: {
+            address: string;
+            reply_to: string;
+            dkim_selector: string;
+            /** Format: date-time */
+            checked_at: string | null;
+            /** Format: date-time */
+            verified_at: string | null;
+            version: number;
+            readonly records: components["schemas"]["MailRecord"][];
+        };
+        MailSenderInput: {
+            /** Format: email */
+            address: string;
+            reply_to?: string;
+            dkim_selector: string;
+            version: number;
+        };
+        MailTemplate: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            purpose: components["schemas"]["ConsentPurposeEnum"];
+            status: components["schemas"]["RecordStatusEnum"];
+            /** @description Dernière version publiée. */
+            readonly number: number | null;
+            /** Format: date-time */
+            readonly published_at: string | null;
+            /** Format: uuid */
+            readonly version_id: string | null;
+            version: number;
+            contents: components["schemas"]["MailContents"];
+            /** @description Texte de la dernière version. */
+            readonly published: components["schemas"]["MailContents"] | null;
+        };
+        MailTemplateInput: {
+            name: string;
+            purpose: components["schemas"]["ConsentPurposeEnum"];
+            contents: components["schemas"]["MailContents"];
+        };
+        MailTemplateRow: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            purpose: components["schemas"]["ConsentPurposeEnum"];
+            status: components["schemas"]["RecordStatusEnum"];
+            /** @description Dernière version publiée. */
+            readonly number: number | null;
+            /** Format: date-time */
+            readonly published_at: string | null;
+            /** Format: uuid */
+            readonly version_id: string | null;
+        };
+        MailTemplateUpdate: {
+            version: number;
+            name: string;
+            contents: components["schemas"]["MailContents"];
+        };
         MaintainInput: {
             /** Format: uuid */
             employee_id: string;
@@ -37269,6 +38200,26 @@ export interface components {
             choices?: {
                 [key: string]: "keep" | "drop";
             };
+        };
+        MessageReturn: {
+            /** @description Identifiant du retour chez lui. */
+            id: string;
+            /** @description Notre en-tête X-Nodinno-Ref. */
+            ref: string;
+            kind: components["schemas"]["MessageReturnKindEnum"];
+            /** Format: date-time */
+            at: string;
+        };
+        /**
+         * @description * `remis` - remis
+         *     * `rejet_definitif` - rejet_definitif
+         *     * `rejet_temporaire` - rejet_temporaire
+         *     * `plainte` - plainte
+         * @enum {string}
+         */
+        MessageReturnKindEnum: "remis" | "rejet_definitif" | "rejet_temporaire" | "plainte";
+        MessageReturnsInput: {
+            events: components["schemas"]["MessageReturn"][];
         };
         MfaSetup: {
             password?: string;
@@ -39419,6 +40370,7 @@ export interface components {
             guest_requests?: string;
             /** Format: time */
             expected_arrival_time?: string | null;
+            campaign_code?: string;
             override_reason?: string;
         };
         PatchedRoleInput: {
@@ -42925,6 +43877,7 @@ export interface components {
             /** @default  */
             agent_name: string;
             external_reference?: string;
+            campaign_code?: string;
             extra_beds?: number;
             readonly total_ht: string;
             policy?: unknown;
@@ -42980,6 +43933,7 @@ export interface components {
             guest_requests?: string;
             /** Format: time */
             expected_arrival_time?: string | null;
+            campaign_code?: string;
             override_reason?: string;
         };
         ReservationGroup: {
@@ -43041,6 +43995,7 @@ export interface components {
             /** Format: uuid */
             agent_id?: string | null;
             external_reference?: string;
+            campaign_code?: string;
             notes?: string;
             guest_requests?: string;
             /** Format: time */
@@ -54790,6 +55745,442 @@ export interface operations {
             };
         };
     };
+    crm_campaigns_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `brouillon` - Draft
+                 *     * `a_approuver` - Waiting
+                 *     * `programmee` - Scheduled
+                 *     * `en_cours` - Running
+                 *     * `suspendue` - Paused
+                 *     * `terminee` - Done
+                 *     * `arretee` - Stopped
+                 */
+                status?: "brouillon" | "a_approuver" | "programmee" | "en_cours" | "suspendue" | "terminee" | "arretee";
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignRow"][];
+                };
+            };
+        };
+    };
+    crm_campaigns_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CampaignInput"];
+                "multipart/form-data": components["schemas"]["CampaignInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Campaign"];
+                };
+            };
+        };
+    };
+    crm_campaigns_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Campaign"];
+                };
+            };
+        };
+    };
+    crm_campaigns_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignUpdate"];
+                "application/x-www-form-urlencoded": components["schemas"]["CampaignUpdate"];
+                "multipart/form-data": components["schemas"]["CampaignUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Campaign"];
+                };
+            };
+        };
+    };
+    crm_campaigns_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    crm_campaigns_audience_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignAudience"];
+                };
+            };
+        };
+    };
+    crm_campaigns_copy_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Campaign"];
+                };
+            };
+        };
+    };
+    crm_campaigns_pause_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CampaignVersionInput"];
+                "multipart/form-data": components["schemas"]["CampaignVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Campaign"];
+                };
+            };
+        };
+    };
+    crm_campaigns_reopen_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CampaignVersionInput"];
+                "multipart/form-data": components["schemas"]["CampaignVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Campaign"];
+                };
+            };
+        };
+    };
+    crm_campaigns_report_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignReport"];
+                };
+            };
+        };
+    };
+    crm_campaigns_resume_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CampaignVersionInput"];
+                "multipart/form-data": components["schemas"]["CampaignVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Campaign"];
+                };
+            };
+        };
+    };
+    crm_campaigns_stop_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CampaignVersionInput"];
+                "multipart/form-data": components["schemas"]["CampaignVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Campaign"];
+                };
+            };
+        };
+    };
+    crm_campaigns_submit_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignSubmitInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CampaignSubmitInput"];
+                "multipart/form-data": components["schemas"]["CampaignSubmitInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Campaign"];
+                };
+            };
+        };
+    };
+    crm_campaigns_test_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignTestInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CampaignTestInput"];
+                "multipart/form-data": components["schemas"]["CampaignTestInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignTest"];
+                };
+            };
+        };
+    };
+    crm_campaigns_offer_retrieve: {
+        parameters: {
+            query: {
+                code: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignOffer"];
+                };
+            };
+        };
+    };
+    crm_campaigns_options_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignOptions"];
+                };
+            };
+        };
+    };
     crm_complaint_photos_retrieve: {
         parameters: {
             query?: never;
@@ -55440,8 +56831,9 @@ export interface operations {
                  *     * `import` - Import
                  *     * `fusion` - Merge
                  *     * `anonymisation` - Erasure
+                 *     * `plainte` - Complaint
                  */
-                method?: "tablette" | "papier" | "telephone" | "reception" | "pre_enregistrement" | "lien" | "import" | "fusion" | "anonymisation";
+                method?: "tablette" | "papier" | "telephone" | "reception" | "pre_enregistrement" | "lien" | "import" | "fusion" | "anonymisation" | "plainte";
                 page?: number;
                 /**
                  * @description * `offres` - Offers
@@ -55726,6 +57118,320 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    crm_mail_images_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["MailImageInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailImage"];
+                };
+            };
+        };
+    };
+    crm_mail_images_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+        };
+    };
+    crm_mail_preview_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MailPreviewInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["MailPreviewInput"];
+                "multipart/form-data": components["schemas"]["MailPreviewInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailPreview"];
+                };
+            };
+        };
+    };
+    crm_mail_sender_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailSender"];
+                };
+            };
+        };
+    };
+    crm_mail_sender_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MailSenderInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["MailSenderInput"];
+                "multipart/form-data": components["schemas"]["MailSenderInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailSender"];
+                };
+            };
+        };
+    };
+    crm_mail_sender_verify_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailSender"];
+                };
+            };
+        };
+    };
+    crm_mail_templates_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailTemplateRow"][];
+                };
+            };
+        };
+    };
+    crm_mail_templates_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MailTemplateInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["MailTemplateInput"];
+                "multipart/form-data": components["schemas"]["MailTemplateInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailTemplate"];
+                };
+            };
+        };
+    };
+    crm_mail_templates_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailTemplate"];
+                };
+            };
+        };
+    };
+    crm_mail_templates_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MailTemplateUpdate"];
+                "application/x-www-form-urlencoded": components["schemas"]["MailTemplateUpdate"];
+                "multipart/form-data": components["schemas"]["MailTemplateUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailTemplate"];
+                };
+            };
+        };
+    };
+    crm_mail_templates_archive_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CampaignVersionInput"];
+                "multipart/form-data": components["schemas"]["CampaignVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailTemplate"];
+                };
+            };
+        };
+    };
+    crm_mail_templates_publish_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CampaignVersionInput"];
+                "multipart/form-data": components["schemas"]["CampaignVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailTemplate"];
+                };
             };
         };
     };
@@ -56470,6 +58176,28 @@ export interface operations {
             };
         };
     };
+    crm_public_clicks_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                language: string;
+                rank: number;
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     crm_public_preferences_retrieve: {
         parameters: {
             query?: never;
@@ -56507,6 +58235,26 @@ export interface operations {
                 "multipart/form-data": components["schemas"]["PublicPreferencesInput"];
             };
         };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    crm_public_unsubscribe_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description No response body */
             204: {
@@ -56909,6 +58657,32 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Suppression"][];
                 };
+            };
+        };
+    };
+    crm_webhooks_messaging_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                adapter: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageReturnsInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["MessageReturnsInput"];
+                "multipart/form-data": components["schemas"]["MessageReturnsInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

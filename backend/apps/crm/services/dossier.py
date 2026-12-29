@@ -23,6 +23,7 @@ from ..models import (
     CustomerNote,
     CustomerProfile,
     DataRequest,
+    Message,
 )
 from . import arrival, contacts, profiles, requests, tastes
 
@@ -148,6 +149,19 @@ def _complaints(customer, both, moment) -> list:
     return [line for _, line in sorted(found, key=lambda pair: pair[0], reverse=True)]
 
 
+def _messages(customer, both, moment) -> list:
+    rows = Message.objects.filter(customer=customer, status__in=Message.LEFT)
+    return [
+        [
+            moment(row.sent_at),
+            row.campaign.name,
+            both(*arrival.PURPOSES[row.campaign.purpose]),
+            row.campaign.establishment.name,
+        ]
+        for row in rows.select_related("campaign__establishment").order_by("-sent_at")
+    ]
+
+
 def content(customer, establishment) -> dict:
     language = languages.of(customer, establishment)
     zone = ZoneInfo(establishment.timezone or "UTC")
@@ -195,6 +209,7 @@ def content(customer, establishment) -> dict:
         "complaints": _complaints(customer, both, moment),
         "history": _history(customer, both, date),
         "consents": _consents(customer, both, moment),
+        "messages": _messages(customer, both, moment),
     }
 
 

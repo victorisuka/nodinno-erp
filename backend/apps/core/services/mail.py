@@ -9,8 +9,9 @@ from django.db import transaction
 from ..tasks import send_email
 
 
-def _queue(recipient: str, subject: str, body: str) -> None:
-    transaction.on_commit(partial(send_email.delay, recipient, subject, body))
+def _queue(recipient: str, subject: str, body: str, html: str = "") -> None:
+    more = {"html": html} if html else {}
+    transaction.on_commit(partial(send_email.delay, recipient, subject, body, **more))
 
 
 def invitation(user, organisation, token: str) -> None:
@@ -40,9 +41,9 @@ def password_changed(user) -> None:
         )
 
 
-def message(recipient: str, subject: str, body: str) -> None:
+def message(recipient: str, subject: str, body: str, html: str = "") -> None:
     """E-mail d'un module, envoyé seulement si la transaction est validée."""
-    _queue(recipient, subject, body)
+    _queue(recipient, subject, body, html)
 
 
 def deliver(recipient: str, subject: str, body: str, *, attachments=()) -> None:

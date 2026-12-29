@@ -20,7 +20,7 @@ from apps.core.services.tokens import digest, new_token
 from apps.socle.models import Customer
 from apps.socle.services import customers, languages
 
-from ..models import Decision, Method, PreferenceLink
+from ..models import Decision, Message, MessageEvent, Method, PreferenceLink
 from . import consents, contacts, texts
 
 # Les spécifications veulent un lien limité dans le temps, sans chiffre (décision 0104).
@@ -28,7 +28,7 @@ LIFE = datetime.timedelta(days=365)
 RUNNING = (Organisation.Status.ACTIVE, Organisation.Status.SETUP)
 
 
-def _new(customer, establishment, email) -> str:
+def _token(customer, establishment, email, message=None) -> str:
     token, token_hash = new_token()
     PreferenceLink.objects.create(
         customer=customer,
@@ -36,7 +36,18 @@ def _new(customer, establishment, email) -> str:
         contact_hash=contacts.digest(email),
         token_hash=token_hash,
         expires_at=timezone.now() + LIFE,
+        message=message,
     )
+    return token
+
+
+def for_message(customer, establishment, email, message) -> str:
+    """Jeton d'un message de campagne : se retirer, choisir, suivre un bouton."""
+    return _token(customer, establishment, email, message)
+
+
+def _new(customer, establishment, email) -> str:
+    token = _token(customer, establishment, email)
     suffix = "?lang=en" if languages.of(customer, establishment) == languages.ENGLISH else ""
     return f"{settings.FRONTEND_URL}/mes-preferences/{token}{suffix}"
 
@@ -216,3 +227,32 @@ def submit(token, *, answers=(), withdrawals=(), everything=False) -> None:
                 method=Method.LINK,
                 received_on=row.contact_hash,
             )
+
+
+def unsubscribe(token) -> None:
+    """Un clic dans la messagerie du client (RFC 8058)."""
+    row = _find(token)
+    with tenant_context(organisation_id=row.organisation_id):
+        if row.message_id is None:
+            raise InvalidLink
+        message = Message.objects.select_related("campaign").get(pk=row.message_id)
+        consents.close_contact(row, purpose=message.campaign.purpose)
+
+
+def follow(token, language, rank) -> str:
+    """Adresse du bouton suivi. Elle vient de la campagne : ce lien ne mène nulle part ailleurs."""
+    row = _find(token)
+    with tenant_context(organisation_id=row.organisation_id):
+        if row.message_id is None:
+            raise InvalidLink
+        message = Message.objects.select_related("campaign").get(pk=row.message_id)
+        blocks = message.campaign.contents.get(language, {}).get("blocks", ())
+        url = blocks[rank].get("url") if rank < len(blocks) else None
+        if not url:
+            raise InvalidLink
+        clicks = message.events.filter(kind=MessageEvent.Kind.CLICK)
+        if message.status in Message.LEFT and not clicks.exists():
+            MessageEvent.objects.create(
+                message=message, kind=MessageEvent.Kind.CLICK, occurred_at=timezone.now()
+            )
+    return url

@@ -144,6 +144,7 @@ class ReservationSerializer(ReservationRowSerializer):
             "agent_id",
             "agent_name",
             "external_reference",
+            "campaign_code",
             "extra_beds",
             "total_ht",
             "policy",
@@ -249,6 +250,7 @@ class ReservationInput(serializers.Serializer):
     option_expires_at = serializers.DateTimeField(required=False, allow_null=True)
     agent_id = serializers.UUIDField(required=False, allow_null=True)
     external_reference = serializers.CharField(max_length=100, required=False, allow_blank=True)
+    campaign_code = serializers.CharField(max_length=20, required=False, allow_blank=True)
     notes = serializers.CharField(required=False, allow_blank=True)
     guest_requests = serializers.CharField(required=False, allow_blank=True)
     expected_arrival_time = serializers.TimeField(required=False, allow_null=True)
@@ -272,6 +274,7 @@ class ReservationEdit(serializers.Serializer):
     notes = serializers.CharField(required=False, allow_blank=True)
     guest_requests = serializers.CharField(required=False, allow_blank=True)
     expected_arrival_time = serializers.TimeField(required=False, allow_null=True)
+    campaign_code = serializers.CharField(max_length=20, required=False, allow_blank=True)
     override_reason = serializers.CharField(max_length=200, required=False, allow_blank=True)
 
 

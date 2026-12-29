@@ -73,6 +73,35 @@ def follow_segments() -> int:
     return count
 
 
+@shared_task
+def follow_campaigns() -> int:
+    """Chaque minute : lance ce qui est dû et écrit au débit réglé. Chaque message a ses propres
+    transactions : une coupure n'en renvoie aucun."""
+    from apps.core.context import platform_context
+
+    from .services import sendings
+
+    with platform_context(None):
+        organisation_ids = sendings.organisations()
+    return sendings.run(organisation_ids)
+
+
+@shared_task
+def follow_senders() -> int:
+    """Chaque heure : relit les domaines vérifiés depuis plus d'un jour."""
+    from apps.core.context import platform_context, tenant_context
+
+    from .services import senders, sendings
+
+    with platform_context(None):
+        organisation_ids = sendings.organisations()
+    count = 0
+    for organisation_id in organisation_ids:
+        with tenant_context(organisation_id=organisation_id):
+            count += senders.follow()
+    return count
+
+
 # Hors de `TenantTask` : chaque lot d'objets a sa propre transaction, pour ne bloquer personne.
 @shared_task
 def rebuild_history(organisation_id: str, establishment_id: str) -> int:

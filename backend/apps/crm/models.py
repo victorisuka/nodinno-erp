@@ -48,6 +48,7 @@ class Method(models.TextChoices):
     IMPORT = "import"
     MERGE = "fusion"
     ERASURE = "anonymisation"
+    COMPLAINT = "plainte"  # Message signalé comme indésirable.
 
 
 def org_id(name):
@@ -219,6 +220,8 @@ class PreferenceLink(TenantModel):
     contact_hash = models.CharField(max_length=64)
     token_hash = models.CharField(max_length=64, unique=True)
     expires_at = models.DateTimeField()
+    # Message de campagne qui portait ce lien ; vide pour un lien envoyé par l'hôtel.
+    message = cited("crm.Message", null=True)
 
     class Meta:
         constraints = [org_id("link")]
@@ -884,3 +887,263 @@ class SegmentListEntry(TenantModel):
 
     def __str__(self):
         return f"{self.list_id} {self.customer_id}"
+
+
+# Campagnes par e-mail (section 7 ; lot CRM-L6).
+
+
+class MailSender(TenantModel):
+    """Adresse d'envoi des campagnes d'un établissement. Rien ne part sans domaine vérifié (7.7)."""
+
+    establishment = cited(Establishment)
+    address = models.EmailField()
+    reply_to = models.EmailField(blank=True)
+    # Nom de la clé DKIM, donné par le prestataire d'envoi.
+    dkim_selector = models.CharField(max_length=63)
+    # Dernière lecture du domaine : {contrôle: trouvé}.
+    checks = models.JSONField(default=dict)
+    checked_at = models.DateTimeField(null=True)
+    verified_at = models.DateTimeField(null=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("mailsender"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment"], name="crm_mailsender_once"
+            ),
+        ]
+
+    def __str__(self):
+        return self.address
+
+
+class MailImage(TenantModel):
+    """Image d'un message, redessinée à la réception ; elle ne change plus."""
+
+    file = cited(StoredFile)
+    name = models.CharField(max_length=100)
+    size = models.PositiveIntegerField()
+
+    class Meta:
+        constraints = [org_id("mailimage")]
+
+    def __str__(self):
+        return self.name
+
+
+class MailTemplate(TenantModel):
+    """Modèle de message (7.4) : un brouillon modifiable et des versions publiées."""
+
+    class Status(models.TextChoices):
+        ACTIVE = "actif"
+        ARCHIVED = "archive"
+
+    name = models.CharField(max_length=80)
+    purpose = models.CharField(max_length=20, choices=Purpose)
+    status = models.CharField(max_length=10, choices=Status, default=Status.ACTIVE)
+    draft = models.JSONField(default=dict)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [org_id("template")]
+
+    def __str__(self):
+        return self.name
+
+
+class MailTemplateVersion(TenantModel):
+    """Texte publié d'un modèle : ni modifié ni supprimé."""
+
+    template = models.ForeignKey(MailTemplate, on_delete=models.PROTECT, related_name="versions")
+    number = models.PositiveIntegerField()
+    contents = models.JSONField()
+    author = person()
+
+    class Meta:
+        constraints = [
+            org_id("templateversion"),
+            models.UniqueConstraint(
+                fields=["organisation", "template", "number"], name="crm_templateversion_once"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.template_id} {self.number}"
+
+
+class Campaign(TenantModel):
+    """Message envoyé une fois à une audience figée au lancement (7.1, 7.2)."""
+
+    class Status(models.TextChoices):
+        DRAFT = "brouillon"
+        WAITING = "a_approuver"
+        SCHEDULED = "programmee"
+        RUNNING = "en_cours"
+        PAUSED = "suspendue"
+        DONE = "terminee"
+        STOPPED = "arretee"
+
+    LIVE = [Status.WAITING, Status.SCHEDULED, Status.RUNNING, Status.PAUSED]
+
+    # L'expéditeur : l'accord vaut pour sa société.
+    establishment = cited(Establishment)
+    name = models.CharField(max_length=80)
+    purpose = models.CharField(max_length=20, choices=Purpose)
+    channel = models.CharField(max_length=20, choices=Channel, default=Channel.EMAIL)
+    # Qui a créé ou modifié : aucune de ces personnes n'approuve (RG-CAM-03).
+    editors = models.JSONField(default=list)
+    segment = cited(Segment, null=True)
+    list = cited(SegmentList, null=True)
+    template_version = cited(MailTemplateVersion, null=True)
+    contents = models.JSONField(default=dict)
+    # Cité par le client à la réservation : la seule mesure du résultat (7.6).
+    code = models.CharField(max_length=20)
+    offer = models.CharField(max_length=200, blank=True)
+    offer_conditions = models.CharField(max_length=500, blank=True)
+    offer_until = models.DateField(null=True)
+    status = models.CharField(max_length=15, choices=Status, default=Status.DRAFT)
+    scheduled_at = models.DateTimeField(null=True)
+    author = person()
+    # Version de la règle du segment au moment de l'accord ; vide : pas d'accord donné.
+    approved_rule = models.PositiveIntegerField(null=True)
+    # Pourquoi elle est revenue en brouillon, ou s'est suspendue seule.
+    note = models.CharField(max_length=30, blank=True)
+    audience = models.JSONField(default=dict)
+    launched_at = models.DateTimeField(null=True)
+    finished_at = models.DateTimeField(null=True)
+    # Panne du serveur d'envoi : depuis quand, et prochain essai (RG-CAM-07).
+    outage_since = models.DateTimeField(null=True)
+    retry_at = models.DateTimeField(null=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("campaign"),
+            models.UniqueConstraint(fields=["organisation", "code"], name="crm_campaign_code"),
+            models.CheckConstraint(
+                condition=Q(status__in=["brouillon", "a_approuver"])
+                | Q(segment__isnull=False, scheduled_at__isnull=False),
+                name="crm_campaign_ready",
+            ),
+            models.CheckConstraint(
+                condition=Q(offer="", offer_conditions="", offer_until=None)
+                | Q(offer__gt="", offer_conditions__gt="", offer_until__isnull=False),
+                name="crm_campaign_offer",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "establishment", "status"], name="crm_campaign_status"
+            )
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class Message(TenantModel):
+    """Un message commercial à une personne ; l'adresse n'est citée que par son empreinte.
+
+    La base refuse un message parti sans l'accord qui l'autorise (13.5).
+    """
+
+    class Status(models.TextChoices):
+        QUEUED = "en_file"
+        SENDING = "envoi"
+        SENT = "envoye"
+        DELIVERED = "remis"
+        BOUNCED = "rejete"
+        SKIPPED = "ecarte"
+        DROPPED = "abandonne"
+
+    LEFT = [Status.SENDING, Status.SENT, Status.DELIVERED, Status.BOUNCED]
+
+    campaign = models.ForeignKey(Campaign, on_delete=models.PROTECT, related_name="messages")
+    # Vide après une anonymisation : le bilan garde son compte.
+    customer = cited(Customer, null=True)
+    channel = models.CharField(max_length=20, choices=Channel, default=Channel.EMAIL)
+    contact_hash = models.CharField(max_length=64, blank=True)
+    consent = cited(ConsentEvent, null=True)
+    status = models.CharField(max_length=10, choices=Status, default=Status.QUEUED)
+    reason = models.CharField(max_length=20, blank=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(null=True)
+    sent_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            org_id("message"),
+            # Une campagne n'écrit qu'une fois à un client (RG-CAM-02).
+            models.UniqueConstraint(
+                fields=["organisation", "campaign", "customer"], name="crm_message_once"
+            ),
+            models.CheckConstraint(
+                condition=~Q(status__in=["envoi", "envoye", "remis", "rejete"])
+                | Q(consent__isnull=False, sent_at__isnull=False),
+                name="crm_message_consent",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "campaign", "status", "next_attempt_at"],
+                name="crm_message_queue",
+            ),
+            models.Index(
+                fields=["organisation", "contact_hash", "sent_at"], name="crm_message_contact"
+            ),
+            models.Index(
+                fields=["organisation", "customer", "sent_at"], name="crm_message_customer"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.campaign_id} {self.status}"
+
+
+class MessageEvent(TenantModel):
+    """Ce que le prestataire ou le client a renvoyé ; ni modifié ni supprimé (13.5)."""
+
+    class Kind(models.TextChoices):
+        DELIVERED = "remis"
+        LASTING = "rejet_definitif"
+        TEMPORARY = "rejet_temporaire"
+        COMPLAINT = "plainte"
+        CLICK = "clic"
+
+    message = models.ForeignKey(Message, on_delete=models.PROTECT, related_name="events")
+    kind = models.CharField(max_length=20, choices=Kind)
+    occurred_at = models.DateTimeField()
+    # Un prestataire répète ses retours.
+    provider_event_id = models.CharField(max_length=150, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("messageevent"),
+            models.UniqueConstraint(
+                fields=["organisation", "provider_event_id"],
+                condition=~Q(provider_event_id=""),
+                name="crm_messageevent_once",
+            ),
+        ]
+
+    def __str__(self):
+        return self.kind
+
+
+class DeadContact(TenantModel):
+    """Contact en quarantaine : un rejet définitif l'a dit injoignable (7.6)."""
+
+    contact_hash = models.CharField(max_length=64)
+    channel = models.CharField(max_length=20, choices=Channel)
+
+    class Meta:
+        constraints = [
+            org_id("deadcontact"),
+            models.UniqueConstraint(
+                fields=["organisation", "contact_hash", "channel"], name="crm_deadcontact_once"
+            ),
+        ]
+
+    def __str__(self):
+        return self.channel

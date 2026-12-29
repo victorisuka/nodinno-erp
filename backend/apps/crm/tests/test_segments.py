@@ -480,7 +480,7 @@ def test_chaque_critere_sait_s_expliquer(book, code):
         row |= {"op": "older", "unit": "days"}
     if known.choices:
         row["choices"] = ["1"] if known.choices == "days" else ["fr"]
-        if known.choices == "companies":
+        if known.choices in ("companies", "campaigns"):
             row["choices"] = [str(guest.pk)]
     scope = criteria.Scope((book.pk,), book.today)
     assert isinstance(known.proof(scope, criteria.values(row), profile), dict)

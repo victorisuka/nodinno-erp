@@ -9334,6 +9334,684 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/crm/campaigns:
+    get:
+      operationId: crm_campaigns_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: status
+        schema:
+          enum:
+          - brouillon
+          - a_approuver
+          - programmee
+          - en_cours
+          - suspendue
+          - terminee
+          - arretee
+          type: string
+          default: ''
+          minLength: 1
+        description: |-
+          * `brouillon` - Draft
+          * `a_approuver` - Waiting
+          * `programmee` - Scheduled
+          * `en_cours` - Running
+          * `suspendue` - Paused
+          * `terminee` - Done
+          * `arretee` - Stopped
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CampaignRow'
+          description: ''
+    post:
+      operationId: crm_campaigns_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampaignInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampaignInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+          description: ''
+  /api/v1/crm/campaigns/{id}:
+    get:
+      operationId: crm_campaigns_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+          description: ''
+    put:
+      operationId: crm_campaigns_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampaignUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampaignUpdate'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+          description: ''
+    delete:
+      operationId: crm_campaigns_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/crm/campaigns/{id}/audience:
+    get:
+      operationId: crm_campaigns_audience_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignAudience'
+          description: ''
+  /api/v1/crm/campaigns/{id}/copy:
+    post:
+      operationId: crm_campaigns_copy_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+          description: ''
+  /api/v1/crm/campaigns/{id}/pause:
+    post:
+      operationId: crm_campaigns_pause_create
+      description: Un geste sur une campagne ; la réponse est la campagne.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampaignVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampaignVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+          description: ''
+  /api/v1/crm/campaigns/{id}/reopen:
+    post:
+      operationId: crm_campaigns_reopen_create
+      description: Un geste sur une campagne ; la réponse est la campagne.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampaignVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampaignVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+          description: ''
+  /api/v1/crm/campaigns/{id}/report:
+    get:
+      operationId: crm_campaigns_report_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignReport'
+          description: ''
+  /api/v1/crm/campaigns/{id}/resume:
+    post:
+      operationId: crm_campaigns_resume_create
+      description: Un geste sur une campagne ; la réponse est la campagne.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampaignVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampaignVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+          description: ''
+  /api/v1/crm/campaigns/{id}/stop:
+    post:
+      operationId: crm_campaigns_stop_create
+      description: Un geste sur une campagne ; la réponse est la campagne.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampaignVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampaignVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+          description: ''
+  /api/v1/crm/campaigns/{id}/submit:
+    post:
+      operationId: crm_campaigns_submit_create
+      description: Un geste sur une campagne ; la réponse est la campagne.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignSubmitInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampaignSubmitInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampaignSubmitInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+          description: ''
+  /api/v1/crm/campaigns/{id}/test:
+    post:
+      operationId: crm_campaigns_test_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignTestInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampaignTestInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampaignTestInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignTest'
+          description: ''
+  /api/v1/crm/campaigns/offer:
+    get:
+      operationId: crm_campaigns_offer_retrieve
+      description: Le geste promis, pour qui prend la réservation (RG-CAM-08).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: code
+        schema:
+          type: string
+          maxLength: 20
+          minLength: 1
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignOffer'
+          description: ''
+  /api/v1/crm/campaigns/options:
+    get:
+      operationId: crm_campaigns_options_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignOptions'
+          description: ''
   /api/v1/crm/complaint-photos/{id}:
     get:
       operationId: crm_complaint_photos_retrieve
@@ -10434,6 +11112,7 @@ paths:
           - import
           - fusion
           - anonymisation
+          - plainte
           type: string
           minLength: 1
         description: |-
@@ -10446,6 +11125,7 @@ paths:
           * `import` - Import
           * `fusion` - Merge
           * `anonymisation` - Erasure
+          * `plainte` - Complaint
       - in: query
         name: page
         schema:
@@ -10880,6 +11560,504 @@ paths:
       responses:
         '202':
           description: No response body
+  /api/v1/crm/mail-images:
+    post:
+      operationId: crm_mail_images_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MailImageInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MailImage'
+          description: ''
+  /api/v1/crm/mail-images/{id}:
+    get:
+      operationId: crm_mail_images_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/crm/mail-preview:
+    post:
+      operationId: crm_mail_preview_create
+      description: Le message tel qu'il sera lu, avec les mentions ajoutées ; rien
+        n'est gardé.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MailPreviewInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MailPreviewInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MailPreviewInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MailPreview'
+          description: ''
+  /api/v1/crm/mail-sender:
+    get:
+      operationId: crm_mail_sender_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MailSender'
+          description: ''
+    put:
+      operationId: crm_mail_sender_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MailSenderInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MailSenderInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MailSenderInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MailSender'
+          description: ''
+  /api/v1/crm/mail-sender/verify:
+    post:
+      operationId: crm_mail_sender_verify_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MailSender'
+          description: ''
+  /api/v1/crm/mail-templates:
+    get:
+      operationId: crm_mail_templates_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MailTemplateRow'
+          description: ''
+    post:
+      operationId: crm_mail_templates_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MailTemplateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MailTemplateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MailTemplateInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MailTemplate'
+          description: ''
+  /api/v1/crm/mail-templates/{id}:
+    get:
+      operationId: crm_mail_templates_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MailTemplate'
+          description: ''
+    put:
+      operationId: crm_mail_templates_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MailTemplateUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MailTemplateUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MailTemplateUpdate'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MailTemplate'
+          description: ''
+  /api/v1/crm/mail-templates/{id}/archive:
+    post:
+      operationId: crm_mail_templates_archive_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampaignVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampaignVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MailTemplate'
+          description: ''
+  /api/v1/crm/mail-templates/{id}/publish:
+    post:
+      operationId: crm_mail_templates_publish_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampaignVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampaignVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MailTemplate'
+          description: ''
   /api/v1/crm/notes/{id}:
     put:
       operationId: crm_notes_update
@@ -12125,6 +13303,33 @@ paths:
                 items:
                   $ref: '#/components/schemas/Fact'
           description: ''
+  /api/v1/crm/public/clicks/{token}/{language}/{rank}:
+    get:
+      operationId: crm_public_clicks_retrieve
+      description: Suit un bouton, puis mène à son adresse, prise dans la campagne.
+      parameters:
+      - in: path
+        name: language
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: rank
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      security:
+      - {}
+      responses:
+        '302':
+          description: No response body
   /api/v1/crm/public/preferences/{token}:
     get:
       operationId: crm_public_preferences_retrieve
@@ -12173,6 +13378,24 @@ paths:
               $ref: '#/components/schemas/PublicPreferencesInput'
       security:
       - cookieAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/crm/public/unsubscribe/{token}:
+    post:
+      operationId: crm_public_unsubscribe_create
+      description: 'Désinscription en un clic (RFC 8058). Pas de GET : une messagerie
+        ouvre les liens seule.'
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      security:
       - {}
       responses:
         '204':
@@ -12805,6 +14028,35 @@ paths:
                 items:
                   $ref: '#/components/schemas/Suppression'
           description: ''
+  /api/v1/crm/webhooks/messaging/{adapter}:
+    post:
+      operationId: crm_webhooks_messaging_create
+      description: Retours d'envoi. La signature est lue avant le contenu.
+      parameters:
+      - in: path
+        name: adapter
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageReturnsInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MessageReturnsInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MessageReturnsInput'
+        required: true
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
   /api/v1/establishments:
     get:
       operationId: establishments_list
@@ -62366,6 +63618,475 @@ components:
       - part_ids
       - sellable
       - status
+    Campaign:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        code:
+          type: string
+        purpose:
+          $ref: '#/components/schemas/ConsentPurposeEnum'
+        status:
+          $ref: '#/components/schemas/CampaignStatusEnum'
+        note:
+          type: string
+          description: Pourquoi elle est revenue ou s'est arrêtée seule.
+        segment:
+          type: string
+          readOnly: true
+        scheduled_at:
+          type: string
+          format: date-time
+          nullable: true
+        launched_at:
+          type: string
+          format: date-time
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        reached:
+          type: integer
+          description: Messages remis.
+        waiting:
+          type: integer
+          description: Messages en file.
+        version:
+          type: integer
+        segment_id:
+          type: string
+          format: uuid
+          nullable: true
+        list_id:
+          type: string
+          format: uuid
+          nullable: true
+        list:
+          type: string
+          readOnly: true
+        template_version_id:
+          type: string
+          format: uuid
+          nullable: true
+        contents:
+          $ref: '#/components/schemas/MailContents'
+        offer:
+          type: string
+        offer_conditions:
+          type: string
+        offer_until:
+          type: string
+          format: date
+          nullable: true
+        author:
+          type: string
+          readOnly: true
+        approved:
+          type: boolean
+          readOnly: true
+        approval_over:
+          type: integer
+          readOnly: true
+          description: Au-delà, un accord est demandé.
+        in_outage:
+          type: boolean
+          readOnly: true
+          description: Le serveur d'envoi ne répond pas.
+        language:
+          allOf:
+          - $ref: '#/components/schemas/DocumentLanguageEnum'
+          description: Langue de l'établissement.
+          readOnly: true
+      required:
+      - approval_over
+      - approved
+      - author
+      - code
+      - contents
+      - finished_at
+      - id
+      - in_outage
+      - language
+      - launched_at
+      - list
+      - list_id
+      - name
+      - note
+      - offer
+      - offer_conditions
+      - offer_until
+      - purpose
+      - reached
+      - scheduled_at
+      - segment
+      - segment_id
+      - status
+      - template_version_id
+      - version
+      - waiting
+    CampaignAudience:
+      type: object
+      description: Le décompte (7.1).
+      properties:
+        vises:
+          type: integer
+        joignables:
+          type: integer
+        avec_accord:
+          type: integer
+        sous_plafond:
+          type: integer
+        retenus:
+          type: integer
+      required:
+      - avec_accord
+      - joignables
+      - retenus
+      - sous_plafond
+      - vises
+    CampaignInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        purpose:
+          $ref: '#/components/schemas/ConsentPurposeEnum'
+        segment_id:
+          type: string
+          format: uuid
+          nullable: true
+        list_id:
+          type: string
+          format: uuid
+          nullable: true
+        template_version_id:
+          type: string
+          format: uuid
+          nullable: true
+        contents:
+          $ref: '#/components/schemas/MailContents'
+        offer:
+          type: string
+          default: ''
+          maxLength: 200
+        offer_conditions:
+          type: string
+          default: ''
+          maxLength: 500
+        offer_until:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - contents
+      - name
+      - purpose
+    CampaignListChoice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        size:
+          type: integer
+      required:
+      - id
+      - name
+      - size
+    CampaignOffer:
+      type: object
+      properties:
+        name:
+          type: string
+        code:
+          type: string
+        establishment:
+          type: string
+        offer:
+          type: string
+        offer_conditions:
+          type: string
+        offer_until:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - code
+      - establishment
+      - name
+      - offer
+      - offer_conditions
+      - offer_until
+    CampaignOptions:
+      type: object
+      properties:
+        segments:
+          type: array
+          items:
+            $ref: '#/components/schemas/CampaignSegmentChoice'
+        templates:
+          type: array
+          items:
+            $ref: '#/components/schemas/CampaignTemplateChoice'
+        replaceable:
+          type: object
+          additionalProperties:
+            type: boolean
+          description: Champ → un remplacement est obligatoire.
+        language:
+          $ref: '#/components/schemas/DocumentLanguageEnum'
+        sender:
+          type: string
+          description: 'Vide : le domaine d''envoi n''est pas vérifié.'
+        approval_over:
+          type: integer
+      required:
+      - approval_over
+      - language
+      - replaceable
+      - segments
+      - sender
+      - templates
+    CampaignReport:
+      type: object
+      properties:
+        audience:
+          $ref: '#/components/schemas/CampaignAudience'
+        sent:
+          type: integer
+        delivered:
+          type: integer
+        bounced:
+          type: integer
+        queued:
+          type: integer
+        dropped:
+          type: integer
+        skipped:
+          type: array
+          items:
+            $ref: '#/components/schemas/CampaignSkipped'
+        clicks:
+          type: integer
+        complaints:
+          type: integer
+        withdrawals:
+          type: integer
+          description: Reçus dans les sept jours.
+        bookings:
+          type: integer
+          description: Réservations portant le code.
+      required:
+      - audience
+      - bookings
+      - bounced
+      - clicks
+      - complaints
+      - delivered
+      - dropped
+      - queued
+      - sent
+      - skipped
+      - withdrawals
+    CampaignRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        code:
+          type: string
+        purpose:
+          $ref: '#/components/schemas/ConsentPurposeEnum'
+        status:
+          $ref: '#/components/schemas/CampaignStatusEnum'
+        note:
+          type: string
+          description: Pourquoi elle est revenue ou s'est arrêtée seule.
+        segment:
+          type: string
+          readOnly: true
+        scheduled_at:
+          type: string
+          format: date-time
+          nullable: true
+        launched_at:
+          type: string
+          format: date-time
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        reached:
+          type: integer
+          description: Messages remis.
+        waiting:
+          type: integer
+          description: Messages en file.
+      required:
+      - code
+      - finished_at
+      - id
+      - launched_at
+      - name
+      - note
+      - purpose
+      - reached
+      - scheduled_at
+      - segment
+      - status
+      - waiting
+    CampaignSegmentChoice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        size:
+          type: integer
+          nullable: true
+        lists:
+          type: array
+          items:
+            $ref: '#/components/schemas/CampaignListChoice'
+      required:
+      - id
+      - lists
+      - name
+      - size
+    CampaignSkipped:
+      type: object
+      properties:
+        reason:
+          type: string
+        count:
+          type: integer
+      required:
+      - count
+      - reason
+    CampaignStatusEnum:
+      enum:
+      - brouillon
+      - a_approuver
+      - programmee
+      - en_cours
+      - suspendue
+      - terminee
+      - arretee
+      type: string
+      description: |-
+        * `brouillon` - Draft
+        * `a_approuver` - Waiting
+        * `programmee` - Scheduled
+        * `en_cours` - Running
+        * `suspendue` - Paused
+        * `terminee` - Done
+        * `arretee` - Stopped
+    CampaignSubmitInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        scheduled_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'Vide : tout de suite.'
+      required:
+      - version
+    CampaignTemplateChoice:
+      type: object
+      properties:
+        version_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        purpose:
+          $ref: '#/components/schemas/ConsentPurposeEnum'
+        contents:
+          $ref: '#/components/schemas/MailContents'
+      required:
+      - contents
+      - name
+      - purpose
+      - version_id
+    CampaignTest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+      required:
+      - email
+    CampaignTestInput:
+      type: object
+      properties:
+        language:
+          $ref: '#/components/schemas/DocumentLanguageEnum'
+      required:
+      - language
+    CampaignUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        purpose:
+          $ref: '#/components/schemas/ConsentPurposeEnum'
+        segment_id:
+          type: string
+          format: uuid
+          nullable: true
+        list_id:
+          type: string
+          format: uuid
+          nullable: true
+        template_version_id:
+          type: string
+          format: uuid
+          nullable: true
+        contents:
+          $ref: '#/components/schemas/MailContents'
+        offer:
+          type: string
+          default: ''
+          maxLength: 200
+        offer_conditions:
+          type: string
+          default: ''
+          maxLength: 500
+        offer_until:
+          type: string
+          format: date
+          nullable: true
+        version:
+          type: integer
+      required:
+      - contents
+      - name
+      - purpose
+      - version
+    CampaignVersionInput:
+      type: object
+      properties:
+        version:
+          type: integer
+      required:
+      - version
     CancelRoomsInput:
       type: object
       properties:
@@ -65482,6 +67203,7 @@ components:
       - import
       - fusion
       - anonymisation
+      - plainte
       type: string
       description: |-
         * `tablette` - Tablet
@@ -65493,6 +67215,7 @@ components:
         * `import` - Import
         * `fusion` - Merge
         * `anonymisation` - Erasure
+        * `plainte` - Complaint
     ConsentOverview:
       type: object
       properties:
@@ -66957,7 +68680,13 @@ components:
           allOf:
           - $ref: '#/components/schemas/DashboardRequests'
           nullable: true
+        campaigns:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardCampaign'
+          nullable: true
       required:
+      - campaigns
       - complaints
       - guests
       - period_days
@@ -67523,6 +69252,31 @@ components:
       - birthday
       - birthday_known
       - preferences
+    DashboardCampaign:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/CampaignStatusEnum'
+        scheduled_at:
+          type: string
+          format: date-time
+          nullable: true
+        reached:
+          type: integer
+        waiting:
+          type: integer
+      required:
+      - id
+      - name
+      - reached
+      - scheduled_at
+      - status
+      - waiting
     DashboardComplaints:
       type: object
       properties:
@@ -68666,9 +70420,6 @@ components:
       - fr
       - en
       type: string
-      description: |-
-        * `fr` - fr
-        * `en` - en
     DocumentSummary:
       type: object
       properties:
@@ -82999,6 +84750,329 @@ components:
       required:
       - id
       - supplier
+    MailBlock:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/MailBlockKindEnum'
+        text:
+          type: string
+          maxLength: 4000
+        url:
+          type: string
+          maxLength: 1000
+        image_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - kind
+      - text
+    MailBlockKindEnum:
+      enum:
+      - titre
+      - texte
+      - bouton
+      - image
+      type: string
+      description: |-
+        * `titre` - titre
+        * `texte` - texte
+        * `bouton` - bouton
+        * `image` - image
+    MailCheckEnum:
+      enum:
+      - propriete
+      - spf
+      - dkim
+      - dmarc
+      type: string
+      description: |-
+        * `propriete` - propriete
+        * `spf` - spf
+        * `dkim` - dkim
+        * `dmarc` - dmarc
+    MailContent:
+      type: object
+      properties:
+        subject:
+          type: string
+          maxLength: 150
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/MailBlock'
+        fallbacks:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 60
+          description: Par champ, le texte qui le remplace quand il est vide.
+      required:
+      - blocks
+      - subject
+    MailContents:
+      type: object
+      description: Une version par langue écrite.
+      properties:
+        fr:
+          $ref: '#/components/schemas/MailContent'
+        en:
+          $ref: '#/components/schemas/MailContent'
+    MailImage:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        size:
+          type: integer
+          description: Octets, une fois allégée.
+      required:
+      - id
+      - name
+      - size
+    MailImageInput:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+      required:
+      - file
+    MailPreview:
+      type: object
+      properties:
+        subject:
+          type: string
+        html:
+          type: string
+      required:
+      - html
+      - subject
+    MailPreviewInput:
+      type: object
+      properties:
+        purpose:
+          $ref: '#/components/schemas/ConsentPurposeEnum'
+        language:
+          $ref: '#/components/schemas/DocumentLanguageEnum'
+        content:
+          $ref: '#/components/schemas/MailContent'
+        offer:
+          type: string
+          default: ''
+          maxLength: 200
+        offer_conditions:
+          type: string
+          default: ''
+          maxLength: 500
+        offer_until:
+          type: string
+          format: date
+          nullable: true
+        code:
+          type: string
+          default: ''
+          maxLength: 20
+      required:
+      - content
+      - language
+      - purpose
+    MailRecord:
+      type: object
+      properties:
+        check:
+          $ref: '#/components/schemas/MailCheckEnum'
+        name:
+          type: string
+        value:
+          type: string
+          description: 'Vide : donné par le prestataire d''envoi.'
+        ok:
+          type: boolean
+      required:
+      - check
+      - name
+      - ok
+      - value
+    MailSender:
+      type: object
+      properties:
+        address:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        reply_to:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        dkim_selector:
+          type: string
+        checked_at:
+          type: string
+          format: date-time
+          nullable: true
+        verified_at:
+          type: string
+          format: date-time
+          nullable: true
+        version:
+          type: integer
+        records:
+          type: array
+          items:
+            $ref: '#/components/schemas/MailRecord'
+          readOnly: true
+      required:
+      - address
+      - checked_at
+      - dkim_selector
+      - records
+      - reply_to
+      - verified_at
+      - version
+    MailSenderInput:
+      type: object
+      properties:
+        address:
+          type: string
+          format: email
+        reply_to:
+          oneOf:
+          - type: string
+            format: email
+            default: ''
+          - type: string
+            maxLength: 0
+        dkim_selector:
+          type: string
+          maxLength: 63
+          pattern: ^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?$
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - address
+      - dkim_selector
+      - version
+    MailTemplate:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        purpose:
+          $ref: '#/components/schemas/ConsentPurposeEnum'
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        number:
+          type: integer
+          nullable: true
+          readOnly: true
+          description: Dernière version publiée.
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+        version_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        version:
+          type: integer
+        contents:
+          $ref: '#/components/schemas/MailContents'
+        published:
+          allOf:
+          - $ref: '#/components/schemas/MailContents'
+          nullable: true
+          readOnly: true
+          description: Texte de la dernière version.
+      required:
+      - contents
+      - id
+      - name
+      - number
+      - published
+      - published_at
+      - purpose
+      - status
+      - version
+      - version_id
+    MailTemplateInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        purpose:
+          $ref: '#/components/schemas/ConsentPurposeEnum'
+        contents:
+          $ref: '#/components/schemas/MailContents'
+      required:
+      - contents
+      - name
+      - purpose
+    MailTemplateRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        purpose:
+          $ref: '#/components/schemas/ConsentPurposeEnum'
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        number:
+          type: integer
+          nullable: true
+          readOnly: true
+          description: Dernière version publiée.
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+        version_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+      required:
+      - id
+      - name
+      - number
+      - published_at
+      - purpose
+      - status
+      - version_id
+    MailTemplateUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+        name:
+          type: string
+          maxLength: 80
+        contents:
+          $ref: '#/components/schemas/MailContents'
+      required:
+      - contents
+      - name
+      - version
     MaintainInput:
       type: object
       properties:
@@ -84507,6 +86581,48 @@ components:
       required:
       - drop_id
       - keep_id
+    MessageReturn:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Identifiant du retour chez lui.
+          maxLength: 150
+        ref:
+          type: string
+          description: Notre en-tête X-Nodinno-Ref.
+          maxLength: 65
+        kind:
+          $ref: '#/components/schemas/MessageReturnKindEnum'
+        at:
+          type: string
+          format: date-time
+      required:
+      - at
+      - id
+      - kind
+      - ref
+    MessageReturnKindEnum:
+      enum:
+      - remis
+      - rejet_definitif
+      - rejet_temporaire
+      - plainte
+      type: string
+      description: |-
+        * `remis` - remis
+        * `rejet_definitif` - rejet_definitif
+        * `rejet_temporaire` - rejet_temporaire
+        * `plainte` - plainte
+    MessageReturnsInput:
+      type: object
+      properties:
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/MessageReturn'
+      required:
+      - events
     MfaSetup:
       type: object
       properties:
@@ -89595,6 +91711,9 @@ components:
           type: string
           format: time
           nullable: true
+        campaign_code:
+          type: string
+          maxLength: 20
         override_reason:
           type: string
           maxLength: 200
@@ -98217,6 +100336,9 @@ components:
         external_reference:
           type: string
           maxLength: 100
+        campaign_code:
+          type: string
+          maxLength: 20
         extra_beds:
           type: integer
           maximum: 32767
@@ -98385,6 +100507,9 @@ components:
           type: string
           format: time
           nullable: true
+        campaign_code:
+          type: string
+          maxLength: 20
         override_reason:
           type: string
           maxLength: 200
@@ -98544,6 +100669,9 @@ components:
         external_reference:
           type: string
           maxLength: 100
+        campaign_code:
+          type: string
+          maxLength: 20
         notes:
           type: string
         guest_requests:

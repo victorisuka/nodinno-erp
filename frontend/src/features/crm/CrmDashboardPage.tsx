@@ -2,10 +2,12 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import type { components } from '@/api/schema'
-import { CardTitle, LinkButton } from '@/components/ui'
+import { Badge, CardTitle, LinkButton } from '@/components/ui'
 import { useHereQuery, useOrganisation } from '@/features/admin/api'
 import { showDates } from '@/lib/dates'
+import { TONES } from './campaigns'
 import { ComplaintLine } from './ComplaintLine'
+import { moment } from './model'
 import { CrmPage } from './shared'
 
 type Board = components['schemas']['CrmDashboard']
@@ -27,6 +29,19 @@ export function CrmDashboardPage() {
             [t('crmBoard.stayed'), d.guests],
             [t('crmBoard.returning'), d.guests ? t('crmBoard.share', { count: d.returning, percent: Math.round((100 * d.returning) / d.guests) }) : d.returning],
           ]} />
+        </section>
+      )}
+      {!!d?.campaigns?.length && (
+        <section className="space-y-2">
+          <CardTitle action={<Link className="underline" to="/campagnes">{t('crmBoard.seeCampaigns')}</Link>}>{t('crmBoard.campaigns')}</CardTitle>
+          <ul className="divide-y">
+            {d.campaigns.map((row) => (
+              <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span><Link className="underline" to={`/campagnes/${row.id}`}>{row.name}</Link> <Badge tone={TONES[row.status]}>{t(`campaigns.statuses.${row.status}`)}</Badge></span>
+                <span className="text-sm text-neutral-600">{row.status === 'en_cours' || row.status === 'suspendue' ? t('campaigns.waiting', { count: row.waiting }) : row.scheduled_at && moment(row.scheduled_at)}</span>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
       {d?.requests && (

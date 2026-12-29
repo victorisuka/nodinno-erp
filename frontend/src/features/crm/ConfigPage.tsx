@@ -7,6 +7,7 @@ import { Select } from '@/features/admin/shared'
 import { upload } from '@/features/socle/billing'
 import { PURPOSES, dayOf, type ImportLine, type TextRow, type Texts } from './model'
 import { PreferenceCatalogue } from './PreferenceCatalogue'
+import { SenderSettings } from './SenderSettings'
 import { CrmPage } from './shared'
 
 const TONES = { brouillon: 'neutral', presente: 'good', remplace: 'neutral', retire: 'critical' } as const
@@ -28,6 +29,7 @@ export function CrmConfigPage() {
             {texts.data.texts.length === 0 && !creating && <p>{t('crm.noTextYet')}</p>}
             <ul className="divide-y">{texts.data.texts.map((row) => <TextLine key={row.id} row={row} entities={texts.data.entities} />)}</ul>
           </section>
+          <SenderSettings />
           <PreferenceCatalogue />
           <Import />
           <Rebuild />

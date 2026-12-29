@@ -449,6 +449,54 @@ def _segment(kind="actif"):
     return build
 
 
+LETTER = {"fr": {"subject": "Essai", "blocks": [{"kind": "texte", "text": "Bonjour"}]}}
+CAMPAIGN = {"name": "Essai", "purpose": "offres", "contents": LETTER}
+
+
+def _letter(kind="brouillon"):
+    """Argument d'une route des campagnes : modèle, image ou campagne dans un état donné."""
+
+    def build(tenant):
+        from PIL import Image
+
+        from apps.core.services import rights
+        from apps.crm.models import Campaign
+        from apps.crm.services import campaigns, segments, templates
+
+        with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+            if kind == "modele":
+                name = f"Modèle {uuid4()}"
+                return [templates.create(name=name, purpose="offres", contents=LETTER).pk]
+            if kind == "image":
+                picture = io.BytesIO()
+                Image.new("RGB", (4, 4)).save(picture, "JPEG")
+                return [templates.add_image(picture.getvalue(), name="x.jpg").pk]
+            held = rights.for_membership(tenant.membership.pk)
+            row = campaigns.create(held, tenant.establishment.pk, CAMPAIGN)
+            if kind != "brouillon":
+                now = timezone.now()
+                rule = segments.PROVIDED["regulars"]
+                segment = segments.create(
+                    held,
+                    name=f"Segment {uuid4()}",
+                    rule=rule,
+                    establishment_id=tenant.establishment.pk,
+                )
+                Campaign.objects.filter(pk=row.pk).update(
+                    status=kind,
+                    segment=segment,
+                    scheduled_at=now,
+                    launched_at=now,
+                    code=f"T{uuid4().hex[:8].upper()}" if kind != "terminee" else "ESSAI1",
+                    audience=dict.fromkeys(
+                        ["vises", "joignables", "avec_accord", "sous_plafond", "retenus"], 1
+                    ),
+                )
+        return [row.pk]
+
+    return build
+
+
 SEGMENT_RULE = {
     "match": "all",
     "groups": [
@@ -2286,6 +2334,43 @@ CLIENT_ROUTES = {
     "crm-segment-members": (_segment(), {"get": None}),
     "crm-segment-reason": (_segment("client"), {"get": None}),
     "crm-customer-segments": ("customer", {"get": None}),
+    "crm-template-list": (None, {"get": None, "post": CAMPAIGN}),
+    "crm-template": (
+        _letter("modele"),
+        {"get": None, "put": {"version": 1, "name": "Autre", "contents": LETTER}},
+    ),
+    "crm-template-publish": (_letter("modele"), {"post": {"version": 1}}),
+    "crm-template-archive": (_letter("modele"), {"post": {"version": 1}}),
+    "crm-mail-images": (None, {"post": {}}),
+    "crm-mail-image": (_letter("image"), {"get": None}),
+    "crm-mail-preview": (
+        None,
+        {"post": {"purpose": "offres", "language": "fr", "content": LETTER["fr"]}},
+    ),
+    "crm-mail-sender": (
+        None,
+        {
+            "get": None,
+            "put": {"address": "a@hotel.example.com", "dkim_selector": "s1", "version": 0},
+        },
+    ),
+    "crm-mail-sender-verify": (None, {"post": {}}),
+    "crm-campaign-list": (None, {"get": None, "post": CAMPAIGN}),
+    "crm-campaign-options": (None, {"get": None}),
+    "crm-campaign-offer": (None, {"get": None}),
+    "crm-campaign": (
+        _letter(),
+        {"get": None, "put": {**CAMPAIGN, "version": 1}, "delete": {"version": 1}},
+    ),
+    "crm-campaign-audience": (_letter("en_cours"), {"get": None}),
+    "crm-campaign-submit": (_letter(), {"post": {"version": 1}}),
+    "crm-campaign-reopen": (_letter("programmee"), {"post": {"version": 1}}),
+    "crm-campaign-pause": (_letter("en_cours"), {"post": {"version": 1}}),
+    "crm-campaign-resume": (_letter("suspendue"), {"post": {"version": 1}}),
+    "crm-campaign-stop": (_letter("en_cours"), {"post": {"version": 1}}),
+    "crm-campaign-copy": (_letter(), {"post": {}}),
+    "crm-campaign-test": (_letter(), {"post": {"language": "fr"}}),
+    "crm-campaign-report": (_letter("terminee"), {"get": None}),
     "crm-complaint-list": (None, {"get": None, "post": {**COMPLAINT, "contact_name": "M. K."}}),
     "crm-complaint-options": (None, {"get": None}),
     "crm-complaint": (
@@ -3457,6 +3542,7 @@ QUERIES = {
     "hr-report": {"first": "2026-01-01", "last": "2026-01-31"},
     "events-calendar": {"start": "2090-03-08", "end": "2090-03-08"},
     "events-availability": {"starts_at": "2090-03-08T18:00", "ends_at": "2090-03-08T23:00"},
+    "crm-campaign-offer": {"code": "ESSAI1"},
     "maintenance-planning": {"start": "2026-01-05", "end": "2026-01-11"},
     "events-sheet-pdf": {"team": "salle"},
     "maintenance-request-similar": {"location": str(uuid4()), "family": str(uuid4())},
@@ -3497,9 +3583,12 @@ CLOCK_ROUTES = {
     "hr-clock-sync",
 }
 # Centre de préférences : lui aussi présente un jeton, testé dans apps/crm/tests/test_links.py.
+# Messageries et prestataire d'envoi : jeton ou signature, dans apps/crm/tests/test_campaigns.py.
+MAIL_ROUTES = {"crm-public-unsubscribe", "crm-public-click", "crm-webhook-messaging"}
 PUBLIC_ROUTES = (
     IDENTITY_ROUTES
     | CLOCK_ROUTES
+    | MAIL_ROUTES
     | {"health", "pms-public-pre-registration", "crm-public-preferences", None}
 )
 
@@ -3512,6 +3601,8 @@ def url_for(name, tenant):
 
 
 def filters_for(name, tenant):
+    if name == "crm-campaign-offer":
+        _letter("terminee")(tenant)
     if name not in FILTERS:
         return QUERIES.get(name, {})
     key, build = FILTERS[name]

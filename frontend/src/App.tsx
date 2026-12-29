@@ -100,6 +100,11 @@ import { ProfilesPage } from '@/features/crm/ProfilesPage'
 import { SegmentEditorPage } from '@/features/crm/SegmentEditorPage'
 import { SegmentPage } from '@/features/crm/SegmentPage'
 import { SegmentsPage } from '@/features/crm/SegmentsPage'
+import { CampaignEditorPage } from '@/features/crm/CampaignEditorPage'
+import { CampaignPage } from '@/features/crm/CampaignPage'
+import { CampaignsPage } from '@/features/crm/CampaignsPage'
+import { TemplateEditorPage } from '@/features/crm/TemplateEditorPage'
+import { MailTemplatesPage } from '@/features/crm/MailTemplatesPage'
 import { PreferencesPage } from '@/features/crm/PreferencesPage'
 import { LaundryArticlesPage } from '@/features/laundry/ArticlesPage'
 import { LinenBatchPage, LinenBatchesPage } from '@/features/laundry/BatchesPages'
@@ -387,6 +392,13 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/segments/nouveau', SegmentEditorPage],
   ['/segments/:id', SegmentPage],
   ['/segments/:id/modifier', SegmentEditorPage],
+  ['/campagnes', CampaignsPage],
+  ['/campagnes/nouvelle', CampaignEditorPage],
+  ['/campagnes/:id', CampaignPage],
+  ['/campagnes/:id/modifier', CampaignEditorPage],
+  ['/modeles-messages', MailTemplatesPage],
+  ['/modeles-messages/nouveau', TemplateEditorPage],
+  ['/modeles-messages/:id', TemplateEditorPage],
   ['/accords', ConsentsPage],
   ['/demandes-donnees', DataRequestsPage],
   ['/reglages-crm', CrmConfigPage],

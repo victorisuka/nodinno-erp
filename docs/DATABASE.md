@@ -210,7 +210,7 @@ Contraintes notables :
 | `pms_rate` | Prix par nuit : plan, type, saison ou base, jour ou tous, validité | → rateplan, → roomtype, → season |
 | `pms_supplement` | Supplément adulte, enfant (tranches d'âge) ou lit, général ou par type | → roomtype |
 | `pms_stayrestriction` | Séjour minimal, arrivée ou départ interdit, sur une période | → rateplan, → roomtype |
-| `pms_reservation` | Réservation : numéro, dates, personnes, statut, option, totaux, règles copiées, acompte demandé, pénalité, dérogation, prix négocié, nom attendu, clé d'idempotence, version | → establishment, → socle_customer (client, apporteur), → roomtype, → room, → rateplan, → bookingsource, → socle_invoice (pénalité) |
+| `pms_reservation` | Réservation : numéro, dates, personnes, statut, option, totaux, règles copiées, acompte demandé, pénalité, dérogation, prix négocié, nom attendu, code de campagne, clé d'idempotence, version | → establishment, → socle_customer (client, apporteur), → roomtype, → room, → rateplan, → bookingsource, → socle_invoice (pénalité) |
 | `pms_stay` | Séjour : arrivée et départ réels, par qui, souhait de ménage (à nettoyer, ne pas déranger), additions du restaurant sur la chambre (permises, bloquées, au-delà du plafond) | → reservation (unique), → establishment |
 | `pms_mealuse` | Repas compris déjà pris : jour, repas, rang de la personne ; un seul actif pour chacun | → stay |
 | `pms_stayroom` | Chambre d'un séjour sur une période (fin exclue), motif du changement | → stay, → room |
@@ -595,6 +595,14 @@ Aucun nom, numéro ni adresse : un contact n'est cité que par une empreinte à 
 | `crm_segmentmember` | Passage d'un client dans un segment, daté ; une seule présence ouverte à la fois | → segment, → socle_customer |
 | `crm_segmentlist` | Segment figé un jour donné, avec sa règle de ce jour | → segment, → core_user |
 | `crm_segmentlistentry` | Client d'une liste figée, effacé à l'anonymisation | → segmentlist, → socle_customer |
+| `crm_mailsender` | Adresse d'envoi d'un établissement et dernier contrôle de son domaine | → core_establishment |
+| `crm_mailimage` | Image d'un message, redessinée à la réception | → core_storedfile |
+| `crm_mailtemplate` | Modèle de message et son brouillon | |
+| `crm_mailtemplateversion` | Texte publié d'un modèle ; **immuable** (`version_frozen`) | → mailtemplate, → core_user |
+| `crm_campaign` | Campagne : audience, message, offre, code unique, statut ; message **figé** après le lancement (`campaign_frozen`) | → core_establishment, → segment, → segmentlist, → mailtemplateversion, → core_user |
+| `crm_message` | Message à une personne, une fois par campagne ; refusé par la base s'il part sans accord ; client vidé à l'anonymisation | → campaign, → socle_customer, → consentevent |
+| `crm_messageevent` | Retour du prestataire ou clic ; **immuable** (`event_frozen`) | → message |
+| `crm_deadcontact` | Empreinte d'une adresse rejetée définitivement | |
 
 ## Migrations
 

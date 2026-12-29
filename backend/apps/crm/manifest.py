@@ -4,7 +4,8 @@ Le module rattache au client du Socle ce que l'hôtel sait de lui et ce qu'il ac
 les accords de contact, leur journal, la liste d'opposition et le centre de préférences. Lot
 CRM-L2 : le profil, l'historique lu dans les autres modules, les mesures et le résumé. Lot
 CRM-L3 : les préférences, les remarques, l'anniversaire et les demandes du client sur ses données.
-Lot CRM-L4 : les réclamations et le tableau de bord. Lot CRM-L5 : les segments de clients.
+Lot CRM-L4 : les réclamations et le tableau de bord. Lot CRM-L5 : les segments de clients. Lot
+CRM-L6 : les modèles de messages, les campagnes par e-mail et leurs bilans.
 """
 
 from decimal import Decimal
@@ -52,16 +53,22 @@ def initialise(establishment_id) -> None:
 
 
 def blockers(establishment_id) -> list[str]:
-    """RG-MOD-04 : une réclamation ouverte empêche de désactiver le module (10.2)."""
-    from .services import complaints
+    """RG-MOD-04 : une réclamation ouverte ou une campagne en route empêche de désactiver (10.2)."""
+    from .services import campaigns, complaints
 
-    return complaints.pending(establishment_id)
+    return complaints.pending(establishment_id) + campaigns.pending(establishment_id)
 
 
 def gesture_decided(approval) -> None:
     from .services import complaints
 
     complaints.decided(approval)
+
+
+def campaign_decided(approval) -> None:
+    from .services import campaigns
+
+    campaigns.decided(approval)
 
 
 def _delay(priority, what, default, maximum) -> Setting:
@@ -78,10 +85,18 @@ def _delay(priority, what, default, maximum) -> Setting:
     )
 
 
+GROUP = (PLATFORM_LEVEL, ORGANISATION_LEVEL)
+EVERYWHERE = (*GROUP, ESTABLISHMENT_LEVEL)
+
+
+def _count(code, label, default, maximum, levels, low=1) -> Setting:
+    return Setting(code, CRM, label, "integer", default, levels, minimum=low, maximum=maximum)
+
+
 MANIFEST = Manifest(
     code=CRM,
     name="Relation client",
-    version="0.5.0",
+    version="0.6.0",
     optional=("pms", "pos", "events", "maintenance"),
     permissions=(
         *declare(
@@ -100,6 +115,9 @@ MANIFEST = Manifest(
         *declare(CRM, ESTABLISHMENT, "complaint_gesture", "approve", (), ("approve",)),
         # Exporter une liste : une personne désignée, aucun rôle modèle.
         *declare(CRM, ESTABLISHMENT, "segment", "view create export", ("export",)),
+        # Le plafond compte des destinataires.
+        *declare(CRM, ESTABLISHMENT, "campaign", "view create approve", (), ("approve",)),
+        *declare(CRM, ESTABLISHMENT, "campaign_template", "manage"),
         *declare(CRM, ESTABLISHMENT, "crm_config", "manage"),
     ),
     menus=(
@@ -107,8 +125,10 @@ MANIFEST = Manifest(
         Menu("menu.crm.complaints", "/reclamations", "complaint.view", 48),
         Menu("menu.crm.profiles", "/historique-clients", "customer_profile.view", 49),
         Menu("menu.crm.segments", "/segments", "segment.view", 50),
-        Menu("menu.crm.consents", "/accords", "contact_consent.view", 51),
-        Menu("menu.crm.requests", "/demandes-donnees", "customer_profile.export", 52),
+        Menu("menu.crm.campaigns", "/campagnes", "campaign.view", 51),
+        Menu("menu.crm.templates", "/modeles-messages", "campaign_template.manage", 52),
+        Menu("menu.crm.consents", "/accords", "contact_consent.view", 53),
+        Menu("menu.crm.requests", "/demandes-donnees", "customer_profile.export", 54),
         Menu("menu.crm.config", "/reglages-crm", "crm_config.manage", 64),
     ),
     sequences=(SequenceType("complaint", CRM, "sequences.complaint", "REC-{ETB}-{YYYY}-{N}", 5),),
@@ -121,6 +141,16 @@ MANIFEST = Manifest(
             "crm_config.manage",
             route="/reclamations",
             decided=gesture_decided,
+        ),
+        ApprovalKind(
+            "campaign",
+            CRM,
+            "approvals.kinds.campaign",
+            "campaign.approve",
+            "crm_config.manage",
+            route="/campagnes",
+            counted=True,
+            decided=campaign_decided,
         ),
     ),
     subscriptions=(
@@ -168,6 +198,14 @@ MANIFEST = Manifest(
             False,
             (ORGANISATION_LEVEL,),
         ),
+        # RG-CAM-05 : tous canaux et tous établissements du groupe.
+        _count("crm.solicitation_max", "settings.crmSolicitationMax", 2, 30, GROUP),
+        _count("crm.solicitation_days", "settings.crmSolicitationDays", 30, 365, GROUP),
+        # 7.3 : heures de l'établissement.
+        _count("crm.sending_from_hour", "settings.crmSendingFrom", 8, 23, EVERYWHERE, low=0),
+        _count("crm.sending_to_hour", "settings.crmSendingTo", 20, 24, EVERYWHERE),
+        # RG-CAM-03 : zéro, toute campagne demande un accord.
+        _count("crm.campaign_approval_over", "settings.crmCampaignOver", 200, 10**6, EVERYWHERE, 0),
         # RG-ACC-07. Un choix de l'organisation : l'accord vaut dans tout le groupe.
         Setting(
             "crm.consent_renewal_months",

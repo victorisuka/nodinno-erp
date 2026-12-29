@@ -4,7 +4,7 @@ import type { components } from '@/api/schema'
 import { Button, CardTitle, ErrorMessage, Field } from '@/components/ui'
 import { useOrgMutation, useOrgQuery } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
-import { amount } from '@/features/socle/billing'
+import { size } from './size'
 
 type Kind = components['schemas']['CircuitKind']
 type Circuit = components['schemas']['Circuit']
@@ -75,7 +75,7 @@ function Tiers({ kind, circuit }: { kind: Kind; circuit: Circuit }) {
       {circuit.tiers.map((tier, index) => (
         <li key={index} className="space-y-1 py-2">
           <p>
-            <strong>{tier.up_to ? t('circuits.upTo', { amount: amount(tier.up_to, circuit.currency) }) : t(index ? 'circuits.beyond' : 'circuits.any')}</strong>
+            <strong>{tier.up_to ? t('circuits.upTo', { amount: size(tier.up_to, circuit.currency, t) }) : t(index ? 'circuits.beyond' : circuit.currency ? 'circuits.any' : 'circuits.anyCount')}</strong>
             {' : '}{tier.steps.map((id) => roleOf(kind, id)?.name ?? t('circuits.lostRole')).join(' → ')}
           </p>
           <Warning kind={kind} steps={tier.steps} upTo={tier.up_to} currency={circuit.currency} />
@@ -88,7 +88,7 @@ function Tiers({ kind, circuit }: { kind: Kind; circuit: Circuit }) {
 function Warning({ kind, steps, upTo, currency }: { kind: Kind; steps: string[]; upTo: string | null; currency: string }) {
   const { t } = useTranslation()
   const role = shortLimit(kind, steps, upTo)
-  return role && <p className="rounded border border-amber-400 bg-amber-50 p-2 text-sm">{t('circuits.shortLimit', { role: role.name, limit: amount(role.limit, currency) })}</p>
+  return role && <p className="rounded border border-amber-400 bg-amber-50 p-2 text-sm">{t('circuits.shortLimit', { role: role.name, limit: size(role.limit, currency, t) })}</p>
 }
 
 const number = (text: string) => text.replace(/\s/g, '').replace(',', '.')
@@ -116,12 +116,12 @@ function Editor({ kind, currency, start, pending, error, onSave, onCancel }: {
     }}>
       {tiers.map((tier, index) => {
         const last = index === tiers.length - 1
-        const title = last ? t(index ? 'circuits.beyond' : 'circuits.any') : t('circuits.tier', { number: index + 1 })
+        const title = last ? t(index ? 'circuits.beyond' : currency ? 'circuits.any' : 'circuits.anyCount') : t('circuits.tier', { number: index + 1 })
         return (
           <fieldset key={tier.key} className="min-w-0 space-y-3 rounded border border-neutral-200 p-3">
             <legend className="px-1 font-semibold">{title}</legend>
             {!last && (
-              <Field label={t('circuits.upToField', { currency })} inputMode="decimal" value={tier.upTo} required
+              <Field label={t(currency ? 'circuits.upToField' : 'circuits.upToPeople', { currency })} inputMode="decimal" value={tier.upTo} required
                 onChange={(e) => change(tier.key, { upTo: e.target.value })} />
             )}
             {tier.steps.map((id, position) => (
@@ -131,7 +131,7 @@ function Editor({ kind, currency, start, pending, error, onSave, onCancel }: {
                   <option value="" disabled>{t('circuits.choose')}</option>
                   {kind.roles.map((role) => (
                     <option key={role.id} value={role.id}>
-                      {role.name} ({role.limit === null ? t('circuits.unlimited') : t('circuits.limit', { limit: amount(role.limit, currency) })})
+                      {role.name} ({role.limit === null ? t('circuits.unlimited') : t('circuits.limit', { limit: size(role.limit, currency, t) })})
                     </option>
                   ))}
                   {id && !roleOf(kind, id) && <option value={id}>{t('circuits.lostRole')}</option>}

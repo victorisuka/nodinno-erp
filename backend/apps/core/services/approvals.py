@@ -155,11 +155,16 @@ def currency_of(establishment_id) -> str:
     return Establishment.objects.get(pk=establishment_id).main_currency or base
 
 
+def unit_of(kind, establishment_id) -> str:
+    """Devise des tranches ; vide quand le circuit compte des personnes."""
+    return "" if kind.counted else currency_of(establishment_id)
+
+
 def set_policy(kind_code, establishment_id, rows, *, version, actor) -> ApprovalPolicy:
     """Remplace un circuit ; `rows` : [{up_to, steps: [id de rôle]}], `version` 0 à la création."""
     kind = catalogue.APPROVALS[kind_code]
     with transaction.atomic():
-        currency = currency_of(establishment_id)
+        currency = unit_of(kind, establishment_id)
         _place(kind, establishment_id, actor)
         _check_tiers(kind, rows)
         policy = (

@@ -12,6 +12,7 @@ import { ConfirmationPanel } from './ConfirmationPanel'
 import { StayTickets } from '@/features/laundry/TicketsPage'
 import { FolioPanel } from './FolioPanel'
 import { ConsentPanel } from '@/features/crm/ConsentPanel'
+import { CampaignOffer } from '@/features/crm/CampaignOffer'
 import { GuestSummary } from '@/features/crm/GuestSummary'
 import { KnowledgePanel } from '@/features/crm/KnowledgePanel'
 import { HealthNotes } from './HealthNotes'
@@ -215,6 +216,8 @@ export function NewReservationPage() {
   const [agent, setAgent] = useState<{ id: string; name: string } | null>(null)
   const [sourceId, setSourceId] = useState('')
   const [option, setOption] = useState(false)
+  const [code, setCode] = useState('')
+  const [quoted, setQuoted] = useState('')
   const [key, setKey] = useState(newKey)
   const source = sources.data?.find((s) => s.id === sourceId)
   const create = useOrgMutation<Reservation, Record<string, string>>(
@@ -229,6 +232,7 @@ export function NewReservationPage() {
         source_id: sourceId,
         agent_id: agent?.id ?? null,
         external_reference: v.external_reference ?? '',
+        campaign_code: code,
         arrival: v.arrival,
         departure: v.departure,
         adults: Number(v.adults || 1),
@@ -278,6 +282,8 @@ export function NewReservationPage() {
           <input type="checkbox" checked={option} onChange={(e) => setOption(e.target.checked)} /> {t('booking.asOption')}
         </label>
         {option && <Field name="option_expires_at" type="datetime-local" label={t('booking.optionUntil')} required />}
+        <Field label={t('booking.campaignCode')} value={code} maxLength={20} autoComplete="off" onChange={(e) => setCode(e.target.value)} onBlur={() => setQuoted(code.trim())} />
+        <CampaignOffer code={quoted} />
         <Field name="guest_requests" label={t('booking.requests')} />
         <p className="text-sm text-neutral-600">{t('health.notHere')}</p>
         <Field name="notes" label={t('booking.notes')} />
@@ -328,6 +334,8 @@ export function ReservationPage() {
             </p>
             {r.group_id && <p><Link className="underline" to={`/groupes/${r.group_id}`}>{t('groups.seeGroup')}</Link></p>}
             <p>{t('booking.source')} : {r.source_code}{r.external_reference && ` (${r.external_reference})`}</p>
+            {r.campaign_code && <p>{t('booking.campaignCode')} : {r.campaign_code}</p>}
+            {r.campaign_code && <CampaignOffer code={r.campaign_code} />}
             {r.override_reason && <p className="text-amber-700">{t('booking.overridden', { reason: r.override_reason })}</p>}
             {r.guest_requests && <p>{t('booking.requests')} : {r.guest_requests}</p>}
             {r.care_instructions.length > 0 && <p>{t('health.care')} : <strong>{r.care_instructions.join(' ; ')}</strong></p>}
@@ -454,6 +462,7 @@ function EditPanel({ reservation: r, onDone }: { reservation: Reservation; onDon
     children_ages: ages(v.children ?? ''),
     room_type_id: v.room_type_id,
     plan_id: v.plan_id,
+    campaign_code: v.campaign_code ?? '',
     override_reason: v.override_reason ?? '',
   })
   const preview = useOrgMutation<Preview, Record<string, string>>((v) => ({
@@ -476,6 +485,7 @@ function EditPanel({ reservation: r, onDone }: { reservation: Reservation; onDon
           <Select name="plan_id" label={t('tariffs.plan')} defaultValue={r.plan_id}>
             {plans.data?.filter((p) => p.status === 'actif').map((p) => <option key={p.id} value={p.id}>{p.code} · {p.name}</option>)}
           </Select>
+          <Field name="campaign_code" label={t('booking.campaignCode')} defaultValue={r.campaign_code} maxLength={20} autoComplete="off" />
         </div>
         {canHere('reservation.override') && <Field name="override_reason" label={t('booking.overrideReason')} />}
       </Form>

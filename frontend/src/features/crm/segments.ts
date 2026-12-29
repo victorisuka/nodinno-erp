@@ -60,7 +60,7 @@ export function say(c: Criterion, labels: Labels, currency: string, t: TFunction
   const none = count === 0 && (c.op === 'exactly' || c.op === 'at_most')
   const variant = c.op === 'within' || c.op === 'older' ? `_${c.op}`
     : none && ['stays', 'visits', 'cancellations'].includes(c.criterion) ? '_none'
-    : c.criterion === 'event' && !c.choices?.length ? '_all' : ''
+    : ['event', 'campaign'].includes(c.criterion) && !c.choices?.length ? '_all' : ''
   const said = t(`segments.say.${c.criterion}${variant}`, {
     count,
     n: count.toLocaleString('fr-FR'),

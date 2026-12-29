@@ -349,7 +349,9 @@
       "consents": "Accords de contact",
       "requests": "Demandes sur les données",
       "config": "Réglages de la relation client",
-      "segments": "Segments de clients"
+      "segments": "Segments de clients",
+      "campaigns": "Campagnes",
+      "templates": "Modèles de messages"
     }
   },
   "context": {
@@ -553,7 +555,7 @@
     "hrLateTolerance": "Pointage : écart toléré, en minutes, avant de signaler un retard, un départ anticipé ou un dépassement",
     "hrClockPhoto": "Pointage : montrer la photo du salarié sur la tablette après son code",
     "hrPayrollFile": "Paie : jours pendant lesquels un fichier exporté reste téléchargeable",
-    "crmConsentRenewal": "Durée d’un accord de contact avant renouvellement (mois)",
+    "crmConsentRenewal": "Durée d’un accord de contact avant renouvellement, comptée depuis la dernière venue (mois)",
     "crmNoteRetention": "Durée de garde des remarques sur un client sans nouveau passage (mois)",
     "crmComplaint": {
       "critique": {
@@ -574,7 +576,12 @@
       }
     },
     "crmGestureApproval": "Un geste commercial demande un accord au-dessus de (devise de l’établissement ; 0 : toujours)",
-    "crmImpactAssessment": "Analyse d’impact sur la vie privée faite (elle est exigée avant d’activer un segment de clients)"
+    "crmImpactAssessment": "Analyse d’impact sur la vie privée faite (elle est exigée avant d’activer un segment de clients)",
+    "crmSolicitationMax": "Messages commerciaux par personne, au plus, sur la période",
+    "crmSolicitationDays": "Période de ce plafond (jours)",
+    "crmSendingFrom": "Campagnes : heure du premier envoi",
+    "crmSendingTo": "Campagnes : heure du dernier envoi",
+    "crmCampaignOver": "Une campagne demande un accord au-dessus de (destinataires ; 0 : toujours)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -776,7 +783,17 @@
       "complaint.gesture_decided": "Le geste commercial de la réclamation {{number}} a reçu une réponse.",
       "complaint.repaired": "La panne liée à la réclamation {{number}} est réparée. Le client attend votre réponse.",
       "complaint.departure": "Départ aujourd’hui avec une réclamation ouverte : {{number}}, chambre {{room}}.",
-      "segment.exported": "Une liste de {{count}} clients du segment « {{name}} » a été exportée."
+      "segment.exported": "Une liste de {{count}} clients du segment « {{name}} » a été exportée.",
+      "campaign": {
+        "held": "La campagne « {{name}} » n’est pas partie : elle est revenue en brouillon. Ouvrez-la pour lire la raison.",
+        "paused": "La campagne « {{name}} » s’est suspendue toute seule. Ouvrez-la pour lire la raison.",
+        "finished": "La campagne « {{name}} » est terminée. Son bilan est prêt.",
+        "dropped_one": "La campagne « {{name}} » est terminée, mais {{count}} message n’est pas parti.",
+        "dropped_other": "La campagne « {{name}} » est terminée, mais {{count}} messages ne sont pas partis.",
+        "complaints_one": "{{count}} personne a signalé la campagne « {{name}} » comme indésirable.",
+        "complaints_other": "{{count}} personnes ont signalé la campagne « {{name}} » comme indésirable.",
+        "sender_lost": "Le domaine d’envoi {{domain}} n’est plus vérifié : aucune campagne ne part. Contrôlez-le dans les réglages de la relation client."
+      }
     }
   },
   "organisationStatus": {
@@ -1097,7 +1114,8 @@
       "purchase_order": "Commande",
       "payment_order": "Règlement",
       "event_discount": "Remise sur devis",
-      "complaint_gesture": "Geste commercial"
+      "complaint_gesture": "Geste commercial",
+      "campaign": "Campagne"
     }
   },
   "languages": {
@@ -1721,7 +1739,8 @@
     "unassign": "Retirer la chambre",
     "cancelNow": "Annuler",
     "waive": "Lever la pénalité (dérogation)",
-    "noShow": "Déclarer non présenté"
+    "noShow": "Déclarer non présenté",
+    "campaignCode": "Code de campagne"
   },
   "planning": {
     "previous": "◀ Semaine précédente",
@@ -4588,7 +4607,11 @@
     "addStep": "Ajouter une étape",
     "removeTier": "Retirer la tranche",
     "addTier": "Ajouter une tranche",
-    "save": "Enregistrer le circuit"
+    "save": "Enregistrer le circuit",
+    "people_one": "{{n}} destinataire",
+    "people_other": "{{n}} destinataires",
+    "upToPeople": "Jusqu’à (destinataires, compris)",
+    "anyCount": "Tout nombre de destinataires"
   },
   "accounting": {
     "edit": "Modifier",
@@ -10325,7 +10348,8 @@
       "lien": "Lien personnel",
       "import": "Ancien fichier",
       "fusion": "Fusion de fiches",
-      "anonymisation": "Anonymisation"
+      "anonymisation": "Anonymisation",
+      "plainte": "Message signalé comme indésirable"
     },
     "since": "{{date}}, {{method}}",
     "withdraw": "Retirer",
@@ -10818,7 +10842,9 @@
     "seeRequests": "Voir les demandes",
     "noRequest": "Aucune demande en attente.",
     "openRequests_one": "{{count}} demande en attente, à traiter avant le {{date}}.",
-    "openRequests_other": "{{count}} demandes en attente, la première avant le {{date}}."
+    "openRequests_other": "{{count}} demandes en attente, la première avant le {{date}}.",
+    "campaigns": "Campagnes en attente ou en cours",
+    "seeCampaigns": "Voir les campagnes"
   },
   "segments": {
     "help": "Des groupes de clients choisis par une règle. Un segment ne donne aucun droit de leur écrire.",
@@ -10910,7 +10936,8 @@
       "city": "Ville",
       "company": "Société de rattachement",
       "preference": "Préférence",
-      "open_complaint": "Réclamation ouverte"
+      "open_complaint": "Réclamation ouverte",
+      "campaign": "Campagne reçue"
     },
     "compare": "Comparer",
     "opNames": {
@@ -11028,7 +11055,9 @@
       "lead_time_one": "ont déjà réservé {{op}} {{n}} jour avant l’arrivée",
       "lead_time_other": "ont déjà réservé {{op}} {{n}} jours avant l’arrivée",
       "cancellations_one": "ont annulé {{op}} {{n}} réservation",
-      "cancellations_other": "ont annulé {{op}} {{n}} réservations"
+      "cancellations_other": "ont annulé {{op}} {{n}} réservations",
+      "campaign": "ont reçu la campagne {{names}}",
+      "campaign_all": "ont reçu une campagne"
     },
     "why": {
       "none": "Aucun fait de ce genre",
@@ -11072,7 +11101,9 @@
       "city": "Ville : {{names}}",
       "company": "Société : {{names}}",
       "preference": "Préférence : {{names}}",
-      "open_complaint": "Une réclamation est ouverte"
+      "open_complaint": "Une réclamation est ouverte",
+      "campaign_one": "{{count}} message reçu, le {{day}}",
+      "campaign_other": "{{count}} messages reçus, le dernier le {{day}}"
     },
     "result": "Ce que dit la règle",
     "noRule": "Ajoutez un critère pour commencer.",
@@ -11114,5 +11145,200 @@
     "noneOfGuest": "Dans aucun segment.",
     "filter": "Segment",
     "assess": "Avant d’activer un premier segment, l’organisation fait son analyse d’impact sur la vie privée et la déclare dans ses paramètres. D’ici là, vous pouvez préparer des brouillons."
+  },
+  "campaigns": {
+    "help": "Un message par e-mail à un segment de clients. Seules les personnes qui ont donné leur accord le reçoivent.",
+    "new": "Nouvelle campagne",
+    "edit": "Modifier",
+    "show": "Afficher",
+    "none": "Aucune campagne ici.",
+    "reached_one": "{{count}} message remis",
+    "reached_other": "{{count}} messages remis",
+    "waiting_one": "{{count}} message en attente",
+    "waiting_other": "{{count}} messages en attente",
+    "statuses": {
+      "brouillon": "Brouillon",
+      "a_approuver": "À approuver",
+      "programmee": "Programmée",
+      "en_cours": "Envoi en cours",
+      "suspendue": "Suspendue",
+      "terminee": "Terminée",
+      "arretee": "Arrêtée"
+    },
+    "notes": {
+      "refusee": "L’accord a été refusé. Le motif est dans les approbations.",
+      "audience_vide": "Elle n’est pas partie : personne n’aurait reçu le message.",
+      "accord_requis": "Elle n’est pas partie : le segment a grossi et l’envoi demande maintenant un accord. Soumettez-la de nouveau.",
+      "segment_change": "Elle n’est pas partie : le segment a changé depuis l’accord. Relisez le décompte et soumettez-la de nouveau.",
+      "expediteur": "Le domaine d’envoi n’est plus vérifié.",
+      "offre_finie": "Elle n’est pas partie : l’offre était finie.",
+      "plaintes": "Trop de personnes ont signalé ce message comme indésirable. Relisez-le avant de reprendre.",
+      "panne": "Le serveur d’envoi n’a pas répondu pendant 24 heures : les messages restants sont abandonnés."
+    },
+    "who": "Destinataires",
+    "name": "Nom de la campagne",
+    "purpose": "Usage",
+    "segment": "Segment",
+    "chooseSegment": "Choisissez un segment.",
+    "sized_one": "{{name}} ({{count}} client)",
+    "sized_other": "{{name}} ({{count}} clients)",
+    "members": "Clients du segment",
+    "onLaunch": "Au moment de l’envoi",
+    "noSegment": "Aucun segment actif ici.",
+    "consentHelp": "L’usage décide de l’accord demandé : une offre n’est envoyée qu’à ceux qui ont accepté les offres.",
+    "message": "Message",
+    "template": "Partir d’un modèle",
+    "noTemplate": "Aucun modèle",
+    "replaceConfirm": "Le message actuel sera remplacé par le modèle. Continuer ?",
+    "languages": "Langue du message",
+    "notWritten": "pas écrit",
+    "writeLanguage": "Écrire le message en {{language}}",
+    "dropLanguage": "Retirer la version en {{language}}",
+    "dropLanguageConfirm": "Retirer cette version du message ?",
+    "subject": "Objet",
+    "block": "Bloc {{n}}",
+    "kinds": {
+      "titre": "Titre",
+      "texte": "Texte",
+      "bouton": "Bouton",
+      "image": "Image"
+    },
+    "add": {
+      "titre": "Ajouter un titre",
+      "texte": "Ajouter un texte",
+      "bouton": "Ajouter un bouton",
+      "image": "Ajouter une image"
+    },
+    "texts": {
+      "titre": "Titre",
+      "texte": "Texte",
+      "bouton": "Texte du bouton",
+      "image": "Description de l’image, lue quand elle ne s’affiche pas"
+    },
+    "up": "Monter",
+    "down": "Descendre",
+    "remove": "Retirer",
+    "upOne": "Monter le bloc {{n}}",
+    "downOne": "Descendre le bloc {{n}}",
+    "removeOne": "Retirer le bloc {{n}}",
+    "insert": "Insérer :",
+    "fields": {
+      "prenom": "prénom",
+      "etablissement": "établissement",
+      "dernier_passage": "dernier passage",
+      "code": "code"
+    },
+    "fieldsHelp": "Un champ entre accolades, comme {prenom}, est remplacé pour chaque client.",
+    "fallback": "Quand le champ « {{field}} » est vide, écrire",
+    "url": "Lien, en https://",
+    "chooseImage": "Choisir une image",
+    "changeImage": "Changer d’image",
+    "imageReady": "Image prête {{name}}",
+    "offerTitle": "Offre",
+    "offerHelp": "Facultatif. L’offre, ses conditions, sa date de fin et le code à citer s’ajoutent au message.",
+    "offer": "Geste promis",
+    "conditions": "Conditions",
+    "until": "Dernier jour de l’offre",
+    "validUntil": "jusqu’au {{date}}",
+    "noOffer": "aucune offre promise",
+    "unknownCode": "Aucune campagne envoyée ne porte ce code.",
+    "preview": "Aperçu",
+    "previewHelp": "L’adresse de l’hôtel et le lien pour ne plus rien recevoir s’ajoutent toujours.",
+    "noSender": "Le domaine d’envoi n’est pas encore vérifié : la campagne se prépare, mais ne peut pas partir.",
+    "save": "Enregistrer le brouillon",
+    "copy": "Copier",
+    "date": "Date d’envoi",
+    "finished": "Terminée le",
+    "code": "Code à citer",
+    "author": "Préparée par",
+    "approved": "Accord donné",
+    "outage": "Le serveur d’envoi ne répond pas. Les messages attendent, un nouvel essai suit.",
+    "waitsApproval": "Elle attend l’accord d’une autre personne.",
+    "delete": "Supprimer",
+    "deleteConfirm": "Supprimer ce brouillon ?",
+    "reopen": "Annuler et revenir au brouillon",
+    "pause": "Suspendre",
+    "resume": "Reprendre l’envoi",
+    "stop": "Arrêter",
+    "stopConfirm": "Arrêter définitivement ? Les messages en attente ne partiront pas.",
+    "audience": "Qui recevra le message",
+    "audienceAtLaunch": "Décompte au moment du départ",
+    "recount": "Recompter",
+    "audienceHelp": "Chaque contrôle se refait pour chaque personne juste avant l’envoi.",
+    "needsApproval_one": "Au-delà de {{count}} destinataire, une autre personne doit donner son accord.",
+    "needsApproval_other": "Au-delà de {{count}} destinataires, une autre personne doit donner son accord.",
+    "steps": {
+      "vises": "Clients du segment",
+      "joignables": "Ont une adresse e-mail valable",
+      "avec_accord": "Ont donné leur accord",
+      "sous_plafond": "N’ont pas trop reçu récemment",
+      "retenus": "Recevront le message"
+    },
+    "sending": "Envoyer",
+    "testHelp": "Envoyez-vous un essai : ouvrez-le sur votre téléphone et suivez les liens.",
+    "test": "M’envoyer un essai en {{language}}",
+    "tested": "Essai envoyé à {{email}}.",
+    "now": "Dès que possible",
+    "later": "À une date choisie",
+    "at": "Date et heure",
+    "hoursHelp": "Les messages partent aux heures d’envoi de l’établissement.",
+    "submit": "Programmer l’envoi",
+    "submitConfirm": "Programmer cette campagne ? Une fois partie, elle ne se modifie plus.",
+    "report": "Bilan",
+    "refresh": "Actualiser",
+    "figures": {
+      "sent": "Envoyés",
+      "delivered": "Remis",
+      "bounced": "Rejetés",
+      "clicks": "Ont suivi un lien",
+      "withdrawals": "Se sont retirés sous 7 jours",
+      "complaints": "Signalés indésirables",
+      "bookings": "Réservations avec le code",
+      "queued": "En attente",
+      "dropped": "Abandonnés"
+    },
+    "reportHelp": "Une réservation compte quand le code {{code}} y est noté. Les ouvertures ne sont pas suivies.",
+    "skipped": "Écartés juste avant l’envoi",
+    "reasons": {
+      "injoignable": "Plus d’adresse valable",
+      "accord": "Accord retiré ou expiré",
+      "plafond": "Trop de messages récents",
+      "regle_interne": "Règle interne",
+      "doublon": "Même adresse qu’un autre client",
+      "fiche_inactive": "Fiche archivée ou effacée"
+    },
+    "templatesHelp": "Des messages prêts à reprendre, communs à tous vos établissements.",
+    "newTemplate": "Nouveau modèle",
+    "noTemplateYet": "Aucun modèle pour le moment.",
+    "versionOf": "Version {{number}}, publiée le {{date}}",
+    "neverPublished": "Jamais publié",
+    "templateName": "Nom du modèle",
+    "publish": "Publier",
+    "archive": "Archiver",
+    "archiveConfirm": "Archiver ce modèle ? Les campagnes déjà préparées gardent leur texte.",
+    "saveFirst": "Enregistrez le brouillon avant de publier.",
+    "publishHelp": "Les nouvelles campagnes partent de la dernière version publiée.",
+    "sender": {
+      "title": "Adresse d’envoi des campagnes",
+      "verified": "Domaine vérifié",
+      "unverified": "À vérifier",
+      "help": "Aucune campagne ne part tant que le domaine de cette adresse n’est pas vérifié. Demandez à la personne qui gère votre nom de domaine d’y ajouter les lignes ci-dessous.",
+      "address": "Adresse d’envoi",
+      "replyTo": "Adresse des réponses (facultatif)",
+      "selector": "Nom de la clé DKIM, donné par le prestataire d’envoi",
+      "records": "Lignes à ajouter au domaine",
+      "checks": {
+        "propriete": "Preuve que le domaine est à vous",
+        "spf": "SPF : serveurs autorisés",
+        "dkim": "DKIM : signature",
+        "dmarc": "DMARC : règle en cas de fraude"
+      },
+      "found": "Trouvée",
+      "missing": "Absente",
+      "fromProvider": "Valeur donnée par le prestataire d’envoi.",
+      "verify": "Vérifier maintenant",
+      "checkedOn": "Dernier contrôle : {{date}}"
+    },
+    "needsApproval_zero": "Une autre personne doit donner son accord, quel que soit le nombre de destinataires."
   }
 }

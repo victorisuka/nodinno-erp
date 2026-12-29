@@ -457,6 +457,8 @@ class Reservation(TenantModel):
     # Prix négocié d'une nuit pour cette chambre ; vide = le tarif du plan.
     agreed_price = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
     external_reference = models.CharField(max_length=100, blank=True)
+    # Code d'une campagne, cité par le client (CRM, 7.6).
+    campaign_code = models.CharField(max_length=20, blank=True)
     arrival = models.DateField()
     departure = models.DateField()
     adults = models.PositiveSmallIntegerField()

@@ -7,6 +7,7 @@ import datetime
 from dataclasses import dataclass
 
 from django.db import transaction
+from django.db.models import Max
 from django.utils import timezone
 
 from apps.core.context import current
@@ -21,6 +22,7 @@ from ..models import (
     ConsentEvent,
     ConsentPaper,
     ConsentPass,
+    CustomerMetric,
     Decision,
     Method,
     PreferenceLink,
@@ -73,13 +75,23 @@ def _stale_before() -> datetime.datetime:
     return months_ago(parameters.get(RENEWAL))
 
 
-def _state(key, event, blocked, limit) -> str:
+def last_visits(customer_ids) -> dict:
+    """{fiche: dernier passage dans le groupe}. Venir, c'est rester en contact (RG-ACC-07)."""
+    rows = CustomerMetric.objects.filter(
+        profile__customer__in=customer_ids, last_visit_on__isnull=False
+    )
+    found = rows.values_list("profile__customer").annotate(last=Max("last_visit_on"))
+    return dict(found.order_by())
+
+
+def _state(key, event, blocked, limit, visited=None) -> str:
     if key in blocked:
         return OPPOSED
     if event is None:
         return NONE
     if event.decision == Decision.GRANTED and event.occurred_at < limit:
-        return STALE  # RG-ACC-07.
+        if visited is None or visited < limit.date():
+            return STALE  # RG-ACC-07.
     return event.decision
 
 
@@ -100,12 +112,14 @@ def reachable_at(customer_ids, *, purpose, legal_entity_id) -> dict:
     hashes = {contact_hash for _, contact_hash, _ in known}
     blocked = opposed(hashes, purpose=purpose, legal_entity_id=legal_entity_id)
     limit, found = _stale_before(), {}
+    visited = last_visits(list({pk for pk, _, _ in known}))
     rows = CustomerContact.objects.filter(customer_id__in={pk for pk, _, _ in known})
     for contact in rows.order_by("-is_primary", "created_at", "id"):
         contact_hash = contacts.digest(contact.value)
         for channel in contacts.CHANNELS[contact.channel]:
             event = known.get((contact.customer_id, contact_hash, channel))
-            if event and _state(key_of(event), event, blocked, limit) == Decision.GRANTED:
+            seen = visited.get(contact.customer_id)
+            if event and _state(key_of(event), event, blocked, limit, seen) == Decision.GRANTED:
                 found.setdefault(contact.customer_id, {}).setdefault(channel, []).append(
                     contact.value
                 )
@@ -119,7 +133,8 @@ def can_contact(customer_id, value, *, channel, purpose, legal_entity_id) -> Con
     if customer.status != Customer.Status.ACTIVE:
         raise Refused("Cette fiche client n'est plus active.", code="ACCORD_ABSENT")
     event = latest(contacts.family(customer), contact_hash=key.contact_hash).get(key)
-    state = _state(key, event, opposed([key.contact_hash]), _stale_before())
+    visited = last_visits([customer.pk]).get(customer.pk)
+    state = _state(key, event, opposed([key.contact_hash]), _stale_before(), visited)
     if state == Decision.GRANTED:
         return event
     if state in (OPPOSED, Decision.WITHDRAWN):
@@ -136,6 +151,7 @@ def overview(customer, establishment) -> list[dict]:
     hashes = {row.pk: contacts.digest(row.value) for row in rows}
     events = latest(contacts.family(customer), legal_entity_id=entity)
     blocked, limit = opposed(hashes.values()), _stale_before()
+    visited = last_visits([customer.pk]).get(customer.pk)
     shown = []
     for row in rows:
         lines = []
@@ -147,7 +163,7 @@ def overview(customer, establishment) -> list[dict]:
                     {
                         "channel": channel,
                         "purpose": purpose,
-                        "state": _state(key, event, blocked, limit),
+                        "state": _state(key, event, blocked, limit, visited),
                         "since": event.occurred_at if event else None,
                         "method": event.method if event else "",
                     }
@@ -455,6 +471,23 @@ def withdraw(
 
             links.acknowledge(customer, establishment)
     return made
+
+
+def close_contact(link_row, *, purpose) -> None:
+    """Désinscription en un clic : ce contact, par e-mail, pour cet usage. Elle vaut même si
+    l'adresse a quitté la fiche depuis."""
+    customer = customers.resolve(link_row.customer_id)
+    known = {contacts.digest(row.value): row.pk for row in contacts.of(customer)}
+    if link_row.contact_hash in known:
+        withdraw(
+            customer.pk,
+            establishment_id=link_row.establishment_id,
+            method=Method.LINK,
+            targets=[(known[link_row.contact_hash], Channel.EMAIL, purpose)],
+        )
+        return
+    entity = Establishment.objects.get(pk=link_row.establishment_id).legal_entity_id
+    _oppose(Key(link_row.contact_hash, Channel.EMAIL, purpose, entity), Method.LINK)
 
 
 def skip(customer_id, *, source_module, source_ref, user_id) -> None:
