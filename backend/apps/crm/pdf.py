@@ -1,0 +1,134 @@
+"""Fichier des données d'un client, en français ou en anglais (spécifications du CRM, 11.4)."""
+
+import io
+
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.units import mm
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+from apps.socle.pdf import _plain
+from apps.socle.services.languages import say
+
+# Rubrique : titre, têtes de colonnes, largeurs en mm.
+PARTS = {
+    "preferences": (
+        ("Vos préférences", "Your preferences"),
+        (("Préférence", "Preference"), ("Source", "Source"), ("Depuis le", "Since")),
+        (90, 50, 34),
+    ),
+    "notes": (
+        ("Remarques de nos équipes", "Notes from our teams"),
+        (("Date", "Date"), ("Remarque", "Note"), ("Établissement", "Property")),
+        (24, 110, 40),
+    ),
+    "history": (
+        ("Votre historique", "Your history"),
+        (
+            ("Date", "Date"),
+            ("Fait", "Event"),
+            ("Référence", "Reference"),
+            ("Établissement", "Property"),
+            ("Montant hors taxe", "Net amount"),
+        ),
+        (24, 54, 38, 30, 28),
+    ),
+    "consents": (
+        ("Vos accords de contact", "Your contact choices"),
+        (
+            ("Date", "Date"),
+            ("Usage", "Purpose"),
+            ("Contact", "Contact"),
+            ("Société", "Company"),
+            ("Décision", "Choice"),
+        ),
+        (24, 40, 52, 36, 22),
+    ),
+}
+
+
+def render_dossier(content: dict) -> bytes:
+    content = _plain(content)
+    lang = content["language"]
+    body = getSampleStyleSheet()["BodyText"]
+    small = body.clone("small", fontSize=8, leading=10)
+    head = body.clone("head", spaceBefore=8, spaceAfter=4, keepWithNext=True, fontSize=12)
+
+    def table(rows, widths, *, titled):
+        made = Table(
+            [[Paragraph(str(cell), small) for cell in row] for row in rows],
+            colWidths=[w * mm for w in widths],
+            repeatRows=1 if titled else 0,
+        )
+        made.setStyle(
+            TableStyle(
+                [
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("LINEBELOW", (0, 0), (-1, -1), 0.25, colors.lightgrey),
+                ]
+            )
+        )
+        return made
+
+    title = say(lang, "Vos données", "Your data")
+    story = [
+        Paragraph(f'<font size="14"><b>{content["hotel"]}</b></font>', body),
+        Paragraph(content["contact"], small),
+        Spacer(1, 6 * mm),
+        Paragraph(f'<font size="16"><b>{title}</b></font>', body),
+        Spacer(1, 3 * mm),
+        Paragraph(
+            say(
+                lang,
+                f"Ce que {content['organisation']} garde sur vous dans sa relation client, au "
+                f"{content['made_on']}.",
+                f"What {content['organisation']} keeps about you in its customer files, as of "
+                f"{content['made_on']}.",
+            ),
+            body,
+        ),
+        Paragraph(f"<b>{say(lang, 'Votre identité', 'Your identity')}</b>", head),
+        table(
+            [[f"<b>{name}</b>", value] for name, value in content["identity"]],
+            (50, 124),
+            titled=False,
+        ),
+    ]
+    for name, (label, heads, widths) in PARTS.items():
+        story.append(Paragraph(f"<b>{say(lang, *label)}</b>", head))
+        rows = content[name]
+        if rows:
+            first = [f"<b>{say(lang, *pair)}</b>" for pair in heads]
+            story.append(table([first, *rows], widths, titled=True))
+        else:
+            story.append(Paragraph(say(lang, "Rien d'enregistré.", "Nothing recorded."), small))
+    story += [
+        Spacer(1, 6 * mm),
+        Paragraph(
+            say(
+                lang,
+                "Ce fichier ne porte pas sur d'éventuelles consignes de santé, que l'hôtel garde "
+                "à part. Demandez-les à la réception.",
+                "This file does not cover any health instructions, which the hotel keeps "
+                "separately. Please ask reception.",
+            ),
+            small,
+        ),
+    ]
+
+    def page_number(canvas, document):
+        canvas.setFont("Helvetica", 8)
+        canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, str(document.page))
+
+    output = io.BytesIO()
+    SimpleDocTemplate(
+        output,
+        pagesize=A4,
+        title=title,
+        leftMargin=18 * mm,
+        rightMargin=18 * mm,
+        topMargin=15 * mm,
+        bottomMargin=18 * mm,
+    ).build(story, onFirstPage=page_number, onLaterPages=page_number)
+    return output.getvalue()

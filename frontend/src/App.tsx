@@ -90,6 +90,7 @@ import { TabPage as EventTabPage } from '@/features/events/TabPage'
 import { SpacesPage as EventSpacesPage } from '@/features/events/SpacesPage'
 import { CrmConfigPage } from '@/features/crm/ConfigPage'
 import { ConsentsPage } from '@/features/crm/ConsentsPage'
+import { DataRequestsPage } from '@/features/crm/DataRequestsPage'
 import { GuestProfilePage } from '@/features/crm/GuestProfilePage'
 import { ProfilesPage } from '@/features/crm/ProfilesPage'
 import { PreferencesPage } from '@/features/crm/PreferencesPage'
@@ -372,6 +373,7 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/historique-clients', ProfilesPage],
   ['/historique-clients/:id', GuestProfilePage],
   ['/accords', ConsentsPage],
+  ['/demandes-donnees', DataRequestsPage],
   ['/reglages-crm', CrmConfigPage],
   ['/linge', LinenBoardPage],
   ['/linge/mouvements', LinenMovementsPage],

@@ -403,6 +403,35 @@ def _consent(kind):
     return build
 
 
+def _known(kind):
+    """Argument d'une route de la relation client : préférence, remarque ou demande."""
+
+    def build(tenant):
+        from datetime import date
+
+        from apps.crm.services import notes, requests, tastes
+
+        who = {"establishment_id": tenant.establishment.pk, "user_id": tenant.user.pk}
+        with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+            if kind == "taste":
+                row = tastes.record(tenant.customer.pk, "lit_double", source="client", **who)
+            elif kind == "note":
+                row = notes.create(
+                    tenant.customer.pk, body="Aime le lac", visibility="etablissement", **who
+                )
+            else:
+                row = requests.create(
+                    tenant.customer.pk,
+                    kind="acces",
+                    received_on=date(2026, 1, 5),
+                    identity_checked=True,
+                    **who,
+                )
+            return [row.pk]
+
+    return build
+
+
 def _linen(kind):
     """Argument d'une route du linge : type, lieu, mouvement, sortie, lot ou inventaire."""
 
@@ -2164,6 +2193,36 @@ CLIENT_ROUTES = {
     "crm-profile-timeline": ("customer", {"get": None}),
     "crm-profile-amounts": ("customer", {"get": None}),
     "crm-history-rebuild": (None, {"post": {}}),
+    "crm-preference-type-list": (
+        None,
+        {"get": None, "post": {"family": "chambre", "label": "Balcon"}},
+    ),
+    "crm-preference-type-review": (lambda tenant: ["x"], {"post": {"approved": True}}),
+    "crm-customer-preferences": (
+        "customer",
+        {"get": None, "post": {"code": "lit_double", "source": "client"}},
+    ),
+    "crm-customer-birthday": ("customer", {"put": {"day": 14, "month": 3}, "delete": None}),
+    "crm-customer-notes": ("customer", {"get": None, "post": {"body": "Aime le lac"}}),
+    "crm-preference": (_known("taste"), {"delete": None}),
+    "crm-preference-confirm": (_known("taste"), {"post": {}}),
+    "crm-note": (_known("note"), {"put": {"body": "Aime la vue"}}),
+    "crm-note-replace": (_known("note"), {"post": {"body": "Aime la vue"}}),
+    "crm-note-hide": (_known("note"), {"post": {"reason": "Déplacée"}}),
+    "crm-data-request-list": (
+        None,
+        {
+            "get": None,
+            "post": {
+                "customer_id": str(uuid4()),
+                "kind": "acces",
+                "received_on": "2026-01-05",
+                "identity_checked": True,
+            },
+        },
+    ),
+    "crm-data-request-file": (_known("request"), {"post": {}}),
+    "crm-data-request-close": (_known("request"), {"post": {}}),
     "crm-customer-consents": (
         "customer",
         {

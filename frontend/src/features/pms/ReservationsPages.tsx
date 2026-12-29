@@ -13,6 +13,7 @@ import { StayTickets } from '@/features/laundry/TicketsPage'
 import { FolioPanel } from './FolioPanel'
 import { ConsentPanel } from '@/features/crm/ConsentPanel'
 import { GuestSummary } from '@/features/crm/GuestSummary'
+import { KnowledgePanel } from '@/features/crm/KnowledgePanel'
 import { HealthNotes } from './HealthNotes'
 import { LostItemsReminder, PreRegistrationPanel, WatchPanel } from './GuestPanels'
 import { OverLimit } from './OverLimit'
@@ -319,7 +320,7 @@ export function ReservationPage() {
               {t('booking.customer')} : <Link className="underline" to={`/clients/${r.customer_id}`}>{r.customer_name}</Link>
               {r.agent_name && ` · ${t('booking.agent')} : ${r.agent_name}`}
             </p>
-            <GuestSummary customerId={r.customer_id} />
+            <GuestSummary customerId={r.customer_id} use="chambre" start={r.arrival} end={r.departure} />
             <p>{t('booking.stay', { arrival: r.arrival, departure: r.departure, count: r.nights_count })}</p>
             <p>
               {r.room_type_code} · {r.plan_code} · {t('booking.persons', { adults: r.adults, children: r.children_ages.length })}
@@ -358,6 +359,7 @@ export function ReservationPage() {
           {canHere('laundry_ticket.view') && <StayTickets reservationId={r.id} />}
           <ConfirmationPanel target="reservations" id={r.id} confirmed={r.status === 'confirmee'} />
           <PreRegistrationPanel reservation={r} />
+          <KnowledgePanel customerId={r.customer_id} person />
           <ConsentPanel customerId={r.customer_id} visit={{ source_module: 'pms', source_ref: r.id }} />
           <StaySummary reservation={r} />
           {canHere('folio.view') && <FolioPanel reservation={r} />}

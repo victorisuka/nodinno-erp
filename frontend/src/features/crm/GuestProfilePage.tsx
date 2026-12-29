@@ -8,6 +8,8 @@ import { Select } from '@/features/admin/shared'
 import { amount } from '@/features/socle/billing'
 import { showDates } from '@/lib/dates'
 import { ConsentPanel } from './ConsentPanel'
+import { NewDataRequest } from './DataRequestsPage'
+import { KnowledgePanel } from './KnowledgePanel'
 import type { Page } from './model'
 import { CrmPage, Pager } from './shared'
 
@@ -39,10 +41,12 @@ export function GuestProfilePage() {
         <>
           <Identity profile={p} />
           <Brief profile={p} onPick={setKind} />
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr]">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 lg:grid-rows-[auto_auto_auto_auto_1fr]">
+            <KnowledgePanel customerId={id} person={p.kind === 'personne'} />
             {canHere('customer_profile.view_amounts') && <Amounts key={id} id={id} />}
             {p.kind === 'societe' && <Travellers rows={p.travellers} />}
             <ConsentPanel customerId={id} />
+            <NewDataRequest key={`demande${id}`} customerId={id} />
             <Timeline key={`${id}${kind}`} profile={p} kind={kind} onKind={setKind} />
           </div>
         </>
@@ -110,7 +114,7 @@ function Timeline({ profile, kind, onKind }: { profile: Profile; kind: string; o
   for (const value of KINDS[kind] ?? []) query.append('kind', value)
   const list = useHereQuery<Page<Fact>>(`crm/profiles/${profile.customer_id}/timeline?${query}`)
   return (
-    <section className="space-y-3 lg:col-start-2 lg:row-span-3 lg:row-start-1">
+    <section className="space-y-3 lg:col-start-2 lg:row-span-5 lg:row-start-1">
       <CardTitle>{t('profiles.history')}</CardTitle>
       <div className="form-grid">
         <Select label={t('profiles.show')} value={kind} onChange={(e) => onKind(e.target.value)}>

@@ -4171,6 +4171,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/crm/data-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_data_requests_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_data_requests_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/data-requests/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_data_requests_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/data-requests/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Fichier du client, produit à chaque appel et journalisé ; jamais gardé. */
+        post: operations["crm_data_requests_file_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/crm/history/rebuild": {
         parameters: {
             query?: never;
@@ -4182,6 +4258,182 @@ export interface paths {
         put?: never;
         /** @description Refait l'historique de l'établissement ; accords, points et réclamations n'y sont pas. */
         post: operations["crm_history_rebuild_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/notes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Correction par son auteur, pendant 24 heures. */
+        put: operations["crm_notes_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/notes/{id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_notes_hide_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/notes/{id}/replace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_notes_replace_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/preference-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_preference_types_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_preference_types_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/preference-types/{code}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_preference_types_review_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/preferences/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["crm_preferences_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/preferences/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_preferences_confirm_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4258,6 +4510,40 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/profiles/{id}/birthday": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["crm_profiles_birthday_update"];
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["crm_profiles_birthday_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4408,6 +4694,74 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["crm_profiles_consents_withdraw_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/profiles/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_profiles_notes_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_profiles_notes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/profiles/{id}/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_profiles_preferences_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_profiles_preferences_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -26677,6 +27031,10 @@ export interface components {
          * @enum {string}
          */
         BillsInputModeEnum: "complete" | "convive" | "article" | "egale";
+        BirthdayInput: {
+            day: number;
+            month: number;
+        };
         /** @enum {unknown} */
         BlankEnum: "";
         Block: {
@@ -28738,6 +29096,43 @@ export interface components {
          * @enum {string}
          */
         CustomerKindEnum: "personne" | "societe";
+        CustomerNote: {
+            /** Format: uuid */
+            id: string;
+            readonly body: string;
+            visibility: components["schemas"]["NoteVisibilityEnum"];
+            establishment: string;
+            readonly author: string;
+            /** Format: date-time */
+            created_at: string;
+            /** @description Écrite dans cet établissement. */
+            readonly here: boolean;
+            readonly correctable: boolean;
+            readonly replaced: boolean;
+            /** Format: date-time */
+            hidden_at: string | null;
+            readonly hidden_by: string;
+            readonly hidden_reason: string;
+        };
+        CustomerNoteInput: {
+            body: string;
+            /** @default etablissement */
+            visibility: components["schemas"]["NoteVisibilityEnum"];
+        };
+        CustomerPreference: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            label: string;
+            family: components["schemas"]["PreferenceFamilyEnum"];
+            source: components["schemas"]["PreferenceSourceEnum"];
+            state: components["schemas"]["PreferenceStateEnum"];
+            observations: number;
+            /** Format: date */
+            observed_on: string | null;
+            /** Format: date-time */
+            confirmed_at: string | null;
+        };
         CustomerProfile: {
             /** Format: uuid */
             customer_id: string;
@@ -28776,6 +29171,60 @@ export interface components {
          * @enum {string}
          */
         CustomerStatusEnum: "actif" | "archive" | "fusionne" | "anonymise";
+        CustomerTastes: {
+            preferences: components["schemas"]["CustomerPreference"][];
+            birthday_known: boolean;
+            /** @description Avec le droit de lire la fiche. */
+            birthday: components["schemas"]["BirthdayInput"] | null;
+        };
+        DataRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            customer_id: string;
+            customer_number: string;
+            customer_name: string;
+            readonly erased: boolean;
+            kind: components["schemas"]["DataRequestKindEnum"];
+            status: components["schemas"]["DataRequestStatusEnum"];
+            /** Format: date */
+            received_on: string;
+            /** Format: date */
+            due_on: string;
+            /** @description Négatif : en retard. */
+            readonly days_left: number;
+            readonly identity_checked_by: string;
+            /** Format: date-time */
+            file_given_at: string | null;
+            /** Format: date-time */
+            closed_at: string | null;
+            refusal_reason: string;
+        };
+        DataRequestClose: {
+            /** @default  */
+            refusal_reason: string;
+        };
+        DataRequestInput: {
+            /** Format: uuid */
+            customer_id: string;
+            kind: components["schemas"]["DataRequestKindEnum"];
+            /** Format: date */
+            received_on: string;
+            identity_checked: boolean;
+        };
+        /**
+         * @description * `acces` - Access
+         *     * `effacement` - Erasure
+         * @enum {string}
+         */
+        DataRequestKindEnum: "acces" | "effacement";
+        /**
+         * @description * `ouverte` - Open
+         *     * `repondue` - Answered
+         *     * `refusee` - Refused
+         * @enum {string}
+         */
+        DataRequestStatusEnum: "ouverte" | "repondue" | "refusee";
         /**
          * @description * `JJ/MM/AAAA` - Slashed
          *     * `AAAAMMJJ` - Compact
@@ -36093,11 +36542,20 @@ export interface components {
             /** @description Une facture est saisie, pas encore contrôlée */
             checking: boolean;
         };
+        NoteHideInput: {
+            reason: string;
+        };
         NoteRow: {
             number: string;
             label: string;
             amounts: (string | null)[];
         };
+        /**
+         * @description * `etablissement` - Establishment
+         *     * `relation` - Relation
+         * @enum {string}
+         */
+        NoteVisibilityEnum: "etablissement" | "relation";
         Notice: {
             kind: components["schemas"]["NoticeKindEnum"];
             detail: string;
@@ -39602,6 +40060,11 @@ export interface components {
             channel: string;
             decision: components["schemas"]["ConsentAnswerEnum"];
         };
+        /** @description Jour et mois, sans l'année : elle n'est pas demandée. */
+        PreRegistrationBirthday: {
+            day: number;
+            month: number;
+        };
         PreRegistrationChoice: {
             /** Format: uuid */
             contact_id: string;
@@ -39631,9 +40094,83 @@ export interface components {
             arrival_time?: string | null;
             preferences?: string;
             consents?: components["schemas"]["PreRegistrationAnswer"][];
+            wishes?: string[];
+            birthday?: components["schemas"]["PreRegistrationBirthday"] | null;
         };
+        PreRegistrationWish: {
+            code: string;
+            family: string;
+            label: string;
+        };
+        PreRegistrationWishes: {
+            preferences: components["schemas"]["PreRegistrationWish"][];
+            /** @description Le client peut donner son anniversaire. */
+            birthday: boolean;
+        };
+        /**
+         * @description * `chambre` - Room
+         *     * `literie` - Bedding
+         *     * `restauration` - Food
+         *     * `communication` - Contact
+         *     * `transport` - Transport
+         * @enum {string}
+         */
+        PreferenceFamilyEnum: "chambre" | "literie" | "restauration" | "communication" | "transport";
+        PreferenceInput: {
+            code: string;
+            source: components["schemas"]["PreferenceInputSourceEnum"];
+        };
+        /**
+         * @description * `client` - client
+         *     * `equipe` - equipe
+         * @enum {string}
+         */
+        PreferenceInputSourceEnum: "client" | "equipe";
         PreferenceLinkSent: {
             email: string;
+        };
+        PreferenceReviewInput: {
+            approved: boolean;
+        };
+        /**
+         * @description * `client` - Client
+         *     * `pre_enregistrement` - Online
+         *     * `equipe` - Team
+         * @enum {string}
+         */
+        PreferenceSourceEnum: "client" | "pre_enregistrement" | "equipe";
+        /**
+         * @description * `durable` - durable
+         *     * `a_verifier` - a_verifier
+         *     * `a_confirmer` - a_confirmer
+         *     * `observee` - observee
+         * @enum {string}
+         */
+        PreferenceStateEnum: "durable" | "a_verifier" | "a_confirmer" | "observee";
+        /**
+         * @description * `proposee` - Proposed
+         *     * `active` - Active
+         *     * `retiree` - Retired
+         * @enum {string}
+         */
+        PreferenceStatusEnum: "proposee" | "active" | "retiree";
+        PreferenceType: {
+            code: string;
+            family: components["schemas"]["PreferenceFamilyEnum"];
+            label: string;
+            label_en: string;
+            status: components["schemas"]["PreferenceStatusEnum"];
+            client_only: boolean;
+            /** @description Fournie avec le logiciel. */
+            provided: boolean;
+        };
+        PreferenceTypeInput: {
+            family: components["schemas"]["PreferenceFamilyEnum"];
+            label: string;
+            /** @default  */
+            label_en: string;
+            /** @default false */
+            client_only: boolean;
         };
         PreparationTicket: {
             /** Format: uuid */
@@ -39795,6 +40332,12 @@ export interface components {
             last_visit_on: string | null;
             returning: boolean;
             elsewhere: boolean;
+            preferences: components["schemas"]["SummaryPreference"][];
+            /**
+             * Format: date
+             * @description Anniversaire pendant ces dates, ou aujourd'hui.
+             */
+            birthday: string | null;
         };
         /**
          * @description * `a_envoyer` - a_envoyer
@@ -39856,6 +40399,7 @@ export interface components {
             room_type: string;
             submitted: boolean;
             consents: components["schemas"]["PreRegistrationConsent"][];
+            wishes: components["schemas"]["PreRegistrationWishes"] | null;
         };
         PublicPreferences: {
             hotel: string;
@@ -43827,6 +44371,11 @@ export interface components {
             starts_on: string;
             /** Format: date */
             ends_on?: string | null;
+        };
+        SummaryPreference: {
+            label: string;
+            source: components["schemas"]["PreferenceSourceEnum"];
+            state: components["schemas"]["PreferenceStateEnum"];
         };
         Supplement: {
             /** Format: uuid */
@@ -53240,6 +53789,117 @@ export interface operations {
             };
         };
     };
+    crm_data_requests_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `ouverte` - Open
+                 *     * `repondue` - Answered
+                 *     * `refusee` - Refused
+                 */
+                status?: "ouverte" | "repondue" | "refusee";
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataRequest"][];
+                };
+            };
+        };
+    };
+    crm_data_requests_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataRequestInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DataRequestInput"];
+                "multipart/form-data": components["schemas"]["DataRequestInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataRequest"];
+                };
+            };
+        };
+    };
+    crm_data_requests_close_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DataRequestClose"];
+                "application/x-www-form-urlencoded": components["schemas"]["DataRequestClose"];
+                "multipart/form-data": components["schemas"]["DataRequestClose"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataRequest"];
+                };
+            };
+        };
+    };
+    crm_data_requests_file_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
     crm_history_rebuild_create: {
         parameters: {
             query?: never;
@@ -53254,6 +53914,218 @@ export interface operations {
         responses: {
             /** @description No response body */
             202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    crm_notes_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerNoteInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CustomerNoteInput"];
+                "multipart/form-data": components["schemas"]["CustomerNoteInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    crm_notes_hide_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteHideInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["NoteHideInput"];
+                "multipart/form-data": components["schemas"]["NoteHideInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    crm_notes_replace_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerNoteInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CustomerNoteInput"];
+                "multipart/form-data": components["schemas"]["CustomerNoteInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    crm_preference_types_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferenceType"][];
+                };
+            };
+        };
+    };
+    crm_preference_types_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreferenceTypeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PreferenceTypeInput"];
+                "multipart/form-data": components["schemas"]["PreferenceTypeInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferenceType"];
+                };
+            };
+        };
+    };
+    crm_preference_types_review_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreferenceReviewInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PreferenceReviewInput"];
+                "multipart/form-data": components["schemas"]["PreferenceReviewInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    crm_preferences_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    crm_preferences_confirm_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -53345,6 +54217,58 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ProfileAmounts"];
                 };
+            };
+        };
+    };
+    crm_profiles_birthday_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BirthdayInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["BirthdayInput"];
+                "multipart/form-data": components["schemas"]["BirthdayInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    crm_profiles_birthday_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -53545,9 +54469,126 @@ export interface operations {
             };
         };
     };
-    crm_profiles_summary_retrieve: {
+    crm_profiles_notes_list: {
         parameters: {
             query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerNote"][];
+                };
+            };
+        };
+    };
+    crm_profiles_notes_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerNoteInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CustomerNoteInput"];
+                "multipart/form-data": components["schemas"]["CustomerNoteInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    crm_profiles_preferences_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerTastes"];
+                };
+            };
+        };
+    };
+    crm_profiles_preferences_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreferenceInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PreferenceInput"];
+                "multipart/form-data": components["schemas"]["PreferenceInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    crm_profiles_summary_retrieve: {
+        parameters: {
+            query?: {
+                end?: string;
+                start?: string;
+                /**
+                 * @description Où l'on accueille : choisit les préférences utiles.
+                 *
+                 *     * `chambre` - chambre
+                 *     * `table` - table
+                 *     * `evenement` - evenement
+                 */
+                use?: "chambre" | "table" | "evenement";
+            };
             header: {
                 "X-Establishment-Id": string;
                 "X-Organisation-Id": string;

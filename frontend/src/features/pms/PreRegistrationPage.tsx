@@ -7,7 +7,8 @@ import type { components } from '@/api/schema'
 import { ErrorMessage, Field, Form, Page } from '@/components/ui'
 import { Select } from '@/features/admin/shared'
 import { Questions } from '@/features/crm/Questions'
-import { toSend, type Answers } from '@/features/crm/model'
+import { Wishes } from '@/features/crm/Wishes'
+import { complete, toSend, type Answers, type Birthday } from '@/features/crm/model'
 import i18n, { english } from '@/i18n'
 import { DOCUMENTS } from './documents'
 
@@ -42,6 +43,9 @@ function GuestForm({ lang, onSwitch }: { lang: 'fr' | 'en'; onSwitch: () => void
     placeholderData: keepPreviousData,
   })
   const [answers, setAnswers] = useState<Answers>({})
+  const [chosen, setChosen] = useState<string[]>([])
+  const [birthday, setBirthday] = useState<Partial<Birthday>>({})
+  const wishes = stay.data?.wishes
   const questions = stay.data?.consents ?? []
   const send = useMutation({
     mutationFn: (v: Record<string, string>) => request<null>(path, {
@@ -51,6 +55,7 @@ function GuestForm({ lang, onSwitch }: { lang: 'fr' | 'en'; onSwitch: () => void
         first_name: v.first_name, last_name: v.last_name, birth_date: v.birth_date || null, nationality: v.nationality,
         document_type: v.document_type, document_number: v.document_number, document_valid_until: v.document_valid_until || null,
         document_country: v.document_country, arrival_time: v.arrival_time || null, preferences: v.preferences,
+        ...(wishes && { wishes: chosen, birthday: complete(birthday) }),
         ...(questions.length > 0 && { consents: toSend(questions, answers) }),
       },
     }),
@@ -82,6 +87,7 @@ function GuestForm({ lang, onSwitch }: { lang: 'fr' | 'en'; onSwitch: () => void
             <Field name="arrival_time" type="time" label={t('booking.expectedArrival')} />
             <Field name="preferences" label={t('preRegistration.preferences')} maxLength={500} />
             <p className="text-sm text-neutral-600">{t('preRegistration.privacy')}</p>
+            {wishes && <Wishes asked={wishes} chosen={chosen} onChoose={setChosen} birthday={birthday} onBirthday={setBirthday} />}
             {questions.length > 0 && (
               <div className="space-y-4 border-t border-neutral-200 pt-4">
                 <p className="text-sm">{t('preferences.free')}</p>

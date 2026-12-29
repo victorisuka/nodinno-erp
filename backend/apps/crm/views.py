@@ -110,10 +110,14 @@ class CustomerConsentView(CrmView):
 
     def shown(self, customer, visit):
         place = self.place
+        known = consents.overview(customer, place)
+        if self.support is not None:  # Le support ne lit pas les contacts (15.3).
+            for row in known:
+                row["value"] = contacts.masked(row["value"])
         return Response(
             ConsentOverviewSerializer(
                 {
-                    "contacts": consents.overview(customer, place),
+                    "contacts": known,
                     "to_ask": consents.to_ask(customer, place, **visit),
                 }
             ).data

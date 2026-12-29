@@ -217,7 +217,9 @@ def test_the_public_page_shows_little_and_changes_nothing(client, h):
         "room_type",
         "submitted",
         "consents",
+        "wishes",
     }
+    assert seen.json()["wishes"] is None
     assert seen.json()["consents"] == []  # Module CRM inactif : aucune question.
     assert public(client, token, FORM).status_code == 204
     again = public(client, token)

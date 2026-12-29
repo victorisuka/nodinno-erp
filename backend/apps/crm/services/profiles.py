@@ -4,6 +4,7 @@ Le détail suit les droits, établissement par établissement. De ce qu'il ne pe
 l'utilisateur apprend une seule chose : le client est connu du groupe (3.5).
 """
 
+import datetime
 from collections import defaultdict
 from decimal import Decimal
 
@@ -18,8 +19,8 @@ from apps.socle.services import customers as customer_files
 from apps.socle.services import history as pieces
 from apps.socle.services import money
 
-from ..models import CustomerFact, CustomerMetric, CustomerProfile
-from . import measures
+from ..models import CustomerFact, CustomerMetric, CustomerProfile, PreferenceType
+from . import birthdays, measures, tastes
 
 Kind = CustomerFact.Kind
 SUMMARY, VIEW, AMOUNTS = (
@@ -31,6 +32,15 @@ MONEY = [Kind.INVOICE, Kind.CREDIT_NOTE, Kind.COVERED]
 # Le client est venu, ou il a payé : une simple réservation ne le rend pas « connu ».
 CAME = Q(kind__in=[Kind.STAY, Kind.VISIT, Kind.EVENT, Kind.INVOICE], done=True)
 PIECES = 100
+# Familles utiles selon l'endroit où l'on accueille (4.2) ; trois souhaits au plus (12.4).
+Family = PreferenceType.Family
+USES = {
+    "chambre": (Family.ROOM, Family.BEDDING),
+    "table": (Family.FOOD,),
+    "evenement": (Family.FOOD, Family.CONTACT),
+}
+SHOWN = 3
+LONGEST_STAY = datetime.timedelta(days=60)
 ORDERS = {
     "recent": [F("last").desc(nulls_last=True)],
     "stays": [F("stays").desc(), F("last").desc(nulls_last=True)],
@@ -192,11 +202,15 @@ def shown(amount, currency) -> str:
     return str(money.quantize(amount, currency))
 
 
-def summary(customer, establishment_id) -> dict:
+def summary(customer, establishment_id, *, use="", start=None, end=None) -> dict:
     """À l'accueil : ce qui aide à recevoir, sans montant ni détail d'un autre établissement."""
     here = CustomerMetric.objects.filter(
         profile__customer=customer, establishment=establishment_id
     ).first()
+    profile = CustomerProfile.objects.filter(customer=customer).first()
+    start = start or tastes.today(establishment_id)
+    # Assez pour un séjour, trop peu pour chercher une date de naissance de proche en proche.
+    end = min(max(end or start, start), start + LONGEST_STAY)
     return {
         "stays": here.stays if here else 0,
         "visits": here.visits if here else 0,
@@ -204,4 +218,6 @@ def summary(customer, establishment_id) -> dict:
         "last_visit_on": here.last_visit_on if here else None,
         "returning": bool(here) and here.stays_year >= measures.RETURNING,
         "elsewhere": _elsewhere(customer, [establishment_id]),
+        "preferences": tastes.useful(customer, USES[use], SHOWN) if use else [],
+        "birthday": birthdays.between(profile, start, end),
     }

@@ -9,16 +9,23 @@ class CrmConfig(AppConfig):
         from apps.pms.services import pre_registration, registration
         from apps.socle.services import customers
 
-        from .services import arrival, consents, history
+        from .services import arrival, birthdays, consents, history, notes, requests, tastes
 
         for hooks, hook in (
             (customers.MERGE_HANDLERS, consents.merged),
+            # Avant l'historique, qui efface le profil de la fiche fusionnée.
+            (customers.MERGE_HANDLERS, birthdays.merged),
             (customers.MERGE_HANDLERS, history.merged),
+            (customers.MERGE_HANDLERS, tastes.merged),
+            (customers.MERGE_HANDLERS, notes.merged),
+            (customers.MERGE_HANDLERS, requests.merged),
             (customers.ANONYMISATION_HANDLERS, consents.anonymised),
             (customers.ANONYMISATION_HANDLERS, history.anonymised),
+            (customers.ANONYMISATION_HANDLERS, requests.anonymised),
             # Le PMS pose les questions d'accord sans connaître le CRM (10.1).
             (pre_registration.CONSENT_SOURCES, arrival.Online),
             (registration.CONSENT_SOURCES, arrival.printed),
+            (pre_registration.WISH_SOURCES, arrival.Wishes),
         ):
             if hook not in hooks:
                 hooks.append(hook)

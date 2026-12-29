@@ -7,7 +7,7 @@ seules les factures du Socle en donnent.
 
 from zoneinfo import ZoneInfo
 
-from ..models import Folio, Reservation, Stay
+from ..models import Folio, Occupant, Reservation, Stay
 
 Status = Reservation.Status
 
@@ -58,6 +58,18 @@ def of_reservation(reservation_id) -> list[dict]:
                 )
             )
     return found
+
+
+def in_house(establishment_id) -> list[tuple]:
+    """Personnes logées en ce moment : (client, numéro de réservation, chambre)."""
+    rows = Occupant.objects.filter(
+        stay__establishment_id=establishment_id, stay__reservation__status=Status.CHECKED_IN
+    )
+    return list(
+        rows.order_by("-primary", "created_at").values_list(
+            "customer_id", "stay__reservation__number", "stay__reservation__room__number"
+        )
+    )
 
 
 def folio_guest(folio_id):

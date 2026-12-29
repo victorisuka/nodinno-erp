@@ -49,6 +49,9 @@ HOURS = range(8, 20)
 # Questions d'accord de contact, posées par un module qui les connaît (CRM) : un objet avec
 # `questions(client, hôtel, langue)` et `record(client, hôtel, réponses)`.
 CONSENT_SOURCES = []
+# Préférences et anniversaire du client, retenus par ce même module : `questions(client, hôtel,
+# langue)` ou rien, puis `record(client, hôtel, codes, anniversaire)`.
+WISH_SOURCES = []
 # Un client signalé attend la décision du responsable avant qu'on lui écrive.
 VIGILANCE_OK = (vigilance.NONE, vigilance.ACCEPTED)
 
@@ -286,7 +289,14 @@ def public_view(token, language=languages.FRENCH) -> dict:
                     reservation.customer, reservation.establishment, language
                 )
             ],
+            "wishes": next(filter(None, map(_wishes(reservation, language), WISH_SOURCES)), None),
         }
+
+
+def _wishes(reservation, language):
+    return lambda source: source.questions(
+        reservation.customer, reservation.establishment, language
+    )
 
 
 def submit(token, data) -> None:
@@ -302,6 +312,9 @@ def submit(token, data) -> None:
         answers = data.pop("consents", [])
         for source in CONSENT_SOURCES if answers else ():
             source.record(reservation.customer, reservation.establishment, answers)
+        wishes, birthday = data.pop("wishes", []), data.pop("birthday", None)
+        for source in WISH_SOURCES if wishes or birthday else ():
+            source.record(reservation.customer, reservation.establishment, wishes, birthday)
         content = json.dumps(data, default=str).encode()
         row.payload_encrypted = mfa._fernet().encrypt(content).decode()
         row.status, row.submitted_at = Status.SUBMITTED, timezone.now()

@@ -79,7 +79,7 @@ function Summary({ row }: { row: Booking }) {
         <Badge tone={STATUS_TONES[row.status]}>{t(`banquets.statuses.${row.status}`)}</Badge>
         {row.second_rank && <Badge tone="warning">{t('banquets.states.second_rang')}</Badge>}
       </p>
-      <GuestSummary customerId={row.customer_id} />
+      <GuestSummary customerId={row.customer_id} use="evenement" />
       {row.option_until && <p>{t('banquets.optionUntil', { date: shown(row.option_until) })}</p>}
       {row.confirmed_at && <p>{t('banquets.confirmed.by', { date: shown(row.confirmed_at), name: row.confirmed_by })} {t('banquets.confirmed.guests', { count: row.guaranteed ?? 0 })}</p>}
       {row.unpaid_reason && <p>{t('banquets.confirmed.unpaid', { reason: row.unpaid_reason })}</p>}

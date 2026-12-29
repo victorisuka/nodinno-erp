@@ -5,12 +5,15 @@ import { Badge } from '@/components/ui'
 import { useHereQuery, useOrganisation } from '@/features/admin/api'
 import { showDates } from '@/lib/dates'
 
+type Use = 'chambre' | 'table' | 'evenement'
+
 /** Résumé à l'accueil (E236), sans montant. Il se charge à côté : l'écran qui le porte n'attend pas,
  * et sans réponse il n'affiche rien. */
-export function GuestSummary({ customerId }: { customerId: string }) {
+export function GuestSummary({ customerId, use, start, end }: { customerId: string; use?: Use; start?: string; end?: string }) {
   const { t } = useTranslation()
   const { canHere } = useOrganisation()
-  const { data } = useHereQuery<components['schemas']['ProfileSummary']>(`crm/profiles/${customerId}/summary`, canHere('customer_profile.view_summary'))
+  const query = new URLSearchParams({ ...(use && { use }), ...(start && { start }), ...(end && { end }) }).toString()
+  const { data } = useHereQuery<components['schemas']['ProfileSummary']>(`crm/profiles/${customerId}/summary${query && `?${query}`}`, canHere('customer_profile.view_summary'))
   if (!data) return null
   const past = [
     data.stays > 0 && t('profiles.stays', { count: data.stays }),
@@ -22,6 +25,10 @@ export function GuestSummary({ customerId }: { customerId: string }) {
       {data.returning && <Badge tone="good">{t('profiles.returning')}</Badge>}
       {past.length > 0 && <span>{t('profiles.already', { what: past.join(', ') })}</span>}
       {data.last_visit_on && <span>{t('profiles.lastVisitOn', { date: showDates(data.last_visit_on) })}</span>}
+      {data.birthday && <Badge tone="info">{t('knowledge.birthdayOn', { date: showDates(data.birthday) })}</Badge>}
+      {data.preferences.map((p) => (
+        <span key={p.label}><strong>{p.label}</strong> <span className="text-neutral-600">({t(p.state === 'a_verifier' ? 'knowledge.toCheck' : `knowledge.sources.${p.source}`)})</span></span>
+      ))}
       {data.elsewhere && <span>{t('profiles.elsewhere')}</span>}
       {past.length === 0 && !data.elsewhere && <span>{t('profiles.firstTime')}</span>}
       {canHere('customer_profile.view') && <Link className="underline" to={`/historique-clients/${customerId}`}>{t('profiles.open')}</Link>}

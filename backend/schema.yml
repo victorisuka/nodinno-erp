@@ -9788,6 +9788,183 @@ paths:
                 items:
                   $ref: '#/components/schemas/ConsentImportLine'
           description: ''
+  /api/v1/crm/data-requests:
+    get:
+      operationId: crm_data_requests_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: status
+        schema:
+          enum:
+          - ouverte
+          - repondue
+          - refusee
+          type: string
+          default: ''
+          minLength: 1
+        description: |-
+          * `ouverte` - Open
+          * `repondue` - Answered
+          * `refusee` - Refused
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DataRequest'
+          description: ''
+    post:
+      operationId: crm_data_requests_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DataRequestInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DataRequestInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DataRequestInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataRequest'
+          description: ''
+  /api/v1/crm/data-requests/{id}/close:
+    post:
+      operationId: crm_data_requests_close_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DataRequestClose'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DataRequestClose'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DataRequestClose'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataRequest'
+          description: ''
+  /api/v1/crm/data-requests/{id}/file:
+    post:
+      operationId: crm_data_requests_file_create
+      description: Fichier du client, produit à chaque appel et journalisé ; jamais
+        gardé.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/crm/history/rebuild:
     post:
       operationId: crm_history_rebuild_create
@@ -9810,6 +9987,335 @@ paths:
       - cookieAuth: []
       responses:
         '202':
+          description: No response body
+  /api/v1/crm/notes/{id}:
+    put:
+      operationId: crm_notes_update
+      description: Correction par son auteur, pendant 24 heures.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerNoteInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CustomerNoteInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CustomerNoteInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/crm/notes/{id}/hide:
+    post:
+      operationId: crm_notes_hide_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoteHideInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NoteHideInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NoteHideInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/crm/notes/{id}/replace:
+    post:
+      operationId: crm_notes_replace_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerNoteInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CustomerNoteInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CustomerNoteInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/crm/preference-types:
+    get:
+      operationId: crm_preference_types_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PreferenceType'
+          description: ''
+    post:
+      operationId: crm_preference_types_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreferenceTypeInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PreferenceTypeInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PreferenceTypeInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreferenceType'
+          description: ''
+  /api/v1/crm/preference-types/{code}/review:
+    post:
+      operationId: crm_preference_types_review_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreferenceReviewInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PreferenceReviewInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PreferenceReviewInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/crm/preferences/{id}:
+    delete:
+      operationId: crm_preferences_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/crm/preferences/{id}/confirm:
+    post:
+      operationId: crm_preferences_confirm_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
           description: No response body
   /api/v1/crm/profiles:
     get:
@@ -9969,6 +10475,87 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProfileAmounts'
           description: ''
+  /api/v1/crm/profiles/{id}/birthday:
+    put:
+      operationId: crm_profiles_birthday_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BirthdayInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BirthdayInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BirthdayInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+    delete:
+      operationId: crm_profiles_birthday_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/crm/profiles/{id}/consents:
     get:
       operationId: crm_profiles_consents_retrieve
@@ -10294,11 +10881,17 @@ paths:
       responses:
         '204':
           description: No response body
-  /api/v1/crm/profiles/{id}/summary:
+  /api/v1/crm/profiles/{id}/notes:
     get:
-      operationId: crm_profiles_summary_retrieve
-      description: 'Résumé à l''accueil (E236) : l''établissement où l''on travaille,
-        et rien d''autre.'
+      operationId: crm_profiles_notes_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -10316,6 +10909,198 @@ paths:
           type: string
           format: uuid
         required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CustomerNote'
+          description: ''
+    post:
+      operationId: crm_profiles_notes_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerNoteInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CustomerNoteInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CustomerNoteInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/crm/profiles/{id}/preferences:
+    get:
+      operationId: crm_profiles_preferences_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerTastes'
+          description: ''
+    post:
+      operationId: crm_profiles_preferences_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreferenceInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PreferenceInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PreferenceInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/crm/profiles/{id}/summary:
+    get:
+      operationId: crm_profiles_summary_retrieve
+      description: 'Résumé à l''accueil (E236) : l''établissement où l''on travaille,
+        et rien d''autre.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: use
+        schema:
+          enum:
+          - chambre
+          - table
+          - evenement
+          type: string
+          default: ''
+          minLength: 1
+        description: |-
+          Où l'on accueille : choisit les préférences utiles.
+
+          * `chambre` - chambre
+          * `table` - table
+          * `evenement` - evenement
       tags:
       - crm
       security:
@@ -59302,6 +60087,20 @@ components:
         * `convive` - convive
         * `article` - article
         * `egale` - egale
+    BirthdayInput:
+      type: object
+      properties:
+        day:
+          type: integer
+          maximum: 31
+          minimum: 1
+        month:
+          type: integer
+          maximum: 12
+          minimum: 1
+      required:
+      - day
+      - month
     BlankEnum:
       enum:
       - ''
@@ -64303,6 +65102,106 @@ components:
       description: |-
         * `personne` - Person
         * `societe` - Company
+    CustomerNote:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        body:
+          type: string
+          readOnly: true
+        visibility:
+          $ref: '#/components/schemas/NoteVisibilityEnum'
+        establishment:
+          type: string
+        author:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+        here:
+          type: boolean
+          readOnly: true
+          description: Écrite dans cet établissement.
+        correctable:
+          type: boolean
+          readOnly: true
+        replaced:
+          type: boolean
+          readOnly: true
+        hidden_at:
+          type: string
+          format: date-time
+          nullable: true
+        hidden_by:
+          type: string
+          readOnly: true
+        hidden_reason:
+          type: string
+          readOnly: true
+      required:
+      - author
+      - body
+      - correctable
+      - created_at
+      - establishment
+      - here
+      - hidden_at
+      - hidden_by
+      - hidden_reason
+      - id
+      - replaced
+      - visibility
+    CustomerNoteInput:
+      type: object
+      properties:
+        body:
+          type: string
+          maxLength: 280
+        visibility:
+          allOf:
+          - $ref: '#/components/schemas/NoteVisibilityEnum'
+          default: etablissement
+      required:
+      - body
+    CustomerPreference:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        label:
+          type: string
+        family:
+          $ref: '#/components/schemas/PreferenceFamilyEnum'
+        source:
+          $ref: '#/components/schemas/PreferenceSourceEnum'
+        state:
+          $ref: '#/components/schemas/PreferenceStateEnum'
+        observations:
+          type: integer
+        observed_on:
+          type: string
+          format: date
+          nullable: true
+        confirmed_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - code
+      - confirmed_at
+      - family
+      - id
+      - label
+      - observations
+      - observed_on
+      - source
+      - state
     CustomerProfile:
       type: object
       properties:
@@ -64407,6 +65306,125 @@ components:
         * `archive` - Archived
         * `fusionne` - Merged
         * `anonymise` - Anonymised
+    CustomerTastes:
+      type: object
+      properties:
+        preferences:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerPreference'
+        birthday_known:
+          type: boolean
+        birthday:
+          allOf:
+          - $ref: '#/components/schemas/BirthdayInput'
+          nullable: true
+          description: Avec le droit de lire la fiche.
+      required:
+      - birthday
+      - birthday_known
+      - preferences
+    DataRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        customer_id:
+          type: string
+          format: uuid
+        customer_number:
+          type: string
+        customer_name:
+          type: string
+        erased:
+          type: boolean
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/DataRequestKindEnum'
+        status:
+          $ref: '#/components/schemas/DataRequestStatusEnum'
+        received_on:
+          type: string
+          format: date
+        due_on:
+          type: string
+          format: date
+        days_left:
+          type: integer
+          readOnly: true
+          description: 'Négatif : en retard.'
+        identity_checked_by:
+          type: string
+          readOnly: true
+        file_given_at:
+          type: string
+          format: date-time
+          nullable: true
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        refusal_reason:
+          type: string
+      required:
+      - closed_at
+      - customer_id
+      - customer_name
+      - customer_number
+      - days_left
+      - due_on
+      - erased
+      - file_given_at
+      - id
+      - identity_checked_by
+      - kind
+      - received_on
+      - refusal_reason
+      - status
+    DataRequestClose:
+      type: object
+      properties:
+        refusal_reason:
+          type: string
+          default: ''
+          maxLength: 300
+    DataRequestInput:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/DataRequestKindEnum'
+        received_on:
+          type: string
+          format: date
+        identity_checked:
+          type: boolean
+      required:
+      - customer_id
+      - identity_checked
+      - kind
+      - received_on
+    DataRequestKindEnum:
+      enum:
+      - acces
+      - effacement
+      type: string
+      description: |-
+        * `acces` - Access
+        * `effacement` - Erasure
+    DataRequestStatusEnum:
+      enum:
+      - ouverte
+      - repondue
+      - refusee
+      type: string
+      description: |-
+        * `ouverte` - Open
+        * `repondue` - Answered
+        * `refusee` - Refused
     DateFormatEnum:
       enum:
       - JJ/MM/AAAA
@@ -82001,6 +83019,14 @@ components:
       - supplier
       - unit
       - value
+    NoteHideInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 200
+      required:
+      - reason
     NoteRow:
       type: object
       properties:
@@ -82017,6 +83043,14 @@ components:
       - amounts
       - label
       - number
+    NoteVisibilityEnum:
+      enum:
+      - etablissement
+      - relation
+      type: string
+      description: |-
+        * `etablissement` - Establishment
+        * `relation` - Relation
     Notice:
       type: object
       properties:
@@ -90527,6 +91561,21 @@ components:
       - contact_id
       - decision
       - text_id
+    PreRegistrationBirthday:
+      type: object
+      description: 'Jour et mois, sans l''année : elle n''est pas demandée.'
+      properties:
+        day:
+          type: integer
+          maximum: 31
+          minimum: 1
+        month:
+          type: integer
+          maximum: 12
+          minimum: 1
+      required:
+      - day
+      - month
     PreRegistrationChoice:
       type: object
       properties:
@@ -90606,11 +91655,80 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PreRegistrationAnswer'
+        wishes:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+          maxItems: 60
+        birthday:
+          allOf:
+          - $ref: '#/components/schemas/PreRegistrationBirthday'
+          nullable: true
       required:
       - document_number
       - document_type
       - first_name
       - last_name
+    PreRegistrationWish:
+      type: object
+      properties:
+        code:
+          type: string
+        family:
+          type: string
+        label:
+          type: string
+      required:
+      - code
+      - family
+      - label
+    PreRegistrationWishes:
+      type: object
+      properties:
+        preferences:
+          type: array
+          items:
+            $ref: '#/components/schemas/PreRegistrationWish'
+        birthday:
+          type: boolean
+          description: Le client peut donner son anniversaire.
+      required:
+      - birthday
+      - preferences
+    PreferenceFamilyEnum:
+      enum:
+      - chambre
+      - literie
+      - restauration
+      - communication
+      - transport
+      type: string
+      description: |-
+        * `chambre` - Room
+        * `literie` - Bedding
+        * `restauration` - Food
+        * `communication` - Contact
+        * `transport` - Transport
+    PreferenceInput:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 40
+        source:
+          $ref: '#/components/schemas/PreferenceInputSourceEnum'
+      required:
+      - code
+      - source
+    PreferenceInputSourceEnum:
+      enum:
+      - client
+      - equipe
+      type: string
+      description: |-
+        * `client` - client
+        * `equipe` - equipe
     PreferenceLinkSent:
       type: object
       properties:
@@ -90618,6 +91736,89 @@ components:
           type: string
       required:
       - email
+    PreferenceReviewInput:
+      type: object
+      properties:
+        approved:
+          type: boolean
+      required:
+      - approved
+    PreferenceSourceEnum:
+      enum:
+      - client
+      - pre_enregistrement
+      - equipe
+      type: string
+      description: |-
+        * `client` - Client
+        * `pre_enregistrement` - Online
+        * `equipe` - Team
+    PreferenceStateEnum:
+      enum:
+      - durable
+      - a_verifier
+      - a_confirmer
+      - observee
+      type: string
+      description: |-
+        * `durable` - durable
+        * `a_verifier` - a_verifier
+        * `a_confirmer` - a_confirmer
+        * `observee` - observee
+    PreferenceStatusEnum:
+      enum:
+      - proposee
+      - active
+      - retiree
+      type: string
+      description: |-
+        * `proposee` - Proposed
+        * `active` - Active
+        * `retiree` - Retired
+    PreferenceType:
+      type: object
+      properties:
+        code:
+          type: string
+        family:
+          $ref: '#/components/schemas/PreferenceFamilyEnum'
+        label:
+          type: string
+        label_en:
+          type: string
+        status:
+          $ref: '#/components/schemas/PreferenceStatusEnum'
+        client_only:
+          type: boolean
+        provided:
+          type: boolean
+          description: Fournie avec le logiciel.
+      required:
+      - client_only
+      - code
+      - family
+      - label
+      - label_en
+      - provided
+      - status
+    PreferenceTypeInput:
+      type: object
+      properties:
+        family:
+          $ref: '#/components/schemas/PreferenceFamilyEnum'
+        label:
+          type: string
+          maxLength: 80
+        label_en:
+          type: string
+          default: ''
+          maxLength: 80
+        client_only:
+          type: boolean
+          default: false
+      required:
+      - family
+      - label
     PreparationTicket:
       type: object
       properties:
@@ -91045,10 +92246,21 @@ components:
           type: boolean
         elsewhere:
           type: boolean
+        preferences:
+          type: array
+          items:
+            $ref: '#/components/schemas/SummaryPreference'
+        birthday:
+          type: string
+          format: date
+          nullable: true
+          description: Anniversaire pendant ces dates, ou aujourd'hui.
       required:
+      - birthday
       - elsewhere
       - events
       - last_visit_on
+      - preferences
       - returning
       - stays
       - visits
@@ -91190,6 +92402,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PreRegistrationConsent'
+        wishes:
+          allOf:
+          - $ref: '#/components/schemas/PreRegistrationWishes'
+          nullable: true
       required:
       - arrival
       - consents
@@ -91197,6 +92413,7 @@ components:
       - hotel
       - room_type
       - submitted
+      - wishes
     PublicPreferences:
       type: object
       properties:
@@ -100865,6 +102082,19 @@ components:
       required:
       - module
       - starts_on
+    SummaryPreference:
+      type: object
+      properties:
+        label:
+          type: string
+        source:
+          $ref: '#/components/schemas/PreferenceSourceEnum'
+        state:
+          $ref: '#/components/schemas/PreferenceStateEnum'
+      required:
+      - label
+      - source
+      - state
     Supplement:
       type: object
       properties:

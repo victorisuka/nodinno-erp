@@ -344,6 +344,17 @@ class PreRegistrationConsentSerializer(serializers.Serializer):
     choices = PreRegistrationChoiceSerializer(many=True)
 
 
+class PreRegistrationWishSerializer(serializers.Serializer):
+    code = serializers.CharField()
+    family = serializers.CharField()
+    label = serializers.CharField()
+
+
+class PreRegistrationWishesSerializer(serializers.Serializer):
+    preferences = PreRegistrationWishSerializer(many=True)
+    birthday = serializers.BooleanField(help_text="Le client peut donner son anniversaire.")
+
+
 class PublicPreRegistrationSerializer(serializers.Serializer):
     hotel = serializers.CharField()
     arrival = serializers.DateField()
@@ -351,6 +362,7 @@ class PublicPreRegistrationSerializer(serializers.Serializer):
     room_type = serializers.CharField()
     submitted = serializers.BooleanField()
     consents = PreRegistrationConsentSerializer(many=True)
+    wishes = PreRegistrationWishesSerializer(allow_null=True)
 
 
 class PreRegistrationForm(serializers.Serializer):
@@ -373,9 +385,20 @@ class PreRegistrationAnswer(serializers.Serializer):
     decision = serializers.ChoiceField(choices=["accord", "refus"])
 
 
+class PreRegistrationBirthday(serializers.Serializer):
+    """Jour et mois, sans l'année : elle n'est pas demandée."""
+
+    day = serializers.IntegerField(min_value=1, max_value=31)
+    month = serializers.IntegerField(min_value=1, max_value=12)
+
+
 class PreRegistrationInput(PreRegistrationForm):
     # Sans réponse, rien n'est enregistré : le silence vaut refus.
     consents = PreRegistrationAnswer(many=True, required=False, max_length=60)
+    wishes = serializers.ListField(
+        child=serializers.CharField(max_length=40), required=False, max_length=60
+    )
+    birthday = PreRegistrationBirthday(required=False, allow_null=True)
 
 
 class ReviewSerializer(PreRegistrationForm):

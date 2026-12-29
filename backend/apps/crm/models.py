@@ -252,14 +252,32 @@ class ConsentPass(TenantModel):
 
 
 class CustomerProfile(TenantModel):
-    """Prolongement de la fiche du Socle, né au premier fait (RG-PRF-01). Aucune identité ici."""
+    """Prolongement de la fiche du Socle, né au premier fait (RG-PRF-01). Aucune identité ici.
+
+    L'anniversaire est donné par le client pour recevoir une attention : jour et mois, sans
+    l'année. Il ne vient jamais de la date de naissance de sa pièce d'identité (4.4).
+    """
 
     customer = cited(Customer)
+    birthday_day = models.PositiveSmallIntegerField(null=True)
+    birthday_month = models.PositiveSmallIntegerField(null=True)
+    # Dernier jour où la réception a été prévenue : une fois par anniversaire.
+    greeted_on = models.DateField(null=True)
 
     class Meta:
         constraints = [
             org_id("profile"),
             models.UniqueConstraint(fields=["organisation", "customer"], name="crm_profile_once"),
+            models.CheckConstraint(
+                condition=Q(birthday_day=None, birthday_month=None)
+                | Q(
+                    birthday_day__isnull=False,
+                    birthday_month__isnull=False,
+                    birthday_day__range=(1, 31),
+                    birthday_month__range=(1, 12),
+                ),
+                name="crm_profile_birthday",
+            ),
         ]
 
     def __str__(self):
@@ -374,3 +392,172 @@ class CustomerMetric(TenantModel):
 
     def __str__(self):
         return str(self.profile_id)
+
+
+# Préférences, remarques et demandes du client (section 4 ; lot CRM-L3).
+
+
+class PreferenceType(TenantModel):
+    """Valeur du catalogue ajoutée par l'organisation, ou valeur fournie qu'elle a retirée.
+
+    Les valeurs fournies vivent dans le code (`services/tastes.py`). Une valeur ajoutée est relue
+    avant de servir (RG-PRE-01).
+    """
+
+    class Family(models.TextChoices):
+        ROOM = "chambre"
+        BEDDING = "literie"
+        FOOD = "restauration"
+        CONTACT = "communication"
+        TRANSPORT = "transport"
+
+    class Status(models.TextChoices):
+        PROPOSED = "proposee"
+        ACTIVE = "active"
+        RETIRED = "retiree"
+
+    code = models.CharField(max_length=40)
+    family = models.CharField(max_length=20, choices=Family)
+    label = models.CharField(max_length=80)
+    label_en = models.CharField(max_length=80, blank=True)
+    # Le client seul peut la demander : un employé ne la note jamais de lui-même (RG-PRE-02).
+    client_only = models.BooleanField(default=False)
+    status = models.CharField(max_length=10, choices=Status, default=Status.PROPOSED)
+    proposed_by = cited(settings.AUTH_USER_MODEL, null=True)
+    reviewed_by = cited(settings.AUTH_USER_MODEL, null=True)
+
+    class Meta:
+        constraints = [
+            org_id("preferencetype"),
+            models.UniqueConstraint(
+                fields=["organisation", "code"], name="crm_preferencetype_once"
+            ),
+        ]
+
+    def __str__(self):
+        return self.label
+
+
+class CustomerPreference(TenantModel):
+    """Goût d'un client, connu de tout le groupe : un souhait, pas une garantie (4.2)."""
+
+    class Source(models.TextChoices):
+        CLIENT = "client"
+        ONLINE = "pre_enregistrement"
+        TEAM = "equipe"
+
+    customer = cited(Customer)
+    code = models.CharField(max_length=40)
+    source = models.CharField(max_length=20, choices=Source)
+    # Observations de l'équipe, une par jour au plus.
+    observations = models.PositiveSmallIntegerField(default=0)
+    observed_on = models.DateField(null=True)
+    # Dite par le client, ou confirmée par un employé ; vide tant qu'elle est seulement observée.
+    confirmed_at = models.DateTimeField(null=True)
+    establishment = cited(Establishment)
+    author = cited(settings.AUTH_USER_MODEL, null=True)
+
+    class Meta:
+        constraints = [
+            org_id("preference"),
+            models.UniqueConstraint(
+                fields=["organisation", "customer", "code"], name="crm_preference_once"
+            ),
+            models.CheckConstraint(
+                condition=Q(confirmed_at__isnull=False)
+                | Q(source="equipe", observations__gt=0, observed_on__isnull=False),
+                name="crm_preference_known",
+            ),
+        ]
+
+    def __str__(self):
+        return self.code
+
+
+class CustomerNote(TenantModel):
+    """Remarque d'un employé, qu'on doit pouvoir lire au client (4.3)."""
+
+    class Visibility(models.TextChoices):
+        ESTABLISHMENT = "etablissement"
+        RELATION = "relation"
+
+    customer = cited(Customer)
+    establishment = cited(Establishment)
+    body = models.CharField(max_length=280)
+    visibility = models.CharField(
+        max_length=20, choices=Visibility, default=Visibility.ESTABLISHMENT
+    )
+    author = cited(settings.AUTH_USER_MODEL, null=True)
+    # La remarque que celle-ci remplace ; l'ancienne reste tracée (RG-PRE-03).
+    replaces = models.OneToOneField(
+        "self", null=True, on_delete=models.SET_NULL, related_name="replacement"
+    )
+    hidden_at = models.DateTimeField(null=True)
+    hidden_by = cited(settings.AUTH_USER_MODEL, null=True)
+    hidden_reason = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("note"),
+            models.CheckConstraint(
+                condition=Q(hidden_at=None, hidden_by=None, hidden_reason="")
+                | Q(hidden_at__isnull=False) & ~Q(hidden_reason=""),
+                name="crm_note_hidden",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "customer", "-created_at"], name="crm_note_customer"
+            )
+        ]
+
+    def __str__(self):
+        return str(self.pk)
+
+
+class DataRequest(TenantModel):
+    """Le client demande ses données, ou leur effacement (11.4)."""
+
+    class Kind(models.TextChoices):
+        ACCESS = "acces"
+        ERASURE = "effacement"
+
+    class Status(models.TextChoices):
+        OPEN = "ouverte"
+        ANSWERED = "repondue"
+        REFUSED = "refusee"
+
+    customer = cited(Customer)
+    establishment = cited(Establishment)
+    kind = models.CharField(max_length=20, choices=Kind)
+    status = models.CharField(max_length=10, choices=Status, default=Status.OPEN)
+    received_on = models.DateField()
+    due_on = models.DateField()
+    identity_checked_by = cited(settings.AUTH_USER_MODEL, null=True)
+    # Dernière remise du fichier : une demande d'accès ne se clôt pas sans elle.
+    file_given_at = models.DateTimeField(null=True)
+    closed_at = models.DateTimeField(null=True)
+    closed_by = cited(settings.AUTH_USER_MODEL, null=True)
+    refusal_reason = models.CharField(max_length=300, blank=True)
+    reminded = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [
+            org_id("datarequest"),
+            models.UniqueConstraint(
+                fields=["organisation", "customer", "kind"],
+                condition=Q(status="ouverte"),
+                name="crm_datarequest_open",
+            ),
+            models.CheckConstraint(
+                condition=Q(status="ouverte", closed_at=None)
+                | ~Q(status="ouverte") & Q(closed_at__isnull=False),
+                name="crm_datarequest_closed",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["organisation", "status", "due_on"], name="crm_datarequest_due")
+        ]
+
+    def __str__(self):
+        return f"{self.kind} {self.received_on}"

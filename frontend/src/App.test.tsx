@@ -5755,3 +5755,48 @@ test('fiche client : une mesure ouvre ses faits et les montants ne se chargent q
   fireEvent.click(screen.getByRole('button', { name: 'Voir les montants' }))
   expect(await screen.findByText(/220.*pris en charge par sa société/)).toBeTruthy()
 })
+
+test('à savoir : une préférence dite par le client s’ajoute, une remarque ancienne se remplace', async () => {
+  const permissions = ['customer_profile.view_summary', 'customer_preference.edit', 'customer_note.create', 'customer.view']
+  const here = { ...context(...permissions), establishment: { id: 'e1', permissions, modules: { crm: 'actif' } } }
+  const base = '/api/v1/crm/profiles/c1'
+  const note = {
+    id: 'n1', body: 'A apprécié la chambre 204', visibility: 'etablissement', establishment: 'Hôtel du Lac', author: 'Rosa T', created_at: '2030-01-01T10:00:00Z',
+    here: true, correctable: false, replaced: false, hidden_at: null, hidden_by: '', hidden_reason: '',
+  }
+  open('/clients/c1', {
+    'GET /api/v1/me': [200, { ...me, organisations: [me.organisations[0]] }],
+    'GET /api/v1/me/context': [200, here],
+    'GET /api/v1/socle/customers/c1': [200, {
+      id: 'c1', number: 'CLI-1', kind: 'personne', status: 'actif', display_name: 'Awa Diallo', first_name: 'Awa', last_name: 'Diallo', company_name: '', version: 1,
+      contacts: [], addresses: [], tax_identifiers: [], is_walk_in: false, is_merged: false,
+    }],
+    [`GET ${base}/summary`]: [200, {
+      stays: 1, visits: 0, events: 0, last_visit_on: null, returning: false, elsewhere: false, birthday: '2030-03-14',
+      preferences: [{ label: 'Lit double', source: 'client', state: 'a_verifier' }],
+    }],
+    [`GET ${base}/preferences`]: [200, { preferences: [], birthday_known: true, birthday: null }],
+    [`GET ${base}/notes`]: [200, [note]],
+    'GET /api/v1/crm/preference-types': [200, [
+      { code: 'etage_eleve', family: 'chambre', label: 'Étage élevé', label_en: '', status: 'active', client_only: false, provided: true },
+      { code: 'x', family: 'chambre', label: 'Balcon', label_en: '', status: 'proposee', client_only: false, provided: false },
+    ]],
+    [`POST ${base}/preferences`]: [204, null],
+    'POST /api/v1/crm/notes/n1/replace': [204, null],
+  })
+  expect(await screen.findByText(/^Anniversaire le/)).toBeTruthy()
+  expect(await screen.findByText('(à vérifier)')).toBeTruthy()
+  // La réception sait que la date est donnée, sans la lire.
+  expect(await screen.findByText(/Donné par le client/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter une préférence' }))
+  await screen.findByRole('option', { name: 'Étage élevé' })
+  expect(screen.queryByRole('option', { name: 'Balcon' })).toBeNull()
+  fireEvent.change(screen.getByLabelText('Préférence'), { target: { value: 'etage_eleve' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer la préférence' }))
+  await vi.waitFor(() => expect(bodyOf('POST', `${base}/preferences`)).toEqual({ code: 'etage_eleve', source: 'client' }))
+  expect(screen.queryByRole('button', { name: 'Masquer' })).toBeNull()
+  fireEvent.click(await screen.findByRole('button', { name: 'Remplacer' }))
+  fireEvent.change(screen.getByLabelText(/^Remarque/), { target: { value: 'Préfère la 206' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer la remarque' }))
+  await vi.waitFor(() => expect(bodyOf('POST', '/api/v1/crm/notes/n1/replace')).toEqual({ body: 'Préfère la 206', visibility: 'etablissement' }))
+})

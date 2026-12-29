@@ -15,6 +15,7 @@ export type ImportLine = Schemas['ConsentImportLine']
 export type Preferences = Schemas['PublicPreferences']
 export type Page<T> = { count: number; next: string | null; results: T[] }
 
+export const FAMILIES: Schemas['PreferenceFamilyEnum'][] = ['chambre', 'literie', 'restauration', 'communication', 'transport']
 export const CHANNELS: Channel[] = ['email', 'sms', 'messagerie', 'appel']
 export const PURPOSES: Purpose[] = ['offres', 'anniversaire', 'satisfaction']
 export const DECISIONS = ['accord', 'refus', 'retrait'] as const
@@ -40,3 +41,7 @@ export function toSend<Q extends Asked>(questions: Q[], answers: Answers) {
 
 export const moment = (value: string) => new Date(value).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })
 export const dayOf = (value: string) => new Date(value).toLocaleDateString('fr-FR')
+
+export type Birthday = NonNullable<Schemas['CustomerTastes']['birthday']>
+export const complete = (value: Partial<Birthday>): Birthday | null => (value.day && value.month ? { day: value.day, month: value.month } : null)
+export const monthName = (month: number, language: string) => new Date(2000, month - 1, 1).toLocaleDateString(language === 'en' ? 'en-GB' : 'fr-FR', { month: 'long' })

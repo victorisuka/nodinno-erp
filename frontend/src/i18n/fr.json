@@ -345,6 +345,7 @@
     "crm": {
       "profiles": "Historique des clients",
       "consents": "Accords de contact",
+      "requests": "Demandes sur les données",
       "config": "Réglages de la relation client"
     }
   },
@@ -549,7 +550,8 @@
     "hrLateTolerance": "Pointage : écart toléré, en minutes, avant de signaler un retard, un départ anticipé ou un dépassement",
     "hrClockPhoto": "Pointage : montrer la photo du salarié sur la tablette après son code",
     "hrPayrollFile": "Paie : jours pendant lesquels un fichier exporté reste téléchargeable",
-    "crmConsentRenewal": "Durée d’un accord de contact avant renouvellement (mois)"
+    "crmConsentRenewal": "Durée d’un accord de contact avant renouvellement (mois)",
+    "crmNoteRetention": "Durée de garde des remarques sur un client sans nouveau passage (mois)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -736,7 +738,10 @@
       "employee.swap_refused": "L’échange du {{day}} est refusé. Le motif est dans « Mon espace ».",
       "employee.swap_expired": "L’échange du {{day}} n’est plus possible : le créneau a changé ou commencé.",
       "employee.tips_shared": "Vos pourboires sont répartis : {{outlet}}. Votre part est dans « Mon espace ».",
-      "consent.many": "{{name}} a enregistré l’accord de contact de plus de {{count}} clients en une heure. Vérifiez le journal des accords."
+      "consent.many": "{{name}} a enregistré l’accord de contact de plus de {{count}} clients en une heure. Vérifiez le journal des accords.",
+      "guest.birthday": "C’est l’anniversaire d’un client présent : chambre {{room}}, réservation {{number}}.",
+      "data_request.received": "Le client {{number}} demande ses données ou leur effacement. Réponse attendue avant le {{day}}.",
+      "data_request.due": "La demande du client {{number}} sur ses données attend une réponse avant le {{day}}."
     }
   },
   "organisationStatus": {
@@ -10242,7 +10247,19 @@
       "sms": "SMS",
       "messagerie": "Messagerie",
       "appel": "Appel"
-    }
+    },
+    "families": {
+      "chambre": "Chambre",
+      "literie": "Literie",
+      "restauration": "Restauration",
+      "communication": "Communication",
+      "transport": "Transport"
+    },
+    "day": "Jour",
+    "month": "Mois",
+    "birthday": "Votre anniversaire (facultatif)",
+    "birthdayHelp": "Pour une attention de notre part. L’année n’est pas demandée.",
+    "wishes": "Dites-nous ce que vous aimez, si vous le souhaitez. Nous le retiendrons pour vos prochains séjours, sans pouvoir toujours le garantir."
   },
   "crm": {
     "title": "Accords de contact",
@@ -10440,5 +10457,123 @@
     "rebuildHelp": "Relit les réservations, séjours, additions, événements et factures de cet établissement. Les accords ne changent pas. À faire si un passage manque.",
     "rebuilding": "La relecture a commencé. L’historique se complète au fur et à mesure.",
     "sameDates": "Plusieurs chambres aux mêmes dates comptent pour un seul séjour."
+  },
+  "knowledge": {
+    "preferences": "Préférences",
+    "add": "Ajouter une préférence",
+    "noPreference": "Aucune préférence connue.",
+    "preference": "Préférence",
+    "choose": "Choisir…",
+    "source": "D’où vient-elle ?",
+    "sources": {
+      "client": "dit par le client",
+      "pre_enregistrement": "choisi en ligne par le client",
+      "equipe": "observé par l’équipe"
+    },
+    "sourceHelp": "Observée deux jours différents, elle pourra être confirmée.",
+    "clientOnly": "À noter seulement si le client la demande.",
+    "states": {
+      "durable": "Confirmée",
+      "a_verifier": "À vérifier",
+      "a_confirmer": "À confirmer",
+      "observee": "Observée une fois"
+    },
+    "toCheck": "à vérifier",
+    "confirm": "Confirmer",
+    "confirmOf": "Confirmer : {{label}}",
+    "remove": "Retirer",
+    "removeOf": "Retirer : {{label}}",
+    "birthday": "Anniversaire",
+    "birthdayKnown": "Donné par le client. Il s’affiche pendant ses séjours.",
+    "birthdayUnknown": "Non donné.",
+    "birthdayHelp": "Le jour et le mois que le client vous donne lui-même. Ne les relevez pas sur sa pièce d’identité.",
+    "birthdayOn": "Anniversaire le {{date}}",
+    "fill": "Noter",
+    "change": "Modifier",
+    "forgetBirthday": "Effacer",
+    "notes": "Remarques",
+    "write": "Écrire une remarque",
+    "noNote": "Aucune remarque.",
+    "note": "Remarque",
+    "noteRule": "N’écrivez que ce que vous pourriez lire au client.",
+    "left_one": "Encore {{count}} caractère.",
+    "left_other": "Encore {{count}} caractères.",
+    "visibility": "Qui peut la lire ?",
+    "visibilities": {
+      "etablissement": "L’équipe de l’établissement",
+      "relation": "La relation client seulement"
+    },
+    "correct": "Corriger",
+    "replace": "Remplacer",
+    "replaced": "Remplacée",
+    "hide": "Masquer",
+    "hidden": "Masquée",
+    "hideReason": "Pourquoi la masquer ?",
+    "hideConfirm": "Masquer la remarque",
+    "hiddenBy": "Masquée par {{name}} le {{date}} : {{reason}}",
+    "traced_one": "{{count}} remarque remplacée ou masquée",
+    "traced_other": "{{count}} remarques remplacées ou masquées",
+    "health": "Allergie, maladie ou handicap : utilisez les consignes de santé, pas ces champs.",
+    "catalogue": {
+      "title": "Préférences proposées à l’équipe",
+      "help": "Jamais de santé, de religion, d’opinion, d’origine ni de vie intime. Une valeur ajoutée se relit avant de servir.",
+      "add": "Ajouter une valeur",
+      "family": "Famille",
+      "label": "Préférence",
+      "labelEn": "En anglais (page du client)",
+      "clientOnly": "À noter seulement si le client la demande",
+      "onRequest": "À la demande du client",
+      "propose": "Proposer",
+      "statuses": {
+        "proposee": "À relire",
+        "retiree": "Retirée"
+      },
+      "accept": "Accepter",
+      "acceptOf": "Accepter : {{label}}",
+      "restore": "Remettre",
+      "reject": "Refuser",
+      "retire": "Retirer",
+      "retireOf": "Retirer : {{label}}",
+      "confirm": "« {{label}} » ne révèle rien de la santé, de la religion, des opinions, de l’origine ni de la vie intime du client ?"
+    },
+    "savePreference": "Enregistrer la préférence",
+    "saveBirthday": "Enregistrer l’anniversaire",
+    "saveNote": "Enregistrer la remarque"
+  },
+  "dataRequests": {
+    "title": "Demande sur ses données",
+    "help": "Un client peut demander ce que vous gardez sur lui, ou son effacement. Réponse sous 30 jours.",
+    "show": "Afficher",
+    "none": "Aucune demande.",
+    "kinds": {
+      "acces": "Accès à ses données",
+      "effacement": "Effacement"
+    },
+    "statuses": {
+      "ouverte": "Ouverte",
+      "repondue": "Répondue",
+      "refusee": "Refusée"
+    },
+    "late_one": "En retard de {{count}} jour",
+    "late_other": "En retard de {{count}} jours",
+    "dates": "Reçue le {{received}}, réponse avant le {{due}}",
+    "checkedBy": "identité vérifiée par {{name}}",
+    "fileOn": "fichier produit le {{date}}",
+    "closedOn": "close le {{date}}",
+    "refusedBecause": "Refus : {{reason}}",
+    "eraseHelp": "Anonymisez sa fiche : la demande se clôt alors seule.",
+    "file": "Produire le fichier",
+    "answered": "Le client a reçu sa réponse",
+    "refuse": "Refuser",
+    "refuseConfirm": "Refuser la demande",
+    "reason": "Motif du refus",
+    "new": "Enregistrer une demande",
+    "newHelp": "Le client veut lire ses données, ou les faire effacer.",
+    "kind": "Demande",
+    "receivedOn": "Reçue le",
+    "checked": "J’ai vérifié l’identité du client",
+    "save": "Enregistrer la demande",
+    "saved": "La demande est enregistrée.",
+    "see": "Voir les demandes"
   }
 }

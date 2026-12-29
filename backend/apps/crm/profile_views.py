@@ -8,8 +8,8 @@ from apps.core.services import audit
 from apps.socle.models import Customer
 from apps.socle.services import customers as customer_files
 
-from .models import CustomerFact
-from .services import history, measures, profiles
+from .models import CustomerFact, CustomerPreference
+from .services import contacts, history, measures, profiles, tastes
 from .views import CONFIG, CrmView, asked, headers
 
 
@@ -122,9 +122,30 @@ class ProfileView(CrmView):
     @extend_schema(responses=CustomerProfileSerializer)
     def get(self, request, pk):
         seen = profiles.places(self.rights, profiles.VIEW)
-        return Response(
-            CustomerProfileSerializer(profiles.detail(customer_files.resolve(pk), seen)).data
-        )
+        found = profiles.detail(customer_files.resolve(pk), seen)
+        if self.support is not None:  # Le support ne lit pas les contacts (15.3).
+            found["contacts"] = [
+                {"channel": row.channel, "value": contacts.masked(row.value)}
+                for row in found["contacts"]
+            ]
+        return Response(CustomerProfileSerializer(found).data)
+
+
+class SummaryPreferenceSerializer(serializers.Serializer):
+    label = serializers.CharField(source="taste.label")
+    source = serializers.ChoiceField(source="row.source", choices=CustomerPreference.Source.choices)
+    state = serializers.ChoiceField(choices=tastes.STATES)
+
+
+class SummaryFilter(serializers.Serializer):
+    use = serializers.ChoiceField(
+        choices=list(profiles.USES),
+        required=False,
+        default="",
+        help_text="Où l'on accueille : choisit les préférences utiles.",
+    )
+    start = serializers.DateField(required=False, default=None)
+    end = serializers.DateField(required=False, default=None)
 
 
 class ProfileSummarySerializer(serializers.Serializer):
@@ -134,6 +155,10 @@ class ProfileSummarySerializer(serializers.Serializer):
     last_visit_on = serializers.DateField(allow_null=True)
     returning = serializers.BooleanField()
     elsewhere = serializers.BooleanField()
+    preferences = SummaryPreferenceSerializer(many=True)
+    birthday = serializers.DateField(
+        allow_null=True, help_text="Anniversaire pendant ces dates, ou aujourd'hui."
+    )
 
 
 @headers
@@ -142,9 +167,11 @@ class ProfileSummaryView(CrmView):
 
     required = {"GET": profiles.SUMMARY}
 
-    @extend_schema(responses=ProfileSummarySerializer)
+    @extend_schema(parameters=[SummaryFilter], responses=ProfileSummarySerializer)
     def get(self, request, pk):
-        found = profiles.summary(customer_files.resolve(pk), self.establishment_id)
+        found = profiles.summary(
+            customer_files.resolve(pk), self.establishment_id, **asked(SummaryFilter, request)
+        )
         return Response(ProfileSummarySerializer(found).data)
 
 

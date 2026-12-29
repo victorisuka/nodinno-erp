@@ -116,6 +116,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0103](decisions/0103-echanges-besoins-pourboires-rapports.md) | Ressources humaines : échanges, besoins calculés, pourboires et rapports (HR-L9) | Trois accords, puis une nouvelle version du planning ; besoins proposés, jamais enregistrés seuls, sans valeur par défaut ; pourboires répartis une seule fois, figés, confirmés par une personne sans part ; rapports sans salaire, motifs d'absence à partir de cinq personnes |
 | [0104](decisions/0104-accords-de-contact.md) | Relation client : accords de contact (CRM-L1) | Journal immuable par contact, canal, usage et société ; sans texte publié par l'organisation, rien ne se recueille ; après un retrait, seul le client redonne son accord ; contacts cités par empreinte à clé ; à la fusion, le refus l'emporte |
 | [0105](decisions/0105-historique-des-clients.md) | Relation client : historique et mesures (CRM-L2) | Un message dit quel objet a changé, le module d'origine redit ce qu'il raconte ; montants tirés des seules factures du Socle et journalisés à la lecture ; une facture payée par un autre reste à part ; les autres hôtels se résument à « Client connu du groupe » |
+| [0106](decisions/0106-connaissance-du-client.md) | Relation client : préférences, remarques, anniversaires et demandes (CRM-L3) | Préférences d'un catalogue relu, jamais en texte libre ; une observation d'équipe se confirme après deux jours ; anniversaire donné par le client, jamais lu sur sa pièce ; remarques figées après 24 heures ; fichier d'accès produit à la demande et jamais gardé |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 
@@ -192,6 +193,7 @@ Les décisions S1 à S9 des spécifications du Socle sont reprises telles quelle
 | Préavis de licenciement et de démission en RDC (durée, ancienneté, jours ouvrables ou de calendrier) ; formations obligatoires par poste ; documents de fin de contrat ; durée de garde des dossiers après un départ | 0102, conseil juridique local, **avant le premier départ réel** |
 | Traitement fiscal et social des pourboires ; écriture de leur versement | 0103, expert-comptable, **avant la première répartition réelle** |
 | Textes d'accord de contact et leur durée ; garde des fiches signées après une anonymisation ; prestataires hors de RDC | 0104, conseil juridique local, **avant le premier recueil réel** |
+| Délai de réponse aux demandes d'un client (30 jours), garde des remarques (36 mois), contenu du fichier d'accès | 0106, conseil juridique local |
 | Points d'un départ et d'une recouche, travail d'une personne par jour | 0103, à mesurer avec l'hôtel pilote |
 | Montants d'auto-validation et de justificatif (0 par défaut : toujours) ; comptes de liaison 18 et comptes réservés aux automatismes | 0071, comptable |
 | Paliers et étapes d'approbation, tolérances de quantité ; écart de prix toléré à la facture et plafond du Directeur | 0059, 0068, porteur du projet |

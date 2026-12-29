@@ -1,0 +1,180 @@
+"""Fichier remis au client qui demande ses données (spécifications du CRM, 11.4 et RG-PRE-05).
+
+Produit à la demande et jamais gardé : une copie de plus serait une copie à protéger. Il parle au
+client : ses remarques y sont toutes, même masquées, mais ni leur auteur ni un autre client.
+"""
+
+from zoneinfo import ZoneInfo
+
+from django.db import transaction
+from django.utils import timezone
+
+from apps.core.models import Organisation
+from apps.socle.models import CustomerAddress
+from apps.socle.services import customers, languages
+from apps.socle.services.languages import day, say
+
+from .. import pdf
+from ..models import ConsentEvent, CustomerFact, CustomerNote, CustomerProfile, DataRequest
+from . import arrival, contacts, profiles, requests, tastes
+
+FACTS = {
+    "reservation": ("Réservation", "Booking"),
+    "cancellation": ("Réservation annulée", "Booking cancelled"),
+    "no_show": ("Non-présentation", "No-show"),
+    "stay": ("Séjour", "Stay"),
+    "visit": ("Repas ou bar", "Restaurant or bar"),
+    "event": ("Événement", "Event"),
+    "event_cancelled": ("Événement annulé", "Event cancelled"),
+    "invoice": ("Facture", "Invoice"),
+    "credit_note": ("Avoir", "Credit note"),
+    "covered": ("Séjour payé par un tiers", "Stay paid by someone else"),
+}
+FEASTS = {
+    "mariage": ("mariage", "wedding"),
+    "seminaire": ("séminaire", "seminar"),
+    "conference": ("conférence", "conference"),
+    "banquet": ("banquet", "banquet"),
+}
+SOURCES = {
+    "client": ("dite par vous", "told by you"),
+    "pre_enregistrement": ("choisie en ligne", "chosen online"),
+    "equipe": ("observée par l'équipe", "noticed by the team"),
+}
+DECISIONS = {
+    "accord": ("accord", "agreed"),
+    "refus": ("refus", "declined"),
+    "retrait": ("retrait", "withdrawn"),
+}
+PAPERS = {
+    "passeport": ("Passeport", "Passport"),
+    "cni": ("Carte d'identité", "Identity card"),
+    "permis": ("Permis de conduire", "Driving licence"),
+}
+
+
+def _identity(customer, language, both) -> list:
+    known = customers.read_sensitive(customer.pk)
+    rows = [
+        (both("Numéro de client", "Customer number"), customer.number),
+        (both("Nom", "Name"), customer.display_name),
+        (both("Société", "Company"), customer.company.display_name if customer.company_id else ""),
+        (
+            both("Date de naissance", "Date of birth"),
+            day(known["birth_date"], language) if known["birth_date"] else "",
+        ),
+        (both("Nationalité", "Nationality"), known["nationality"]),
+        (both("Langue", "Language"), customer.language),
+        *((both("Contact", "Contact"), row.value) for row in contacts.of(customer)),
+    ]
+    for row in CustomerAddress.objects.filter(customer=customer).order_by("created_at"):
+        parts = (*row.lines.splitlines(), row.postal_code, row.city, row.country)
+        rows.append((both("Adresse", "Address"), ", ".join(p for p in parts if p)))
+    for row in known["documents"]:
+        # Assez pour la reconnaître : le fichier peut se perdre, la pièce non.
+        name = both(*PAPERS.get(row["doc_type"], ("Autre pièce", "Other document")))
+        rows.append((name, f"•••• {row['number'][-3:]}"))
+    rows.append((both("Notes de la fiche", "File notes"), customer.notes))
+    return [row for row in rows if row[1]]
+
+
+def _history(customer, both, date) -> list:
+    rows = []
+    facts = CustomerFact.objects.filter(profile__customer=customer).select_related("establishment")
+    for fact in facts.order_by("-occurred_on", "-created_at"):
+        said = [both(*FACTS[fact.kind])]
+        if fact.detail in FEASTS:
+            said.append(both(*FEASTS[fact.detail]))
+        if fact.starts_on and fact.ends_on and fact.starts_on != fact.ends_on:
+            said.append(f"{date(fact.starts_on)} – {date(fact.ends_on)}")
+        covered = fact.kind == CustomerFact.Kind.COVERED
+        amount = fact.amount is not None and not covered
+        rows.append(
+            [
+                date(fact.occurred_on),
+                ", ".join(said),
+                # La facture d'un autre payeur ne se cite pas : c'est la sienne.
+                "" if covered else fact.reference,
+                fact.establishment.name,
+                f"{profiles.shown(fact.amount, fact.currency)} {fact.currency}" if amount else "",
+            ]
+        )
+    return rows
+
+
+def _consents(customer, both, moment) -> list:
+    known = {contacts.digest(row.value): row.value for row in contacts.of(customer)}
+    events = ConsentEvent.objects.filter(customer_id__in=contacts.family(customer)).select_related(
+        "legal_entity"
+    )
+    return [
+        [
+            moment(row.occurred_at),
+            both(*arrival.PURPOSES[row.purpose]),
+            f"{both(*arrival.CHANNELS[row.channel])} "
+            f"{known.get(row.contact_hash, both('(ancien contact)', '(former contact)'))}",
+            row.legal_entity.legal_name,
+            both(*DECISIONS[row.decision]),
+        ]
+        for row in events.order_by("-occurred_at", "-created_at")
+    ]
+
+
+def content(customer, establishment) -> dict:
+    language = languages.of(customer, establishment)
+    zone = ZoneInfo(establishment.timezone or "UTC")
+
+    def both(french, english):
+        return say(language, french, english)
+
+    def date(value):
+        return day(value, language)
+
+    def moment(value):
+        return date(value.astimezone(zone).date())
+
+    preferences = [
+        [
+            both(found["taste"].label, found["taste"].label_en),
+            both(*SOURCES[found["row"].source]),
+            moment(found["row"].confirmed_at or found["row"].updated_at),
+        ]
+        for found in tastes.of(customer)
+    ]
+    profile = CustomerProfile.objects.filter(customer=customer).first()
+    if profile and profile.birthday_day:
+        written = f"{profile.birthday_day:02d}/{profile.birthday_month:02d}"
+        if language == languages.ENGLISH:
+            written = f"{profile.birthday_day} {languages.MONTHS[profile.birthday_month - 1]}"
+        preferences.append([f"{both('Anniversaire', 'Birthday')} : {written}", "", ""])
+    remarks = CustomerNote.objects.filter(customer=customer).select_related("establishment")
+    return {
+        "language": language,
+        "hotel": establishment.name,
+        "contact": " · ".join(
+            v for v in (establishment.address, establishment.phone, establishment.email) if v
+        ),
+        "organisation": Organisation.objects.values_list("name", flat=True).get(
+            pk=customer.organisation_id
+        ),
+        "made_on": moment(timezone.now()),
+        "identity": _identity(customer, language, both),
+        "preferences": preferences,
+        "notes": [
+            [moment(row.created_at), row.body, row.establishment.name]
+            for row in remarks.order_by("-created_at")
+        ],
+        "history": _history(customer, both, date),
+        "consents": _consents(customer, both, moment),
+    }
+
+
+def produce(request_id) -> tuple[str, bytes]:
+    """Nom et contenu du fichier d'une demande d'accès ouverte."""
+    with transaction.atomic():
+        row = requests.given(request_id)
+        row = DataRequest.objects.select_related("customer__company", "establishment").get(
+            pk=row.pk
+        )
+        made = pdf.render_dossier(content(row.customer, row.establishment))
+    return f"donnees-{row.customer.number}.pdf", made

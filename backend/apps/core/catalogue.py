@@ -465,6 +465,11 @@ _DIRECTOR = [
     "customer_profile.view_summary",
     "customer_profile.view",
     "customer_profile.view_amounts",
+    "customer_profile.export",
+    "customer_preference.edit",
+    "customer_note.create",
+    "customer_note.view_restricted",
+    "customer_note.hide",
     "contact_consent.view",
     "contact_consent.create",
 ]
@@ -597,7 +602,7 @@ _ACCOUNTANT = [
 # 69 : pourboires et rapports RH (Responsable RH, Directeur).
 # 70 : relation client. Le Réceptionniste et le Chef de salle recueillent les accords de contact ;
 # le Responsable relation client (nouveau) règle les textes, le Chargé de marketing (nouveau) lit.
-TEMPLATE_VERSION = 71
+TEMPLATE_VERSION = 72
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -637,6 +642,8 @@ TEMPLATES = {
             "health_note.view",
             "health_note.manage",
             "customer_profile.view_summary",
+            "customer_preference.edit",
+            "customer_note.create",
             "contact_consent.create",
             # Prend aussi les réservations du restaurant.
             "table_reservation.manage",
@@ -770,6 +777,8 @@ TEMPLATES = {
             "maintenance_request.create",
             "customer.create",
             "customer_profile.view_summary",
+            "customer_preference.edit",
+            "customer_note.create",
             "contact_consent.create",
             "event_sheet.view",
         ],
@@ -970,6 +979,11 @@ TEMPLATES = {
             "customer_profile.view_summary",
             "customer_profile.view",
             "customer_profile.view_amounts",
+            "customer_profile.export",
+            "customer_preference.edit",
+            "customer_note.create",
+            "customer_note.view_restricted",
+            "customer_note.hide",
             "contact_consent.view",
             "contact_consent.create",
             "crm_config.manage",

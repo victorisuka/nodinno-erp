@@ -62,11 +62,15 @@ def opposed(hashes, **filters) -> set:
     return {key_of(row) for row in rows}
 
 
-def _stale_before() -> datetime.datetime:
-    now = timezone.now()
-    years, month = divmod(now.year * 12 + now.month - 1 - parameters.get(RENEWAL), 12)
+def months_ago(months, now=None) -> datetime.datetime:
+    now = now or timezone.now()
+    years, month = divmod(now.year * 12 + now.month - 1 - months, 12)
     # Tous les mois ont un 28 : quelques jours de plus pour le client, jamais une date absente.
     return now.replace(year=years, month=month + 1, day=min(now.day, 28))
+
+
+def _stale_before() -> datetime.datetime:
+    return months_ago(parameters.get(RENEWAL))
 
 
 def _state(key, event, blocked, limit) -> str:

@@ -134,7 +134,7 @@ function Row({ row, outletShown, onAsk }: { row: Reservation; outletShown: boole
             : <span className="text-sm">{t('pos.reservations.orderOf', { number: row.order_number })}</span>)}
         </p>
       </div>
-      {row.status === 'a_venir' && row.customer_id && <GuestSummary customerId={row.customer_id} />}
+      {row.status === 'a_venir' && row.customer_id && <GuestSummary customerId={row.customer_id} use="table" start={row.day} end={row.day} />}
       {row.status === 'a_venir' && (
         <div className="flex flex-wrap gap-2">
           <Button variant="primary" className="min-h-11" aria-label={t('pos.reservations.seatOf', { name: row.name })} onClick={() => onAsk('seat')}>{t('pos.reservations.seat')}</Button>

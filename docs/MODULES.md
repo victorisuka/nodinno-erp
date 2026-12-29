@@ -474,17 +474,18 @@ Notifications : `employee.bank_pending`, `employee.bank_asked`, `employee.bank_c
 Paramètres : `hr.alert_first_days` (60), `hr.alert_second_days` (30), `hr.alert_last_days` (7), `hr.late_change_hours` (48), `hr.leave_second_days` (5), `hr.leave_advance_days` (0), `hr.late_tolerance_minutes` (5), `hr.clock_photo` (non), `hr.payroll_file_days` (30).
 Fonctionne sans aucun autre module actif. Écrans : `/salaries`, `/salaries/nouveau`, `/salaries/:id`, `/salaries/:id/contrat`, `/contrats-travail/:id`, `/echeances-rh`, `/reglages-rh`, `/mon-espace`, `/planning-equipe`, `/horaires-types`, `/absences`, `/compteurs-conges`, `/presences`, `/feuilles-de-temps`, `/primes-retenues`, `/periode-paie`, `/formations`, `/arrivees-departs`, `/arrivees-departs/:id`, `/pourboires`, `/rapports-rh`, et `/pointage` (tablette, hors session).
 
-## Relation client (`apps/crm`) — CRM-L1 et CRM-L2 livrés
+## Relation client (`apps/crm`) — CRM-L1 à CRM-L3 livrés
 
 Services : `contacts` (`digest`, `masked`, `family`, `reachable`), `texts` (`create`, `publish`, `withdraw`, `presented`, `for_client`), `consents` (`record`, `withdraw`, `overview`,
 `questions`, `to_ask`, `skip`, et **`can_contact` : tout envoi commercial passe par là**), `links` (centre de préférences), `arrival` (questions posées par le PMS), `imports` : décision 0104.
 Facultatifs : PMS, point de vente, événements. Le PMS lui demande ses questions par `CONSENT_SOURCES`, dans `pre_registration` et `registration` ; module inactif, il ne reçoit rien.
 Suit la vie des fiches du Socle par `MERGE_HANDLERS` et `ANONYMISATION_HANDLERS`. Événement publié : `crm.consent_changed` (sans contact).
 Historique : `history` (`sync`, `rebuild`) redemande chaque objet au `services/history.py` du PMS, du point de vente, des événements et du Socle ; `measures` (mesures gardées, montants à la demande) ; `profiles` (liste, fiche, fil, résumé) : décision 0105.
-Tâches : `follow_measures` (chaque heure), `rebuild_history` (à l'activation et depuis les réglages).
-Permissions : `contact_consent.view/create`, `customer_profile.view_summary/view/view_amounts`, `crm_config.manage`. Rôles modèles : `responsable_relation_client`, `charge_marketing`.
-Paramètre : `crm.consent_renewal_months` (36). Notification : `consent.many`. Route publique : `crm/public/preferences/<jeton>`.
-Écrans : `/historique-clients`, `/historique-clients/:id`, `/accords` (journal, opposition), `/reglages-crm` (textes, reprise, relecture de l'historique), `/mes-preferences/:token` (client, hors session), un bloc sur la fiche client et la réservation, et un résumé du client sur la fiche, la réservation, la réservation de table et l'événement.
+Connaissance : `tastes` (catalogue et préférences), `birthdays`, `notes`, `requests` (demandes du client), `dossier` (fichier d'accès) : décision 0106. Le PMS propose préférences et anniversaire au client par `WISH_SOURCES`, dans `pre_registration`.
+Tâches : `follow_measures` et `follow_knowledge` (chaque heure), `rebuild_history` (à l'activation et depuis les réglages).
+Permissions : `contact_consent.view/create`, `customer_profile.view_summary/view/view_amounts/export`, `customer_preference.edit`, `customer_note.create/view_restricted/hide`, `crm_config.manage`. Rôles modèles : `responsable_relation_client`, `charge_marketing`.
+Paramètres : `crm.consent_renewal_months` (36), `crm.note_retention_months` (36). Notifications : `consent.many`, `guest.birthday`, `data_request.received`, `data_request.due`. Route publique : `crm/public/preferences/<jeton>`.
+Écrans : `/historique-clients`, `/historique-clients/:id`, `/accords` (journal, opposition), `/demandes-donnees`, `/reglages-crm` (textes, catalogue des préférences, reprise, relecture de l'historique), `/mes-preferences/:token` (client, hors session), deux blocs (accords, à savoir) sur la fiche client et la réservation, et un résumé du client sur la fiche, la réservation, la réservation de table et l'événement.
 
 ## Modules métier déclarés (pas encore développés)
 

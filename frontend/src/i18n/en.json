@@ -61,6 +61,18 @@
       "sms": "SMS",
       "messagerie": "Messaging",
       "appel": "Call"
-    }
+    },
+    "families": {
+      "chambre": "Room",
+      "literie": "Bedding",
+      "restauration": "Food and drinks",
+      "communication": "Communication",
+      "transport": "Transport"
+    },
+    "day": "Day",
+    "month": "Month",
+    "birthday": "Your birthday (optional)",
+    "birthdayHelp": "So that we can mark the day. We do not ask for the year.",
+    "wishes": "Tell us what you like, if you wish. We will remember it for your next stays, although we cannot always guarantee it."
   }
 }
