@@ -410,6 +410,7 @@ _DIRECTOR = [
     "supplier.approve_bank",
     "supplier_price.edit",
     "maintenance_request.create",
+    "complaint.create",
     "work_order.create",
     "work_order.plan",
     "work_order.execute",
@@ -470,6 +471,10 @@ _DIRECTOR = [
     "customer_note.create",
     "customer_note.view_restricted",
     "customer_note.hide",
+    "complaint.handle",
+    "complaint.close",
+    "complaint.direct",
+    "complaint_gesture.approve",
     "contact_consent.view",
     "contact_consent.create",
 ]
@@ -602,7 +607,9 @@ _ACCOUNTANT = [
 # 69 : pourboires et rapports RH (Responsable RH, Directeur).
 # 70 : relation client. Le Réceptionniste et le Chef de salle recueillent les accords de contact ;
 # le Responsable relation client (nouveau) règle les textes, le Chargé de marketing (nouveau) lit.
-TEMPLATE_VERSION = 72
+# 73 : réclamations. Tout employé en ouvre une ; le Responsable relation client les traite ;
+# le Directeur répond aux dossiers réservés, reçoit les escalades et accorde les gestes.
+TEMPLATE_VERSION = 73
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -636,6 +643,7 @@ TEMPLATES = {
             "cash.use",
             "gift_card.manage",
             "maintenance_request.create",
+            "complaint.create",
             "customer.create",
             "customer.edit",
             "customer.sensitive",
@@ -650,11 +658,12 @@ TEMPLATES = {
             "event_sheet.view",
         ],
     ),
-    "comptable": ("Comptable", _ACCOUNTANT),
+    "comptable": ("Comptable", [*_ACCOUNTANT, "complaint.create"]),
     "chef_comptable": (
         "Chef comptable",
         [
             *_ACCOUNTANT,
+            "complaint.create",
             "ledger.manage",
             "journal.manage",
             "period.close",
@@ -711,11 +720,13 @@ TEMPLATES = {
             "supplier.view",
             "supplier_price.view",
             "maintenance_request.create",
+            "complaint.create",
         ],
     ),
     "acheteur": (
         "Acheteur",
         [
+            "complaint.create",
             "stock_item.view",
             "purchase_request.create",
             "purchase_request.cancel",
@@ -745,6 +756,7 @@ TEMPLATES = {
             "payment.create",
             "cash.use",
             "maintenance_request.create",
+            "complaint.create",
             "customer.create",
             "event_sheet.view",
         ],
@@ -775,6 +787,7 @@ TEMPLATES = {
             "purchase_request.create",
             "purchase_request.cancel",
             "maintenance_request.create",
+            "complaint.create",
             "customer.create",
             "customer_profile.view_summary",
             "customer_preference.edit",
@@ -800,6 +813,7 @@ TEMPLATES = {
             "cash.use",
             "customer.create",
             "maintenance_request.create",
+            "complaint.create",
         ],
     ),
     # Ni commande ni prix : ce qui est à préparer, et ce qui manque.
@@ -811,6 +825,7 @@ TEMPLATES = {
             "menu_item.set_availability",
             "purchase_request.create",
             "maintenance_request.create",
+            "complaint.create",
             "event_sheet.view",
         ],
     ),
@@ -818,6 +833,7 @@ TEMPLATES = {
         "Technicien",
         [
             "maintenance_request.create",
+            "complaint.create",
             # Il termine son ordre ; un autre le contrôle et le clôture.
             "work_order.view",
             "work_order.execute",
@@ -832,6 +848,7 @@ TEMPLATES = {
         "Responsable technique",
         [
             "maintenance_request.create",
+            "complaint.create",
             "work_order.create",
             "work_order.plan",
             "work_order.execute",
@@ -853,6 +870,7 @@ TEMPLATES = {
     "commercial_evenementiel": (
         "Commercial événementiel",
         [
+            "complaint.create",
             "event.create",
             "event.edit",
             "event.confirm",
@@ -875,11 +893,13 @@ TEMPLATES = {
             "event_sheet.edit",
             "event_sheet.execute",
             "maintenance_request.create",
+            "complaint.create",
         ],
     ),
     "gouvernante": (
         "Gouvernante",
         [
+            "complaint.create",
             "housekeeping.manage",
             "housekeeping.execute",
             "room_issue.report",
@@ -915,6 +935,7 @@ TEMPLATES = {
             "laundry_ticket.create",
             "laundry_ticket.hand_over",
             "maintenance_request.create",
+            "complaint.create",
             "purchase_request.create",
             "purchase_request.cancel",
         ],
@@ -924,6 +945,7 @@ TEMPLATES = {
     "responsable_rh": (
         "Responsable RH",
         [
+            "complaint.create",
             "employee.view",
             "employee.view_all",
             "employee.create",
@@ -958,6 +980,7 @@ TEMPLATES = {
     "chef_de_service": (
         "Chef de service",
         [
+            "complaint.create",
             "employee.view",
             "shift.view",
             "shift.plan",
@@ -984,6 +1007,9 @@ TEMPLATES = {
             "customer_note.create",
             "customer_note.view_restricted",
             "customer_note.hide",
+            "complaint.create",
+            "complaint.handle",
+            "complaint.close",
             "contact_consent.view",
             "contact_consent.create",
             "crm_config.manage",
@@ -992,6 +1018,7 @@ TEMPLATES = {
     "charge_marketing": (
         "Chargé de marketing",
         [
+            "complaint.create",
             "customer.view",
             "customer_profile.view_summary",
             "customer_profile.view",
@@ -1001,7 +1028,7 @@ TEMPLATES = {
     # Ni folio ni identité du client (RG-HSK-04).
     "femme_de_chambre": (
         "Femme de chambre",
-        ["housekeeping.execute", "lost_item.report", "room_issue.report"],
+        ["housekeeping.execute", "lost_item.report", "room_issue.report", "complaint.create"],
     ),
 }
 

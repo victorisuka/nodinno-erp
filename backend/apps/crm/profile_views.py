@@ -8,7 +8,7 @@ from apps.core.services import audit
 from apps.socle.models import Customer
 from apps.socle.services import customers as customer_files
 
-from .models import CustomerFact, CustomerPreference
+from .models import Complaint, CustomerFact, CustomerPreference
 from .services import contacts, history, measures, profiles, tastes
 from .views import CONFIG, CrmView, asked, headers
 
@@ -148,6 +148,14 @@ class SummaryFilter(serializers.Serializer):
     end = serializers.DateField(required=False, default=None)
 
 
+class SummaryComplaintSerializer(serializers.Serializer):
+    """Une réclamation encore ouverte : la réception le sait, sans en lire le texte."""
+
+    number = serializers.CharField()
+    status = serializers.ChoiceField(choices=Complaint.Status.choices)
+    opened_at = serializers.DateTimeField(source="created_at")
+
+
 class ProfileSummarySerializer(serializers.Serializer):
     stays = serializers.IntegerField()
     visits = serializers.IntegerField()
@@ -159,6 +167,7 @@ class ProfileSummarySerializer(serializers.Serializer):
     birthday = serializers.DateField(
         allow_null=True, help_text="Anniversaire pendant ces dates, ou aujourd'hui."
     )
+    complaint = SummaryComplaintSerializer(allow_null=True)
 
 
 @headers

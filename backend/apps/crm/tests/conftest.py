@@ -27,8 +27,10 @@ def refused(code):
 def acting(member):
     before = current()
     switch_context(organisation_id=before.organisation_id, user_id=member.user_id)
-    yield
-    switch_context(organisation_id=before.organisation_id, user_id=before.user_id)
+    try:
+        yield
+    finally:
+        switch_context(organisation_id=before.organisation_id, user_id=before.user_id)
 
 
 class House:

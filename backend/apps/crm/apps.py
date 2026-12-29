@@ -9,7 +9,16 @@ class CrmConfig(AppConfig):
         from apps.pms.services import pre_registration, registration
         from apps.socle.services import customers
 
-        from .services import arrival, birthdays, consents, history, notes, requests, tastes
+        from .services import (
+            arrival,
+            birthdays,
+            complaints,
+            consents,
+            history,
+            notes,
+            requests,
+            tastes,
+        )
 
         for hooks, hook in (
             (customers.MERGE_HANDLERS, consents.merged),
@@ -19,9 +28,11 @@ class CrmConfig(AppConfig):
             (customers.MERGE_HANDLERS, tastes.merged),
             (customers.MERGE_HANDLERS, notes.merged),
             (customers.MERGE_HANDLERS, requests.merged),
+            (customers.MERGE_HANDLERS, complaints.merged),
             (customers.ANONYMISATION_HANDLERS, consents.anonymised),
             (customers.ANONYMISATION_HANDLERS, history.anonymised),
             (customers.ANONYMISATION_HANDLERS, requests.anonymised),
+            (customers.ANONYMISATION_HANDLERS, complaints.anonymised),
             # Le PMS pose les questions d'accord sans connaître le CRM (10.1).
             (pre_registration.CONSENT_SOURCES, arrival.Online),
             (registration.CONSENT_SOURCES, arrival.printed),

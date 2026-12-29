@@ -343,6 +343,8 @@
       "reports": "Rapports"
     },
     "crm": {
+      "dashboard": "Relation client",
+      "complaints": "Réclamations",
       "profiles": "Historique des clients",
       "consents": "Accords de contact",
       "requests": "Demandes sur les données",
@@ -551,7 +553,26 @@
     "hrClockPhoto": "Pointage : montrer la photo du salarié sur la tablette après son code",
     "hrPayrollFile": "Paie : jours pendant lesquels un fichier exporté reste téléchargeable",
     "crmConsentRenewal": "Durée d’un accord de contact avant renouvellement (mois)",
-    "crmNoteRetention": "Durée de garde des remarques sur un client sans nouveau passage (mois)"
+    "crmNoteRetention": "Durée de garde des remarques sur un client sans nouveau passage (mois)",
+    "crmComplaint": {
+      "critique": {
+        "accept_minutes": "Réclamation critique : prise en charge attendue (minutes)",
+        "reply_hours": "Réclamation critique : réponse au client attendue (heures)"
+      },
+      "haute": {
+        "accept_minutes": "Réclamation de priorité haute : prise en charge attendue (minutes)",
+        "reply_hours": "Réclamation de priorité haute : réponse au client attendue (heures)"
+      },
+      "normale": {
+        "accept_minutes": "Réclamation normale : prise en charge attendue (minutes)",
+        "reply_hours": "Réclamation normale : réponse au client attendue (heures)"
+      },
+      "basse": {
+        "accept_days": "Réclamation de priorité basse : prise en charge attendue (jours, sans samedi ni dimanche)",
+        "reply_days": "Réclamation de priorité basse : réponse au client attendue (jours, sans samedi ni dimanche)"
+      }
+    },
+    "crmGestureApproval": "Un geste commercial demande un accord au-dessus de (devise de l’établissement ; 0 : toujours)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -577,7 +598,8 @@
     "equipment": "Équipements",
     "eventBooking": "Dossiers d’événements",
     "laundryBatch": "Lots de lavage",
-    "laundryTicket": "Tickets de linge"
+    "laundryTicket": "Tickets de linge",
+    "complaint": "Réclamations"
   },
   "notifications": {
     "title": "Notifications",
@@ -741,7 +763,17 @@
       "consent.many": "{{name}} a enregistré l’accord de contact de plus de {{count}} clients en une heure. Vérifiez le journal des accords.",
       "guest.birthday": "C’est l’anniversaire d’un client présent : chambre {{room}}, réservation {{number}}.",
       "data_request.received": "Le client {{number}} demande ses données ou leur effacement. Réponse attendue avant le {{day}}.",
-      "data_request.due": "La demande du client {{number}} sur ses données attend une réponse avant le {{day}}."
+      "data_request.due": "La demande du client {{number}} sur ses données attend une réponse avant le {{day}}.",
+      "complaint.opened": "Nouvelle réclamation {{number}}. Elle attend un responsable.",
+      "complaint.critical": "Réclamation critique {{number}}. À prendre en charge tout de suite.",
+      "complaint.assigned": "La réclamation {{number}} vous est confiée.",
+      "complaint.unassigned": "Personne n’a pris en charge la réclamation {{number}} à temps.",
+      "complaint.late": "La réponse au client est en retard pour la réclamation {{number}}.",
+      "complaint.escalated": "La réclamation {{number}} est transmise à la direction.",
+      "complaint.reopened": "La réclamation {{number}} est rouverte : le client a réagi.",
+      "complaint.gesture_decided": "Le geste commercial de la réclamation {{number}} a reçu une réponse.",
+      "complaint.repaired": "La panne liée à la réclamation {{number}} est réparée. Le client attend votre réponse.",
+      "complaint.departure": "Départ aujourd’hui avec une réclamation ouverte : {{number}}, chambre {{room}}."
     }
   },
   "organisationStatus": {
@@ -1061,7 +1093,8 @@
     "kinds": {
       "purchase_order": "Commande",
       "payment_order": "Règlement",
-      "event_discount": "Remise sur devis"
+      "event_discount": "Remise sur devis",
+      "complaint_gesture": "Geste commercial"
     }
   },
   "languages": {
@@ -10575,5 +10608,213 @@
     "save": "Enregistrer la demande",
     "saved": "La demande est enregistrée.",
     "see": "Voir les demandes"
+  },
+  "complaints": {
+    "new": "Ouvrir une réclamation",
+    "newHelp": "Quoi, qui, où : trois champs suffisent.",
+    "titled": "Réclamation {{number}}",
+    "onlyMine": "Les réclamations que vous avez ouvertes.",
+    "show": "Afficher",
+    "views": {
+      "live": "En cours",
+      "late": "En retard",
+      "done": "Résolues et closes"
+    },
+    "search": "Numéro, client ou lieu",
+    "mine": "Seulement les miennes",
+    "none": {
+      "live": "Aucune réclamation en cours.",
+      "late": "Aucune réclamation en retard.",
+      "done": "Aucune réclamation résolue."
+    },
+    "emptyColumn": "Rien ici.",
+    "what": "Que s’est-il passé ?",
+    "whatHelp": "Reprenez les mots du client. Ce texte ne pourra plus être modifié. N’y mettez ni santé ni nom d’employé.",
+    "customer": "Client",
+    "orName": "Ou son nom, s’il n’a pas de fiche",
+    "name": "Nom du client",
+    "where": "Où ?",
+    "whereExample": "Chambre 104, restaurant, parking…",
+    "danger": "Sécurité ou vol",
+    "reservedAsk": "Blessure, demande d’indemnité ou menace de procédure",
+    "blocking": "Chambre inutilisable",
+    "absent": "Le client est déjà parti",
+    "origin": "Reçue par",
+    "origins": {
+      "parole": "Parole",
+      "appel": "Appel",
+      "courrier": "Courrier"
+    },
+    "photo": "Photo (facultatif)",
+    "open": "Ouvrir le dossier",
+    "photoMissing": "Le dossier {{number}} est ouvert, mais sa photo n’est pas partie.",
+    "resendPhoto": "Renvoyer la photo",
+    "withoutPhoto": "Continuer sans photo",
+    "addPhoto": "Ajouter une photo",
+    "photoOf": "Photo de la réclamation {{number}}",
+    "statuses": {
+      "ouverte": "À prendre en charge",
+      "prise_en_charge": "Prise en charge",
+      "repondue": "Réponse donnée",
+      "resolue": "Résolue",
+      "close": "Close"
+    },
+    "priorities": {
+      "critique": "Critique",
+      "haute": "Haute",
+      "normale": "Normale",
+      "basse": "Basse"
+    },
+    "priority": "Priorité",
+    "categories": {
+      "chambre": "Chambre",
+      "proprete": "Propreté",
+      "bruit": "Bruit",
+      "restauration": "Restauration",
+      "service": "Service",
+      "facturation": "Facturation",
+      "technique": "Technique",
+      "securite": "Sécurité",
+      "autre": "Autre"
+    },
+    "category": "Motif",
+    "lateBy": "En retard de {{gap}}",
+    "dueIn": "Reste {{gap}}",
+    "minutes": "{{count}} min",
+    "hours": "{{count}} h",
+    "days": "{{count}} j",
+    "hidden": "Texte masqué ou effacé",
+    "noOwner": "Sans responsable",
+    "owner": "Responsable",
+    "implicated": "Personne mise en cause",
+    "implicatedHelp": "Elle ne voit plus ce dossier. Son nom ne paraît ni dans la réponse, ni dans les rapports.",
+    "nobody": "Personne",
+    "cause": "Cause",
+    "repair": "Demande de maintenance",
+    "escalated": "Transmise à la direction",
+    "reopened_one": "Rouverte {{count}} fois",
+    "reopened_other": "Rouverte {{count}} fois",
+    "reservedNote": "Dossier réservé : la direction répond elle-même au client.",
+    "directorReplies": "La direction répond au client. Vous pouvez noter ce qui a été fait.",
+    "openedBy": "Ouverte par {{name}} le {{at}} ({{origin}})",
+    "gone": "client déjà parti",
+    "journal": "Journal",
+    "wholeJournal_one": "Voir tout le journal ({{count}})",
+    "wholeJournal_other": "Voir tout le journal ({{count}})",
+    "automatic": "Automatique",
+    "repaired": "Panne réparée",
+    "steps": {
+      "ouverture": "Ouverture",
+      "prise_en_charge": "Prise en charge",
+      "correction": "Dossier modifié",
+      "action": "Action",
+      "reponse": "Réponse au client",
+      "geste": "Geste commercial",
+      "maintenance": "Maintenance",
+      "escalade": "Transmise à la direction",
+      "resolution": "Résolue",
+      "reouverture": "Rouverte",
+      "cloture": "Close"
+    },
+    "details": {
+      "prise_en_charge": "personne ne l’a prise à temps",
+      "reponse": "réponse en retard",
+      "sans_nouvelle": "sept jours sans nouvelle du client",
+      "anonymisation": "données du client effacées"
+    },
+    "handle": "Traiter",
+    "take": "Prendre en charge",
+    "close": "Clore",
+    "closesAlone": "Sans nouvelle du client, le dossier se clôt seul sept jours après sa résolution.",
+    "choose": "Choisir",
+    "nobodyElse": "Personne d’autre ne peut traiter ce dossier.",
+    "ways": {
+      "reply": "Répondre au client",
+      "actions": "Noter une action",
+      "resolve": "Résoudre",
+      "maintenance": "Demander une réparation",
+      "assign": "Confier à quelqu’un",
+      "edit": "Compléter le dossier",
+      "escalate": "Transmettre à la direction",
+      "reopen": "Rouvrir"
+    },
+    "asks": {
+      "actions": "Qu’avez-vous fait ?",
+      "escalate": "Pourquoi la direction doit-elle s’en occuper ?",
+      "reopen": "Qu’a répondu le client ?",
+      "reply": "Votre réponse au client",
+      "resolve": "Cause du problème"
+    },
+    "channel": "Comment ?",
+    "channels": {
+      "de_vive_voix": "De vive voix",
+      "telephone": "Téléphone",
+      "email": "E-mail",
+      "courrier": "Courrier"
+    },
+    "emailHelp": "Ce texte part tel quel à l’adresse e-mail du client.",
+    "spokenHelp": "Notez ce que vous avez dit ou écrit au client : l’application n’envoie rien.",
+    "sendEmail": "Envoyer l’e-mail",
+    "resolveHelp": "Un dossier résolu a une action notée, une réponse au client et une cause.",
+    "repairHelp": "La demande part à la maintenance. N’y écrivez pas le nom du client.",
+    "gestures": "Gestes commerciaux",
+    "newGesture": "Proposer un geste",
+    "noGesture": "Aucun geste.",
+    "gesture": "Geste",
+    "gestureKinds": {
+      "remise": "Remise",
+      "avoir": "Avoir ou remboursement",
+      "service_offert": "Service offert"
+    },
+    "value": "Valeur ({{currency}})",
+    "why": "Pourquoi ce geste ?",
+    "approvalAlways": "Ce geste attendra un accord.",
+    "approvalAbove": "Au-dessus de {{value}}, ce geste attendra un accord.",
+    "askGesture": "Demander ce geste",
+    "gestureStatuses": {
+      "a_approuver": "Attend un accord",
+      "accorde": "Accordé, à réaliser",
+      "refuse": "Refusé",
+      "fait": "Réalisé",
+      "abandonne": "Abandonné"
+    },
+    "references": {
+      "remise": "Facture ou réservation où la remise a été faite",
+      "avoir": "Numéro de l’avoir ou du remboursement",
+      "service_offert": "Réservation ou note concernée"
+    },
+    "gestureDone": "C’est fait",
+    "doneUnder": "réalisé sous {{reference}}",
+    "dropGesture": "Abandonner ce geste",
+    "confirmDrop": "Abandonner ce geste ?",
+    "openHere": "Réclamation ouverte : {{number}}",
+    "ofGuest": "Réclamations dans cet hôtel",
+    "noneOfGuest": "Aucune réclamation dans cet hôtel.",
+    "place": "Lieu"
+  },
+  "crmBoard": {
+    "now": "Réclamations en ce moment",
+    "seeComplaints": "Voir les réclamations",
+    "late": "En retard",
+    "noOwner": "Sans responsable",
+    "live": "En cours",
+    "nothingLate": "Rien n’est en retard.",
+    "period_one": "Réclamations du dernier jour",
+    "period_other": "Réclamations des {{count}} derniers jours",
+    "opened": "Ouvertes",
+    "inTime": "Réponses dans le délai",
+    "inTimeOf": "{{percent}} % ({{count}} sur {{total}})",
+    "per100": "Pour 100 séjours terminés",
+    "causes": "Motifs",
+    "guests": "Clients des 12 derniers mois",
+    "seeGuests": "Voir les clients",
+    "stayed": "Ont séjourné",
+    "returning": "Sont revenus",
+    "share": "{{count}} ({{percent}} %)",
+    "requests": "Demandes des clients sur leurs données",
+    "seeRequests": "Voir les demandes",
+    "noRequest": "Aucune demande en attente.",
+    "openRequests_one": "{{count}} demande en attente, à traiter avant le {{date}}.",
+    "openRequests_other": "{{count}} demandes en attente, la première avant le {{date}}."
   }
 }

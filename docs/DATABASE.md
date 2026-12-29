@@ -587,6 +587,10 @@ Aucun nom, numéro ni adresse : un contact n'est cité que par une empreinte à 
 | `crm_customerpreference` | Préférence d'un client : code du catalogue, source, jours d'observation, confirmation | → socle_customer, → core_establishment, → core_user |
 | `crm_customernote` | Remarque ; corrigée 24 h, puis **figée** : remplacée ou masquée (`note_frozen`) | → socle_customer, → core_establishment, → customernote, → core_user |
 | `crm_datarequest` | Demande d'accès ou d'effacement, son échéance et sa réponse | → socle_customer, → core_establishment, → core_user |
+| `crm_complaint` | Réclamation : parole du client **figée** (`complaint_frozen`), priorité, échéances, responsable, personne mise en cause, cause ; demande de maintenance citée sans clé étrangère | → core_establishment, → socle_customer, → core_user |
+| `crm_complaintstep` | Journal d'une réclamation ; **immuable**, sauf l'effacement de son texte (`step_frozen`) | → complaint, → core_user |
+| `crm_complaintgesture` | Geste commercial demandé, sa valeur, son accord et la référence où il a été fait ; un seul en attente par dossier | → complaint, → core_user |
+| `crm_complaintphoto` | Photo d'une réclamation, effacée à l'anonymisation | → complaint, → core_storedfile, → core_user |
 
 ## Migrations
 

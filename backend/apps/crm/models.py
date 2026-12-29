@@ -561,3 +561,219 @@ class DataRequest(TenantModel):
 
     def __str__(self):
         return f"{self.kind} {self.received_on}"
+
+
+# Réclamations (9.4 à 9.7).
+
+
+def person(**options):
+    return cited(settings.AUTH_USER_MODEL, null=True, **options)
+
+
+class Complaint(TenantModel):
+    """Dossier ouvert pour un problème : un responsable, une échéance, une réponse."""
+
+    class Origin(models.TextChoices):
+        SPOKEN = "parole"
+        CALL = "appel"
+        LETTER = "courrier"
+
+    class Category(models.TextChoices):
+        ROOM = "chambre"
+        CLEANING = "proprete"
+        NOISE = "bruit"
+        FOOD = "restauration"
+        SERVICE = "service"
+        BILLING = "facturation"
+        TECHNICAL = "technique"
+        SAFETY = "securite"
+        OTHER = "autre"
+
+    class Priority(models.TextChoices):
+        CRITICAL = "critique"
+        HIGH = "haute"
+        NORMAL = "normale"
+        LOW = "basse"
+
+    class Status(models.TextChoices):
+        OPEN = "ouverte"
+        TAKEN = "prise_en_charge"
+        ANSWERED = "repondue"
+        RESOLVED = "resolue"
+        CLOSED = "close"
+
+    LIVE = (Status.OPEN, Status.TAKEN, Status.ANSWERED)
+
+    establishment = cited(Establishment)
+    number = models.CharField(max_length=40)
+    origin = models.CharField(max_length=10, choices=Origin, default=Origin.SPOKEN)
+    # Quoi, qui, où : les trois champs de l'ouverture (12.4).
+    description = models.CharField(max_length=1000, blank=True)
+    customer = cited(Customer, null=True)
+    # Quand la personne n'a pas de fiche : ce qui permet de la retrouver.
+    contact_name = models.CharField(max_length=100, blank=True)
+    place = models.CharField(max_length=100)
+    present = models.BooleanField(default=True)
+    category = models.CharField(max_length=15, choices=Category, blank=True)
+    priority = models.CharField(max_length=10, choices=Priority)
+    # Indemnité, blessure ou menace de procédure : la direction répond elle-même (RG-REC-06).
+    reserved = models.BooleanField(default=False)
+    status = models.CharField(max_length=20, choices=Status, default=Status.OPEN)
+    opened_by = person()
+    owner = person()
+    # Personne mise en cause : ni traitement, ni clôture, ni lecture (RG-REC-04).
+    implicated = person()
+    # Les délais courent depuis ici : l'ouverture, ou la dernière réouverture.
+    clock_at = models.DateTimeField()
+    accept_due_at = models.DateTimeField()
+    reply_due_at = models.DateTimeField()
+    escalated_at = models.DateTimeField(null=True)
+    late_warned_at = models.DateTimeField(null=True)
+    late_escalated_at = models.DateTimeField(null=True)
+    departure_warned_on = models.DateField(null=True)
+    taken_at = models.DateTimeField(null=True)
+    replied_at = models.DateTimeField(null=True)
+    # Première réponse dans son délai ; ne change plus, même si le dossier se rouvre.
+    in_time = models.BooleanField(null=True)
+    cause = models.CharField(max_length=500, blank=True)
+    resolved_at = models.DateTimeField(null=True)
+    closed_at = models.DateTimeField(null=True)
+    reopened = models.PositiveSmallIntegerField(default=0)
+    source_module = models.CharField(max_length=30, blank=True)
+    source_ref = models.CharField(max_length=100, blank=True)
+    # Demande de maintenance créée d'un geste, citée sans clé étrangère.
+    repair_ref = models.CharField(max_length=100, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("complaint"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "number"], name="crm_complaint_number"
+            ),
+            models.CheckConstraint(
+                condition=Q(status__in=["ouverte", "close"]) | Q(owner__isnull=False),
+                name="crm_complaint_owner",
+            ),
+            models.CheckConstraint(
+                condition=Q(implicated=None) | Q(owner=None) | ~Q(implicated=models.F("owner")),
+                name="crm_complaint_implicated",
+            ),
+            # RG-REC-02.
+            models.CheckConstraint(
+                condition=~Q(status="resolue")
+                | Q(replied_at__isnull=False, resolved_at__isnull=False)
+                & ~Q(cause="")
+                & ~Q(category=""),
+                name="crm_complaint_resolved",
+            ),
+            models.CheckConstraint(
+                condition=Q(status="close", closed_at__isnull=False)
+                | ~Q(status="close") & Q(closed_at=None),
+                name="crm_complaint_closed",
+            ),
+            models.CheckConstraint(
+                condition=Q(reserved=False) | Q(priority="critique"),
+                name="crm_complaint_reserved",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "establishment", "status"], name="crm_complaint_status"
+            ),
+            models.Index(fields=["organisation", "customer"], name="crm_complaint_customer"),
+        ]
+
+    def __str__(self):
+        return self.number
+
+
+class ComplaintStep(TenantModel):
+    """Journal d'un dossier ; immuable, sauf l'effacement de son texte."""
+
+    class Kind(models.TextChoices):
+        OPENED = "ouverture"
+        TAKEN = "prise_en_charge"
+        EDITED = "correction"
+        ACTION = "action"
+        REPLY = "reponse"
+        GESTURE = "geste"
+        REPAIR = "maintenance"
+        ESCALATED = "escalade"
+        RESOLVED = "resolution"
+        REOPENED = "reouverture"
+        CLOSED = "cloture"
+
+    complaint = models.ForeignKey(Complaint, on_delete=models.PROTECT, related_name="steps")
+    kind = models.CharField(max_length=20, choices=Kind)
+    body = models.CharField(max_length=1000, blank=True)
+    # Précision en code : canal d'une réponse, état d'un geste, délai dépassé.
+    detail = models.CharField(max_length=40, blank=True)
+    author = person()
+
+    class Meta:
+        constraints = [org_id("complaintstep")]
+        indexes = [
+            models.Index(
+                fields=["organisation", "complaint", "created_at"], name="crm_complaintstep_order"
+            )
+        ]
+
+    def __str__(self):
+        return self.kind
+
+
+class ComplaintGesture(TenantModel):
+    """Geste commercial demandé par un dossier. Le module concerné le réalise (9.6)."""
+
+    class Kind(models.TextChoices):
+        DISCOUNT = "remise"
+        CREDIT = "avoir"
+        OFFERED = "service_offert"
+
+    class Status(models.TextChoices):
+        PENDING = "a_approuver"
+        GRANTED = "accorde"
+        REFUSED = "refuse"
+        DONE = "fait"
+        DROPPED = "abandonne"
+
+    complaint = models.ForeignKey(Complaint, on_delete=models.PROTECT, related_name="gestures")
+    kind = models.CharField(max_length=20, choices=Kind)
+    amount = models.DecimalField(max_digits=18, decimal_places=4)
+    currency = models.CharField(max_length=3)
+    reason = models.CharField(max_length=300, blank=True)
+    status = models.CharField(max_length=15, choices=Status)
+    requested_by = person()
+    # Pièce ou réservation où le geste a été fait.
+    reference = models.CharField(max_length=100, blank=True)
+    done_by = person()
+
+    class Meta:
+        constraints = [
+            org_id("complaintgesture"),
+            models.CheckConstraint(condition=Q(amount__gt=0), name="crm_complaintgesture_amount"),
+            models.UniqueConstraint(
+                fields=["organisation", "complaint"],
+                condition=Q(status="a_approuver"),
+                name="crm_complaintgesture_pending",
+            ),
+            models.CheckConstraint(
+                condition=~Q(status="fait") | ~Q(reference=""), name="crm_complaintgesture_done"
+            ),
+        ]
+
+    def __str__(self):
+        return self.kind
+
+
+class ComplaintPhoto(TenantModel):
+    complaint = models.ForeignKey(Complaint, on_delete=models.PROTECT, related_name="photos")
+    file = cited(StoredFile)
+    added_by = person()
+
+    class Meta:
+        constraints = [org_id("complaintphoto")]
+
+    def __str__(self):
+        return str(self.pk)

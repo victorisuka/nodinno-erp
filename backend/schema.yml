@@ -9334,6 +9334,775 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/crm/complaint-photos/{id}:
+    get:
+      operationId: crm_complaint_photos_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/crm/complaints:
+    get:
+      operationId: crm_complaints_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: customer
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: mine
+        schema:
+          type: boolean
+          default: false
+      - in: query
+        name: search
+        schema:
+          type: string
+          default: ''
+          maxLength: 100
+      - in: query
+        name: state
+        schema:
+          enum:
+          - live
+          - late
+          - done
+          type: string
+          default: ''
+          minLength: 1
+        description: |-
+          * `live` - live
+          * `late` - late
+          * `done` - done
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ComplaintRow'
+          description: ''
+    post:
+      operationId: crm_complaints_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplaintInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ComplaintInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComplaintInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+  /api/v1/crm/complaints/{id}:
+    get:
+      operationId: crm_complaints_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+    put:
+      operationId: crm_complaints_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplaintEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ComplaintEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComplaintEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+  /api/v1/crm/complaints/{id}/actions:
+    post:
+      operationId: crm_complaints_actions_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplaintActionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ComplaintActionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComplaintActionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+  /api/v1/crm/complaints/{id}/assign:
+    post:
+      operationId: crm_complaints_assign_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplaintAssignInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ComplaintAssignInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComplaintAssignInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+  /api/v1/crm/complaints/{id}/close:
+    post:
+      operationId: crm_complaints_close_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplaintVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ComplaintVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComplaintVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+  /api/v1/crm/complaints/{id}/escalate:
+    post:
+      operationId: crm_complaints_escalate_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplaintReasonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ComplaintReasonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComplaintReasonInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+  /api/v1/crm/complaints/{id}/gestures:
+    post:
+      operationId: crm_complaints_gestures_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplaintGestureInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ComplaintGestureInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComplaintGestureInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+  /api/v1/crm/complaints/{id}/maintenance:
+    post:
+      operationId: crm_complaints_maintenance_create
+      description: D'un geste, la demande de maintenance ; il faut aussi le droit
+        de signaler une panne.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplaintRepairInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ComplaintRepairInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComplaintRepairInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+  /api/v1/crm/complaints/{id}/photos:
+    post:
+      operationId: crm_complaints_photos_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComplaintPhotoInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+  /api/v1/crm/complaints/{id}/reopen:
+    post:
+      operationId: crm_complaints_reopen_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplaintReasonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ComplaintReasonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComplaintReasonInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+  /api/v1/crm/complaints/{id}/reply:
+    post:
+      operationId: crm_complaints_reply_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplaintReplyInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ComplaintReplyInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComplaintReplyInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+  /api/v1/crm/complaints/{id}/resolve:
+    post:
+      operationId: crm_complaints_resolve_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplaintResolveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ComplaintResolveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComplaintResolveInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+  /api/v1/crm/complaints/options:
+    get:
+      operationId: crm_complaints_options_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplaintOptions'
+          description: ''
   /api/v1/crm/consent-texts:
     get:
       operationId: crm_consent_texts_retrieve
@@ -9788,6 +10557,39 @@ paths:
                 items:
                   $ref: '#/components/schemas/ConsentImportLine'
           description: ''
+  /api/v1/crm/dashboard:
+    get:
+      operationId: crm_dashboard_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrmDashboard'
+          description: ''
   /api/v1/crm/data-requests:
     get:
       operationId: crm_data_requests_list
@@ -9964,6 +10766,96 @@ paths:
               schema:
                 type: string
                 format: binary
+          description: ''
+  /api/v1/crm/gestures/{id}/done:
+    post:
+      operationId: crm_gestures_done_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GestureDoneInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GestureDoneInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GestureDoneInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+  /api/v1/crm/gestures/{id}/drop:
+    post:
+      operationId: crm_gestures_drop_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
           description: ''
   /api/v1/crm/history/rebuild:
     post:
@@ -62922,6 +63814,649 @@ components:
       - limit
       - name
       - payment_days
+    Complaint:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/ComplaintStatusEnum'
+        priority:
+          $ref: '#/components/schemas/ComplaintPriorityEnum'
+        category:
+          oneOf:
+          - $ref: '#/components/schemas/ComplaintCategoryEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        description:
+          type: string
+          readOnly: true
+        customer_id:
+          type: string
+          format: uuid
+          nullable: true
+        who:
+          type: string
+          readOnly: true
+          description: Le client, ou la personne à retrouver.
+        place:
+          type: string
+        present:
+          type: boolean
+        reserved:
+          type: boolean
+          description: La direction répond elle-même.
+        owner:
+          type: string
+          readOnly: true
+        opened_at:
+          type: string
+          format: date-time
+        due_at:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+          description: Échéance qui court, s'il y en a une.
+        escalated:
+          type: boolean
+          readOnly: true
+        reopened:
+          type: integer
+        version:
+          type: integer
+        origin:
+          $ref: '#/components/schemas/ComplaintOriginEnum'
+        contact_name:
+          type: string
+          readOnly: true
+        opened_by:
+          type: string
+          readOnly: true
+        photos:
+          type: array
+          items:
+            type: string
+            format: uuid
+          readOnly: true
+        full:
+          type: boolean
+          readOnly: true
+          description: Le lecteur traite les réclamations.
+        may_reply:
+          type: boolean
+          readOnly: true
+        owner_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        implicated_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        implicated:
+          type: string
+          readOnly: true
+        cause:
+          type: string
+          readOnly: true
+        repair_ref:
+          type: string
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComplaintStep'
+          readOnly: true
+        gestures:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComplaintGesture'
+          readOnly: true
+      required:
+      - category
+      - cause
+      - contact_name
+      - customer_id
+      - description
+      - due_at
+      - escalated
+      - full
+      - gestures
+      - id
+      - implicated
+      - implicated_id
+      - may_reply
+      - number
+      - opened_at
+      - opened_by
+      - origin
+      - owner
+      - owner_id
+      - photos
+      - place
+      - present
+      - priority
+      - reopened
+      - repair_ref
+      - reserved
+      - status
+      - steps
+      - version
+      - who
+    ComplaintActionInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        body:
+          type: string
+          maxLength: 1000
+      required:
+      - body
+      - version
+    ComplaintAssignInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        owner_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Vide : soi-même'
+      required:
+      - version
+    ComplaintCategoryCount:
+      type: object
+      properties:
+        category:
+          $ref: '#/components/schemas/ComplaintCategoryEnum'
+        count:
+          type: integer
+      required:
+      - category
+      - count
+    ComplaintCategoryEnum:
+      enum:
+      - chambre
+      - proprete
+      - bruit
+      - restauration
+      - service
+      - facturation
+      - technique
+      - securite
+      - autre
+      type: string
+      description: |-
+        * `chambre` - Room
+        * `proprete` - Cleaning
+        * `bruit` - Noise
+        * `restauration` - Food
+        * `service` - Service
+        * `facturation` - Billing
+        * `technique` - Technical
+        * `securite` - Safety
+        * `autre` - Other
+    ComplaintChannelEnum:
+      enum:
+      - de_vive_voix
+      - telephone
+      - email
+      - courrier
+      type: string
+      description: |-
+        * `de_vive_voix` - de_vive_voix
+        * `telephone` - telephone
+        * `email` - email
+        * `courrier` - courrier
+    ComplaintEdit:
+      type: object
+      properties:
+        version:
+          type: integer
+        category:
+          oneOf:
+          - $ref: '#/components/schemas/ComplaintCategoryEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        priority:
+          $ref: '#/components/schemas/ComplaintPriorityEnum'
+        place:
+          type: string
+          maxLength: 100
+        reserved:
+          type: boolean
+        customer_id:
+          type: string
+          format: uuid
+          nullable: true
+        contact_name:
+          type: string
+          default: ''
+          maxLength: 100
+        implicated_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - category
+      - place
+      - priority
+      - reserved
+      - version
+    ComplaintGesture:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/ComplaintGestureKindEnum'
+        amount:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+        reason:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/ComplaintGestureStatusEnum'
+        reference:
+          type: string
+        requested_by:
+          type: string
+          readOnly: true
+      required:
+      - amount
+      - currency
+      - id
+      - kind
+      - reason
+      - reference
+      - requested_by
+      - status
+    ComplaintGestureInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        kind:
+          $ref: '#/components/schemas/ComplaintGestureKindEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - amount
+      - kind
+      - reason
+      - version
+    ComplaintGestureKindEnum:
+      enum:
+      - remise
+      - avoir
+      - service_offert
+      type: string
+      description: |-
+        * `remise` - Discount
+        * `avoir` - Credit
+        * `service_offert` - Offered
+    ComplaintGestureStatusEnum:
+      enum:
+      - a_approuver
+      - accorde
+      - refuse
+      - fait
+      - abandonne
+      type: string
+      description: |-
+        * `a_approuver` - Pending
+        * `accorde` - Granted
+        * `refuse` - Refused
+        * `fait` - Done
+        * `abandonne` - Dropped
+    ComplaintInput:
+      type: object
+      properties:
+        description:
+          type: string
+          maxLength: 1000
+        place:
+          type: string
+          maxLength: 100
+        customer_id:
+          type: string
+          format: uuid
+          nullable: true
+        contact_name:
+          type: string
+          default: ''
+          maxLength: 100
+        origin:
+          allOf:
+          - $ref: '#/components/schemas/ComplaintOriginEnum'
+          default: parole
+        category:
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/ComplaintCategoryEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        present:
+          type: boolean
+          default: true
+        danger:
+          type: boolean
+          default: false
+          description: Sécurité ou vol
+        blocking:
+          type: boolean
+          default: false
+          description: Chambre inutilisable
+        reserved:
+          type: boolean
+          default: false
+          description: Blessure, indemnité ou menace de procédure
+        source_module:
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/ComplaintSourceEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        source_ref:
+          type: string
+          default: ''
+          maxLength: 100
+      required:
+      - description
+      - place
+    ComplaintOptions:
+      type: object
+      properties:
+        owners:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComplaintPerson'
+          description: Qui peut traiter un dossier.
+        staff:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComplaintPerson'
+          description: Qui peut être mis en cause.
+        currency:
+          type: string
+        threshold:
+          type: string
+          description: Au-dessus, un geste demande un accord.
+        repairs:
+          type: boolean
+          description: Le lecteur peut signaler une panne ici.
+      required:
+      - currency
+      - owners
+      - repairs
+      - staff
+      - threshold
+    ComplaintOriginEnum:
+      enum:
+      - parole
+      - appel
+      - courrier
+      type: string
+      description: |-
+        * `parole` - Spoken
+        * `appel` - Call
+        * `courrier` - Letter
+    ComplaintPerson:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          readOnly: true
+      required:
+      - id
+      - name
+    ComplaintPhotoInput:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+      required:
+      - file
+    ComplaintPriorityEnum:
+      enum:
+      - critique
+      - haute
+      - normale
+      - basse
+      type: string
+      description: |-
+        * `critique` - Critical
+        * `haute` - High
+        * `normale` - Normal
+        * `basse` - Low
+    ComplaintReasonInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        reason:
+          type: string
+          maxLength: 1000
+      required:
+      - reason
+      - version
+    ComplaintRepairInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        description:
+          type: string
+          maxLength: 500
+        location_id:
+          type: string
+          format: uuid
+        family_id:
+          type: string
+          format: uuid
+        blocking:
+          type: boolean
+          default: false
+      required:
+      - description
+      - family_id
+      - location_id
+      - version
+    ComplaintReplyInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        body:
+          type: string
+          maxLength: 1000
+        channel:
+          $ref: '#/components/schemas/ComplaintChannelEnum'
+      required:
+      - body
+      - channel
+      - version
+    ComplaintResolveInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        category:
+          $ref: '#/components/schemas/ComplaintCategoryEnum'
+        cause:
+          type: string
+          maxLength: 500
+      required:
+      - category
+      - cause
+      - version
+    ComplaintRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/ComplaintStatusEnum'
+        priority:
+          $ref: '#/components/schemas/ComplaintPriorityEnum'
+        category:
+          oneOf:
+          - $ref: '#/components/schemas/ComplaintCategoryEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        description:
+          type: string
+          readOnly: true
+        customer_id:
+          type: string
+          format: uuid
+          nullable: true
+        who:
+          type: string
+          readOnly: true
+          description: Le client, ou la personne à retrouver.
+        place:
+          type: string
+        present:
+          type: boolean
+        reserved:
+          type: boolean
+          description: La direction répond elle-même.
+        owner:
+          type: string
+          readOnly: true
+        opened_at:
+          type: string
+          format: date-time
+        due_at:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+          description: Échéance qui court, s'il y en a une.
+        escalated:
+          type: boolean
+          readOnly: true
+        reopened:
+          type: integer
+      required:
+      - category
+      - customer_id
+      - description
+      - due_at
+      - escalated
+      - id
+      - number
+      - opened_at
+      - owner
+      - place
+      - present
+      - priority
+      - reopened
+      - reserved
+      - status
+      - who
+    ComplaintSourceEnum:
+      enum:
+      - pms
+      - pos
+      - events
+      type: string
+      description: |-
+        * `pms` - pms
+        * `pos` - pos
+        * `events` - events
+    ComplaintStatusEnum:
+      enum:
+      - ouverte
+      - prise_en_charge
+      - repondue
+      - resolue
+      - close
+      type: string
+      description: |-
+        * `ouverte` - Open
+        * `prise_en_charge` - Taken
+        * `repondue` - Answered
+        * `resolue` - Resolved
+        * `close` - Closed
+    ComplaintStep:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/ComplaintStepKindEnum'
+        body:
+          type: string
+          readOnly: true
+        detail:
+          type: string
+        author:
+          type: string
+          readOnly: true
+        at:
+          type: string
+          format: date-time
+      required:
+      - at
+      - author
+      - body
+      - detail
+      - id
+      - kind
+    ComplaintStepKindEnum:
+      enum:
+      - ouverture
+      - prise_en_charge
+      - correction
+      - action
+      - reponse
+      - geste
+      - maintenance
+      - escalade
+      - resolution
+      - reouverture
+      - cloture
+      type: string
+      description: |-
+        * `ouverture` - Opened
+        * `prise_en_charge` - Taken
+        * `correction` - Edited
+        * `action` - Action
+        * `reponse` - Reply
+        * `geste` - Gesture
+        * `maintenance` - Repair
+        * `escalade` - Escalated
+        * `resolution` - Resolved
+        * `reouverture` - Reopened
+        * `cloture` - Closed
+    ComplaintVersionInput:
+      type: object
+      properties:
+        version:
+          type: integer
+      required:
+      - version
     Confirmation:
       type: object
       properties:
@@ -64775,6 +66310,30 @@ components:
       - name
       - supplier_id
       - third_party_id
+    CrmDashboard:
+      type: object
+      properties:
+        period_days:
+          type: integer
+        guests:
+          type: integer
+          description: Clients ayant séjourné en 12 mois
+        returning:
+          type: integer
+        complaints:
+          allOf:
+          - $ref: '#/components/schemas/DashboardComplaints'
+          nullable: true
+        requests:
+          allOf:
+          - $ref: '#/components/schemas/DashboardRequests'
+          nullable: true
+      required:
+      - complaints
+      - guests
+      - period_days
+      - requests
+      - returning
     CrmEntity:
       type: object
       properties:
@@ -65324,6 +66883,62 @@ components:
       - birthday
       - birthday_known
       - preferences
+    DashboardComplaints:
+      type: object
+      properties:
+        open:
+          type: integer
+          description: Sans responsable
+        live:
+          type: integer
+        late:
+          type: integer
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComplaintRow'
+          description: Les plus en retard
+        opened:
+          type: integer
+          description: Ouvertes sur la période
+        judged:
+          type: integer
+          description: Dont le délai de réponse est jugé
+        in_time:
+          type: integer
+        stays:
+          type: integer
+        per_100_stays:
+          type: number
+          format: double
+          nullable: true
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComplaintCategoryCount'
+      required:
+      - categories
+      - in_time
+      - judged
+      - late
+      - live
+      - open
+      - opened
+      - per_100_stays
+      - rows
+      - stays
+    DashboardRequests:
+      type: object
+      properties:
+        open:
+          type: integer
+        due_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - due_on
+      - open
     DataRequest:
       type: object
       properties:
@@ -72578,6 +74193,14 @@ components:
       - cards
       - gap
       - number
+    GestureDoneInput:
+      type: object
+      properties:
+        reference:
+          type: string
+          maxLength: 100
+      required:
+      - reference
     GiftCard:
       type: object
       properties:
@@ -92255,8 +93878,13 @@ components:
           format: date
           nullable: true
           description: Anniversaire pendant ces dates, ou aujourd'hui.
+        complaint:
+          allOf:
+          - $ref: '#/components/schemas/SummaryComplaint'
+          nullable: true
       required:
       - birthday
+      - complaint
       - elsewhere
       - events
       - last_visit_on
@@ -102082,6 +103710,22 @@ components:
       required:
       - module
       - starts_on
+    SummaryComplaint:
+      type: object
+      description: 'Une réclamation encore ouverte : la réception le sait, sans en
+        lire le texte.'
+      properties:
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/ComplaintStatusEnum'
+        opened_at:
+          type: string
+          format: date-time
+      required:
+      - number
+      - opened_at
+      - status
     SummaryPreference:
       type: object
       properties:

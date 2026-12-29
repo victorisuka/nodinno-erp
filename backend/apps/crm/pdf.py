@@ -23,6 +23,16 @@ PARTS = {
         (("Date", "Date"), ("Remarque", "Note"), ("Établissement", "Property")),
         (24, 110, 40),
     ),
+    "complaints": (
+        ("Vos réclamations", "Your complaints"),
+        (
+            ("Date", "Date"),
+            ("Numéro", "Number"),
+            ("Réclamation", "Complaint"),
+            ("Établissement", "Property"),
+        ),
+        (24, 36, 80, 34),
+    ),
     "history": (
         ("Votre historique", "Your history"),
         (

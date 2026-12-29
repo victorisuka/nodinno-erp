@@ -72,6 +72,21 @@ def in_house(establishment_id) -> list[tuple]:
     )
 
 
+def leaving(establishment_id, day) -> list[tuple]:
+    """Personnes encore logées dont le départ est prévu ce jour, ou déjà passé :
+    (client, numéro de réservation, chambre)."""
+    rows = Occupant.objects.filter(
+        stay__establishment_id=establishment_id,
+        stay__reservation__status=Status.CHECKED_IN,
+        stay__reservation__departure__lte=day,
+    )
+    return list(
+        rows.order_by("-primary", "created_at").values_list(
+            "customer_id", "stay__reservation__number", "stay__reservation__room__number"
+        )
+    )
+
+
 def folio_guest(folio_id):
     """Le client logé dont ce folio porte les charges, même si une société les paie."""
     folio = Folio.objects.filter(pk=folio_id).select_related("stay__reservation").first()

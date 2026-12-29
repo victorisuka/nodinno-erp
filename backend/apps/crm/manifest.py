@@ -4,14 +4,20 @@ Le module rattache au client du Socle ce que l'hôtel sait de lui et ce qu'il ac
 les accords de contact, leur journal, la liste d'opposition et le centre de préférences. Lot
 CRM-L2 : le profil, l'historique lu dans les autres modules, les mesures et le résumé. Lot
 CRM-L3 : les préférences, les remarques, l'anniversaire et les demandes du client sur ses données.
+Lot CRM-L4 : les réclamations et le tableau de bord.
 """
+
+from decimal import Decimal
 
 from apps.core.manifest import (
     ESTABLISHMENT,
+    ESTABLISHMENT_LEVEL,
     ORGANISATION_LEVEL,
     PLATFORM_LEVEL,
+    ApprovalKind,
     Manifest,
     Menu,
+    SequenceType,
     Setting,
     Subscription,
     declare,
@@ -45,11 +51,38 @@ def initialise(establishment_id) -> None:
     history.start_rebuild(establishment_id)
 
 
+def blockers(establishment_id) -> list[str]:
+    """RG-MOD-04 : une réclamation ouverte empêche de désactiver le module (10.2)."""
+    from .services import complaints
+
+    return complaints.pending(establishment_id)
+
+
+def gesture_decided(approval) -> None:
+    from .services import complaints
+
+    complaints.decided(approval)
+
+
+def _delay(priority, what, default, maximum) -> Setting:
+    """Délai d'une réclamation (9.5) ; chaque établissement choisit les siens."""
+    return Setting(
+        f"crm.complaint_{priority}_{what}",
+        CRM,
+        f"settings.crmComplaint.{priority}.{what}",
+        "integer",
+        default,
+        (PLATFORM_LEVEL, ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
+        minimum=1,
+        maximum=maximum,
+    )
+
+
 MANIFEST = Manifest(
     code=CRM,
     name="Relation client",
-    version="0.3.0",
-    optional=("pms", "pos", "events"),
+    version="0.4.0",
+    optional=("pms", "pos", "events", "maintenance"),
     permissions=(
         *declare(
             CRM,
@@ -61,21 +94,67 @@ MANIFEST = Manifest(
         *declare(CRM, ESTABLISHMENT, "customer_preference", "edit"),
         *declare(CRM, ESTABLISHMENT, "customer_note", "create view_restricted hide"),
         *declare(CRM, ESTABLISHMENT, "contact_consent", "view create"),
+        # `direct` : répondre aux dossiers réservés et recevoir les escalades.
+        *declare(CRM, ESTABLISHMENT, "complaint", "view create handle close direct"),
+        # Le plafond est la valeur du geste, dans la devise de l'établissement.
+        *declare(CRM, ESTABLISHMENT, "complaint_gesture", "approve", (), ("approve",)),
         *declare(CRM, ESTABLISHMENT, "crm_config", "manage"),
     ),
     menus=(
+        Menu("menu.crm.dashboard", "/relation-client", "customer_profile.view", 47),
+        Menu("menu.crm.complaints", "/reclamations", "complaint.view", 48),
         Menu("menu.crm.profiles", "/historique-clients", "customer_profile.view", 49),
         Menu("menu.crm.consents", "/accords", "contact_consent.view", 50),
         Menu("menu.crm.requests", "/demandes-donnees", "customer_profile.export", 51),
         Menu("menu.crm.config", "/reglages-crm", "crm_config.manage", 64),
     ),
-    subscriptions=tuple(
-        Subscription(event, CRM, f"apps.crm.services.history:{reader}")
-        for reader, events in READ.items()
-        for event in events
+    sequences=(SequenceType("complaint", CRM, "sequences.complaint", "REC-{ETB}-{YYYY}-{N}", 5),),
+    approvals=(
+        ApprovalKind(
+            "complaint_gesture",
+            CRM,
+            "approvals.kinds.complaint_gesture",
+            "complaint_gesture.approve",
+            "crm_config.manage",
+            route="/reclamations",
+            decided=gesture_decided,
+        ),
+    ),
+    subscriptions=(
+        *(
+            Subscription(event, CRM, f"apps.crm.services.history:{reader}")
+            for reader, events in READ.items()
+            for event in events
+        ),
+        Subscription(
+            "maintenance.request_resolved",
+            "crm.complaints",
+            "apps.crm.services.complaints:on_repaired",
+        ),
     ),
     initialise=initialise,
+    blockers=blockers,
     settings=(
+        _delay("critique", "accept_minutes", 10, 1440),
+        _delay("critique", "reply_hours", 1, 168),
+        _delay("haute", "accept_minutes", 15, 1440),
+        _delay("haute", "reply_hours", 2, 168),
+        _delay("normale", "accept_minutes", 60, 1440),
+        _delay("normale", "reply_hours", 12, 168),
+        # Jours ouvrés : samedi et dimanche ne comptent pas.
+        _delay("basse", "accept_days", 1, 30),
+        _delay("basse", "reply_days", 3, 60),
+        # Zéro : tout geste commercial demande un accord.
+        Setting(
+            "crm.gesture_approval_from",
+            CRM,
+            "settings.crmGestureApproval",
+            "decimal",
+            Decimal(0),
+            (PLATFORM_LEVEL, ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
+            minimum=0,
+            maximum=1_000_000_000,
+        ),
         # RG-ACC-07. Un choix de l'organisation : l'accord vaut dans tout le groupe.
         Setting(
             "crm.consent_renewal_months",

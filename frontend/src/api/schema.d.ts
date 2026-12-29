@@ -3994,6 +3994,366 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/crm/complaint-photos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_complaint_photos_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/complaints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_complaints_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_complaints_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/complaints/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_complaints_retrieve"];
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["crm_complaints_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/complaints/{id}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_complaints_actions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/complaints/{id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_complaints_assign_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/complaints/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_complaints_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/complaints/{id}/escalate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_complaints_escalate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/complaints/{id}/gestures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_complaints_gestures_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/complaints/{id}/maintenance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description D'un geste, la demande de maintenance ; il faut aussi le droit de signaler une panne. */
+        post: operations["crm_complaints_maintenance_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/complaints/{id}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_complaints_photos_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/complaints/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_complaints_reopen_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/complaints/{id}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_complaints_reply_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/complaints/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_complaints_resolve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/complaints/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_complaints_options_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/crm/consent-texts": {
         parameters: {
             query?: never;
@@ -4171,6 +4531,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/crm/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_dashboard_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/crm/data-requests": {
         parameters: {
             query?: never;
@@ -4241,6 +4626,56 @@ export interface paths {
         put?: never;
         /** @description Fichier du client, produit à chaque appel et journalisé ; jamais gardé. */
         post: operations["crm_data_requests_file_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/gestures/{id}/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_gestures_done_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/gestures/{id}/drop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_gestures_drop_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -28211,6 +28646,297 @@ export interface components {
             payment_days: number | null;
             error: string;
         };
+        Complaint: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["ComplaintStatusEnum"];
+            priority: components["schemas"]["ComplaintPriorityEnum"];
+            category: components["schemas"]["ComplaintCategoryEnum"] | components["schemas"]["BlankEnum"];
+            readonly description: string;
+            /** Format: uuid */
+            customer_id: string | null;
+            /** @description Le client, ou la personne à retrouver. */
+            readonly who: string;
+            place: string;
+            present: boolean;
+            /** @description La direction répond elle-même. */
+            reserved: boolean;
+            readonly owner: string;
+            /** Format: date-time */
+            opened_at: string;
+            /**
+             * Format: date-time
+             * @description Échéance qui court, s'il y en a une.
+             */
+            readonly due_at: string | null;
+            readonly escalated: boolean;
+            reopened: number;
+            version: number;
+            origin: components["schemas"]["ComplaintOriginEnum"];
+            readonly contact_name: string;
+            readonly opened_by: string;
+            readonly photos: string[];
+            /** @description Le lecteur traite les réclamations. */
+            readonly full: boolean;
+            readonly may_reply: boolean;
+            /** Format: uuid */
+            readonly owner_id: string | null;
+            /** Format: uuid */
+            readonly implicated_id: string | null;
+            readonly implicated: string;
+            readonly cause: string;
+            repair_ref: string;
+            readonly steps: components["schemas"]["ComplaintStep"][];
+            readonly gestures: components["schemas"]["ComplaintGesture"][];
+        };
+        ComplaintActionInput: {
+            version: number;
+            body: string;
+        };
+        ComplaintAssignInput: {
+            version: number;
+            /**
+             * Format: uuid
+             * @description Vide : soi-même
+             */
+            owner_id?: string | null;
+        };
+        ComplaintCategoryCount: {
+            category: components["schemas"]["ComplaintCategoryEnum"];
+            count: number;
+        };
+        /**
+         * @description * `chambre` - Room
+         *     * `proprete` - Cleaning
+         *     * `bruit` - Noise
+         *     * `restauration` - Food
+         *     * `service` - Service
+         *     * `facturation` - Billing
+         *     * `technique` - Technical
+         *     * `securite` - Safety
+         *     * `autre` - Other
+         * @enum {string}
+         */
+        ComplaintCategoryEnum: "chambre" | "proprete" | "bruit" | "restauration" | "service" | "facturation" | "technique" | "securite" | "autre";
+        /**
+         * @description * `de_vive_voix` - de_vive_voix
+         *     * `telephone` - telephone
+         *     * `email` - email
+         *     * `courrier` - courrier
+         * @enum {string}
+         */
+        ComplaintChannelEnum: "de_vive_voix" | "telephone" | "email" | "courrier";
+        ComplaintEdit: {
+            version: number;
+            category: components["schemas"]["ComplaintCategoryEnum"] | components["schemas"]["BlankEnum"];
+            priority: components["schemas"]["ComplaintPriorityEnum"];
+            place: string;
+            reserved: boolean;
+            /** Format: uuid */
+            customer_id?: string | null;
+            /** @default  */
+            contact_name: string;
+            /** Format: uuid */
+            implicated_id?: string | null;
+        };
+        ComplaintGesture: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ComplaintGestureKindEnum"];
+            readonly amount: string;
+            currency: string;
+            readonly reason: string;
+            status: components["schemas"]["ComplaintGestureStatusEnum"];
+            reference: string;
+            readonly requested_by: string;
+        };
+        ComplaintGestureInput: {
+            version: number;
+            kind: components["schemas"]["ComplaintGestureKindEnum"];
+            /** Format: decimal */
+            amount: string;
+            reason: string;
+        };
+        /**
+         * @description * `remise` - Discount
+         *     * `avoir` - Credit
+         *     * `service_offert` - Offered
+         * @enum {string}
+         */
+        ComplaintGestureKindEnum: "remise" | "avoir" | "service_offert";
+        /**
+         * @description * `a_approuver` - Pending
+         *     * `accorde` - Granted
+         *     * `refuse` - Refused
+         *     * `fait` - Done
+         *     * `abandonne` - Dropped
+         * @enum {string}
+         */
+        ComplaintGestureStatusEnum: "a_approuver" | "accorde" | "refuse" | "fait" | "abandonne";
+        ComplaintInput: {
+            description: string;
+            place: string;
+            /** Format: uuid */
+            customer_id?: string | null;
+            /** @default  */
+            contact_name: string;
+            /** @default parole */
+            origin: components["schemas"]["ComplaintOriginEnum"];
+            /** @default  */
+            category: components["schemas"]["ComplaintCategoryEnum"] | components["schemas"]["BlankEnum"];
+            /** @default true */
+            present: boolean;
+            /**
+             * @description Sécurité ou vol
+             * @default false
+             */
+            danger: boolean;
+            /**
+             * @description Chambre inutilisable
+             * @default false
+             */
+            blocking: boolean;
+            /**
+             * @description Blessure, indemnité ou menace de procédure
+             * @default false
+             */
+            reserved: boolean;
+            /** @default  */
+            source_module: components["schemas"]["ComplaintSourceEnum"] | components["schemas"]["BlankEnum"];
+            /** @default  */
+            source_ref: string;
+        };
+        ComplaintOptions: {
+            /** @description Qui peut traiter un dossier. */
+            owners: components["schemas"]["ComplaintPerson"][];
+            /** @description Qui peut être mis en cause. */
+            staff: components["schemas"]["ComplaintPerson"][];
+            currency: string;
+            /** @description Au-dessus, un geste demande un accord. */
+            threshold: string;
+            /** @description Le lecteur peut signaler une panne ici. */
+            repairs: boolean;
+        };
+        /**
+         * @description * `parole` - Spoken
+         *     * `appel` - Call
+         *     * `courrier` - Letter
+         * @enum {string}
+         */
+        ComplaintOriginEnum: "parole" | "appel" | "courrier";
+        ComplaintPerson: {
+            /** Format: uuid */
+            id: string;
+            readonly name: string;
+        };
+        ComplaintPhotoInput: {
+            /** Format: uri */
+            file: string;
+        };
+        /**
+         * @description * `critique` - Critical
+         *     * `haute` - High
+         *     * `normale` - Normal
+         *     * `basse` - Low
+         * @enum {string}
+         */
+        ComplaintPriorityEnum: "critique" | "haute" | "normale" | "basse";
+        ComplaintReasonInput: {
+            version: number;
+            reason: string;
+        };
+        ComplaintRepairInput: {
+            version: number;
+            description: string;
+            /** Format: uuid */
+            location_id: string;
+            /** Format: uuid */
+            family_id: string;
+            /** @default false */
+            blocking: boolean;
+        };
+        ComplaintReplyInput: {
+            version: number;
+            body: string;
+            channel: components["schemas"]["ComplaintChannelEnum"];
+        };
+        ComplaintResolveInput: {
+            version: number;
+            category: components["schemas"]["ComplaintCategoryEnum"];
+            cause: string;
+        };
+        ComplaintRow: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["ComplaintStatusEnum"];
+            priority: components["schemas"]["ComplaintPriorityEnum"];
+            category: components["schemas"]["ComplaintCategoryEnum"] | components["schemas"]["BlankEnum"];
+            readonly description: string;
+            /** Format: uuid */
+            customer_id: string | null;
+            /** @description Le client, ou la personne à retrouver. */
+            readonly who: string;
+            place: string;
+            present: boolean;
+            /** @description La direction répond elle-même. */
+            reserved: boolean;
+            readonly owner: string;
+            /** Format: date-time */
+            opened_at: string;
+            /**
+             * Format: date-time
+             * @description Échéance qui court, s'il y en a une.
+             */
+            readonly due_at: string | null;
+            readonly escalated: boolean;
+            reopened: number;
+        };
+        /**
+         * @description * `pms` - pms
+         *     * `pos` - pos
+         *     * `events` - events
+         * @enum {string}
+         */
+        ComplaintSourceEnum: "pms" | "pos" | "events";
+        /**
+         * @description * `ouverte` - Open
+         *     * `prise_en_charge` - Taken
+         *     * `repondue` - Answered
+         *     * `resolue` - Resolved
+         *     * `close` - Closed
+         * @enum {string}
+         */
+        ComplaintStatusEnum: "ouverte" | "prise_en_charge" | "repondue" | "resolue" | "close";
+        ComplaintStep: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ComplaintStepKindEnum"];
+            readonly body: string;
+            detail: string;
+            readonly author: string;
+            /** Format: date-time */
+            at: string;
+        };
+        /**
+         * @description * `ouverture` - Opened
+         *     * `prise_en_charge` - Taken
+         *     * `correction` - Edited
+         *     * `action` - Action
+         *     * `reponse` - Reply
+         *     * `geste` - Gesture
+         *     * `maintenance` - Repair
+         *     * `escalade` - Escalated
+         *     * `resolution` - Resolved
+         *     * `reouverture` - Reopened
+         *     * `cloture` - Closed
+         * @enum {string}
+         */
+        ComplaintStepKindEnum: "ouverture" | "prise_en_charge" | "correction" | "action" | "reponse" | "geste" | "maintenance" | "escalade" | "resolution" | "reouverture" | "cloture";
+        ComplaintVersionInput: {
+            version: number;
+        };
         Confirmation: {
             /** Format: uuid */
             readonly id: string;
@@ -28967,6 +29693,14 @@ export interface components {
             name: string;
             account_number: string;
         };
+        CrmDashboard: {
+            period_days: number;
+            /** @description Clients ayant séjourné en 12 mois */
+            guests: number;
+            returning: number;
+            complaints: components["schemas"]["DashboardComplaints"] | null;
+            requests: components["schemas"]["DashboardRequests"] | null;
+        };
         CrmEntity: {
             /** Format: uuid */
             id: string;
@@ -29176,6 +29910,28 @@ export interface components {
             birthday_known: boolean;
             /** @description Avec le droit de lire la fiche. */
             birthday: components["schemas"]["BirthdayInput"] | null;
+        };
+        DashboardComplaints: {
+            /** @description Sans responsable */
+            open: number;
+            live: number;
+            late: number;
+            /** @description Les plus en retard */
+            rows: components["schemas"]["ComplaintRow"][];
+            /** @description Ouvertes sur la période */
+            opened: number;
+            /** @description Dont le délai de réponse est jugé */
+            judged: number;
+            in_time: number;
+            stays: number;
+            /** Format: double */
+            per_100_stays: number | null;
+            categories: components["schemas"]["ComplaintCategoryCount"][];
+        };
+        DashboardRequests: {
+            open: number;
+            /** Format: date */
+            due_on: string | null;
         };
         DataRequest: {
             /** Format: uuid */
@@ -32182,6 +32938,9 @@ export interface components {
             cards: string;
             /** Format: decimal */
             gap: string;
+        };
+        GestureDoneInput: {
+            reference: string;
         };
         GiftCard: {
             /** Format: uuid */
@@ -40338,6 +41097,7 @@ export interface components {
              * @description Anniversaire pendant ces dates, ou aujourd'hui.
              */
             birthday: string | null;
+            complaint: components["schemas"]["SummaryComplaint"] | null;
         };
         /**
          * @description * `a_envoyer` - a_envoyer
@@ -44371,6 +45131,13 @@ export interface components {
             starts_on: string;
             /** Format: date */
             ends_on?: string | null;
+        };
+        /** @description Une réclamation encore ouverte : la réception le sait, sans en lire le texte. */
+        SummaryComplaint: {
+            number: string;
+            status: components["schemas"]["ComplaintStatusEnum"];
+            /** Format: date-time */
+            opened_at: string;
         };
         SummaryPreference: {
             label: string;
@@ -53516,6 +54283,464 @@ export interface operations {
             };
         };
     };
+    crm_complaint_photos_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+        };
+    };
+    crm_complaints_list: {
+        parameters: {
+            query?: {
+                customer?: string;
+                mine?: boolean;
+                search?: string;
+                /**
+                 * @description * `live` - live
+                 *     * `late` - late
+                 *     * `done` - done
+                 */
+                state?: "live" | "late" | "done";
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintRow"][];
+                };
+            };
+        };
+    };
+    crm_complaints_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplaintInput"];
+                "multipart/form-data": components["schemas"]["ComplaintInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
+                };
+            };
+        };
+    };
+    crm_complaints_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
+                };
+            };
+        };
+    };
+    crm_complaints_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplaintEdit"];
+                "multipart/form-data": components["schemas"]["ComplaintEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
+                };
+            };
+        };
+    };
+    crm_complaints_actions_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintActionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplaintActionInput"];
+                "multipart/form-data": components["schemas"]["ComplaintActionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
+                };
+            };
+        };
+    };
+    crm_complaints_assign_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintAssignInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplaintAssignInput"];
+                "multipart/form-data": components["schemas"]["ComplaintAssignInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
+                };
+            };
+        };
+    };
+    crm_complaints_close_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplaintVersionInput"];
+                "multipart/form-data": components["schemas"]["ComplaintVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
+                };
+            };
+        };
+    };
+    crm_complaints_escalate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintReasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplaintReasonInput"];
+                "multipart/form-data": components["schemas"]["ComplaintReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
+                };
+            };
+        };
+    };
+    crm_complaints_gestures_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintGestureInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplaintGestureInput"];
+                "multipart/form-data": components["schemas"]["ComplaintGestureInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
+                };
+            };
+        };
+    };
+    crm_complaints_maintenance_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintRepairInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplaintRepairInput"];
+                "multipart/form-data": components["schemas"]["ComplaintRepairInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
+                };
+            };
+        };
+    };
+    crm_complaints_photos_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ComplaintPhotoInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
+                };
+            };
+        };
+    };
+    crm_complaints_reopen_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintReasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplaintReasonInput"];
+                "multipart/form-data": components["schemas"]["ComplaintReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
+                };
+            };
+        };
+    };
+    crm_complaints_reply_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintReplyInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplaintReplyInput"];
+                "multipart/form-data": components["schemas"]["ComplaintReplyInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
+                };
+            };
+        };
+    };
+    crm_complaints_resolve_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintResolveInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplaintResolveInput"];
+                "multipart/form-data": components["schemas"]["ComplaintResolveInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
+                };
+            };
+        };
+    };
+    crm_complaints_options_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintOptions"];
+                };
+            };
+        };
+    };
     crm_consent_texts_retrieve: {
         parameters: {
             query?: never;
@@ -53789,6 +55014,28 @@ export interface operations {
             };
         };
     };
+    crm_dashboard_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrmDashboard"];
+                };
+            };
+        };
+    };
     crm_data_requests_list: {
         parameters: {
             query?: {
@@ -53896,6 +55143,60 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": string;
+                };
+            };
+        };
+    };
+    crm_gestures_done_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GestureDoneInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["GestureDoneInput"];
+                "multipart/form-data": components["schemas"]["GestureDoneInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
+                };
+            };
+        };
+    };
+    crm_gestures_drop_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
                 };
             };
         };

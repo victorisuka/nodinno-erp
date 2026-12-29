@@ -15,7 +15,15 @@ from apps.socle.services import customers, languages
 from apps.socle.services.languages import day, say
 
 from .. import pdf
-from ..models import ConsentEvent, CustomerFact, CustomerNote, CustomerProfile, DataRequest
+from ..models import (
+    Complaint,
+    ComplaintStep,
+    ConsentEvent,
+    CustomerFact,
+    CustomerNote,
+    CustomerProfile,
+    DataRequest,
+)
 from . import arrival, contacts, profiles, requests, tastes
 
 FACTS = {
@@ -120,6 +128,26 @@ def _consents(customer, both, moment) -> list:
     ]
 
 
+def _complaints(customer, both, moment) -> list:
+    """Ce que le client a dit et ce qu'on lui a répondu ; jamais le nom d'un employé."""
+    found = []
+    for row in Complaint.objects.filter(customer=customer).select_related("establishment"):
+        replies = row.steps.filter(kind=ComplaintStep.Kind.REPLY).order_by("created_at")
+        answered = [f"{both('Réponse', 'Reply')} : {step.body}" for step in replies]
+        found.append(
+            (
+                row.created_at,
+                [
+                    moment(row.created_at),
+                    row.number,
+                    " / ".join([row.description, *answered]),
+                    row.establishment.name,
+                ],
+            )
+        )
+    return [line for _, line in sorted(found, key=lambda pair: pair[0], reverse=True)]
+
+
 def content(customer, establishment) -> dict:
     language = languages.of(customer, establishment)
     zone = ZoneInfo(establishment.timezone or "UTC")
@@ -164,6 +192,7 @@ def content(customer, establishment) -> dict:
             [moment(row.created_at), row.body, row.establishment.name]
             for row in remarks.order_by("-created_at")
         ],
+        "complaints": _complaints(customer, both, moment),
         "history": _history(customer, both, date),
         "consents": _consents(customer, both, moment),
     }

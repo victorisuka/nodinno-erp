@@ -7,6 +7,8 @@ import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/
 import { Select } from '@/features/admin/shared'
 import { amount } from '@/features/socle/billing'
 import { showDates } from '@/lib/dates'
+import { ComplaintLine } from './ComplaintLine'
+import type { ComplaintRow } from './complaints'
 import { ConsentPanel } from './ConsentPanel'
 import { NewDataRequest } from './DataRequestsPage'
 import { KnowledgePanel } from './KnowledgePanel'
@@ -41,10 +43,11 @@ export function GuestProfilePage() {
         <>
           <Identity profile={p} />
           <Brief profile={p} onPick={setKind} />
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 lg:grid-rows-[auto_auto_auto_auto_1fr]">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 lg:grid-rows-[auto_auto_auto_auto_auto_1fr]">
             <KnowledgePanel customerId={id} person={p.kind === 'personne'} />
             {canHere('customer_profile.view_amounts') && <Amounts key={id} id={id} />}
             {p.kind === 'societe' && <Travellers rows={p.travellers} />}
+            {canHere('complaint.view') && <Complaints key={`plaintes${id}`} id={id} name={p.name} />}
             <ConsentPanel customerId={id} />
             <NewDataRequest key={`demande${id}`} customerId={id} />
             <Timeline key={`${id}${kind}`} profile={p} kind={kind} onKind={setKind} />
@@ -114,7 +117,7 @@ function Timeline({ profile, kind, onKind }: { profile: Profile; kind: string; o
   for (const value of KINDS[kind] ?? []) query.append('kind', value)
   const list = useHereQuery<Page<Fact>>(`crm/profiles/${profile.customer_id}/timeline?${query}`)
   return (
-    <section className="space-y-3 lg:col-start-2 lg:row-span-5 lg:row-start-1">
+    <section className="space-y-3 lg:col-start-2 lg:row-span-6 lg:row-start-1">
       <CardTitle>{t('profiles.history')}</CardTitle>
       <div className="form-grid">
         <Select label={t('profiles.show')} value={kind} onChange={(e) => onKind(e.target.value)}>
@@ -191,6 +194,20 @@ function Amounts({ id }: { id: string }) {
           {data.pieces_total > data.pieces.length && <p className="text-sm">{t('profiles.piecesCut', { count: data.pieces.length })}</p>}
         </details>
       )}
+    </section>
+  )
+}
+
+function Complaints({ id, name }: { id: string; name: string }) {
+  const { t } = useTranslation()
+  const { canHere } = useOrganisation()
+  const list = useHereQuery<Page<ComplaintRow>>(`crm/complaints?customer=${id}`)
+  return (
+    <section className="space-y-3">
+      <CardTitle action={canHere('complaint.create') && <Link className="underline" to="/reclamations/nouvelle" state={{ customer: { id, name } }}>{t('complaints.new')}</Link>}>{t('complaints.ofGuest')}</CardTitle>
+      <ErrorMessage error={list.error} />
+      {list.data?.results.length === 0 && <p>{t('complaints.noneOfGuest')}</p>}
+      <ul className="divide-y">{list.data?.results.map((row) => <ComplaintLine key={row.id} row={row} status />)}</ul>
     </section>
   )
 }

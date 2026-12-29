@@ -49,6 +49,7 @@ def tenants(tenants):
     return tenants
 
 
+COMPLAINT = {"description": "Eau froide", "place": "Bar"}
 ROLE_BODY = {"name": "x", "permissions": {}}
 ASSIGNMENT_BODY = {"role_id": str(uuid4()), "scope": "organisation"}
 
@@ -403,6 +404,28 @@ def _consent(kind):
     return build
 
 
+def _complaint(tenant, kind):
+    """Réclamation, son geste ou sa photo, créés sans passer par le circuit d'accord."""
+    from apps.core.services import files
+    from apps.crm.models import ComplaintGesture, ComplaintPhoto
+    from apps.crm.services import complaints
+
+    row = complaints.create(
+        tenant.establishment.pk,
+        description="Eau froide",
+        place="Chambre 1",
+        customer_id=tenant.customer.pk,
+    )
+    if kind == "gesture":
+        return ComplaintGesture.objects.create(
+            complaint=row, kind="remise", amount=5, currency="USD", status="accorde"
+        )
+    if kind == "photo":
+        stored = files.store(b"x", name="x.jpg", content_type="image/jpeg")
+        return ComplaintPhoto.objects.create(complaint=row, file=stored)
+    return row
+
+
 def _known(kind):
     """Argument d'une route de la relation client : préférence, remarque ou demande."""
 
@@ -415,6 +438,8 @@ def _known(kind):
         with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
             if kind == "taste":
                 row = tastes.record(tenant.customer.pk, "lit_double", source="client", **who)
+            elif kind in ("complaint", "gesture", "photo"):
+                return [_complaint(tenant, kind).pk]
             elif kind == "note":
                 row = notes.create(
                     tenant.customer.pk, body="Aime le lac", visibility="etablissement", **who
@@ -2206,6 +2231,55 @@ CLIENT_ROUTES = {
     "crm-customer-notes": ("customer", {"get": None, "post": {"body": "Aime le lac"}}),
     "crm-preference": (_known("taste"), {"delete": None}),
     "crm-preference-confirm": (_known("taste"), {"post": {}}),
+    "crm-dashboard": (None, {"get": None}),
+    "crm-complaint-list": (None, {"get": None, "post": {**COMPLAINT, "contact_name": "M. K."}}),
+    "crm-complaint-options": (None, {"get": None}),
+    "crm-complaint": (
+        _known("complaint"),
+        {
+            "get": None,
+            "put": {
+                "version": 1,
+                "category": "bruit",
+                "priority": "haute",
+                "place": "Bar",
+                "reserved": False,
+                "contact_name": "M. K.",
+            },
+        },
+    ),
+    "crm-complaint-assign": (_known("complaint"), {"post": {"version": 1}}),
+    "crm-complaint-action": (_known("complaint"), {"post": {"version": 1, "body": "Fait"}}),
+    "crm-complaint-reply": (
+        _known("complaint"),
+        {"post": {"version": 1, "body": "Pardon", "channel": "telephone"}},
+    ),
+    "crm-complaint-resolve": (
+        _known("complaint"),
+        {"post": {"version": 1, "category": "bruit", "cause": "Fête"}},
+    ),
+    "crm-complaint-escalate": (_known("complaint"), {"post": {"version": 1, "reason": "Grave"}}),
+    "crm-complaint-reopen": (_known("complaint"), {"post": {"version": 1, "reason": "Encore"}}),
+    "crm-complaint-close": (_known("complaint"), {"post": {"version": 1}}),
+    "crm-complaint-repair": (
+        _known("complaint"),
+        {
+            "post": {
+                "version": 1,
+                "description": "Fuite",
+                "location_id": str(uuid4()),
+                "family_id": str(uuid4()),
+            }
+        },
+    ),
+    "crm-complaint-gesture": (
+        _known("complaint"),
+        {"post": {"version": 1, "kind": "remise", "amount": "5", "reason": "Excuses"}},
+    ),
+    "crm-complaint-photos": (_known("complaint"), {"post": None}),
+    "crm-gesture-done": (_known("gesture"), {"post": {"reference": "FAC-1"}}),
+    "crm-gesture-drop": (_known("gesture"), {"post": {}}),
+    "crm-complaint-photo": (_known("photo"), {"get": None}),
     "crm-note": (_known("note"), {"put": {"body": "Aime la vue"}}),
     "crm-note-replace": (_known("note"), {"post": {"body": "Aime la vue"}}),
     "crm-note-hide": (_known("note"), {"post": {"reason": "Déplacée"}}),

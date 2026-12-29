@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import knowledge_views, profile_views, views
+from . import complaint_views, knowledge_views, profile_views, views
 
 urlpatterns = [
     path("profiles", profile_views.ProfileListView.as_view(), name="crm-profile-list"),
@@ -107,6 +107,79 @@ urlpatterns = [
         "data-requests/<uuid:pk>/close",
         knowledge_views.DataRequestCloseView.as_view(),
         name="crm-data-request-close",
+    ),
+    path("dashboard", complaint_views.DashboardView.as_view(), name="crm-dashboard"),
+    path("complaints", complaint_views.ComplaintListView.as_view(), name="crm-complaint-list"),
+    path(
+        "complaints/options",
+        complaint_views.ComplaintOptionsView.as_view(),
+        name="crm-complaint-options",
+    ),
+    path("complaints/<uuid:pk>", complaint_views.ComplaintView.as_view(), name="crm-complaint"),
+    path(
+        "complaints/<uuid:pk>/assign",
+        complaint_views.ComplaintAssignView.as_view(),
+        name="crm-complaint-assign",
+    ),
+    path(
+        "complaints/<uuid:pk>/actions",
+        complaint_views.ComplaintActionView.as_view(),
+        name="crm-complaint-action",
+    ),
+    path(
+        "complaints/<uuid:pk>/reply",
+        complaint_views.ComplaintReplyView.as_view(),
+        name="crm-complaint-reply",
+    ),
+    path(
+        "complaints/<uuid:pk>/resolve",
+        complaint_views.ComplaintResolveView.as_view(),
+        name="crm-complaint-resolve",
+    ),
+    path(
+        "complaints/<uuid:pk>/escalate",
+        complaint_views.ComplaintEscalateView.as_view(),
+        name="crm-complaint-escalate",
+    ),
+    path(
+        "complaints/<uuid:pk>/reopen",
+        complaint_views.ComplaintReopenView.as_view(),
+        name="crm-complaint-reopen",
+    ),
+    path(
+        "complaints/<uuid:pk>/close",
+        complaint_views.ComplaintCloseView.as_view(),
+        name="crm-complaint-close",
+    ),
+    path(
+        "complaints/<uuid:pk>/maintenance",
+        complaint_views.ComplaintRepairView.as_view(),
+        name="crm-complaint-repair",
+    ),
+    path(
+        "complaints/<uuid:pk>/gestures",
+        complaint_views.ComplaintGestureView.as_view(),
+        name="crm-complaint-gesture",
+    ),
+    path(
+        "complaints/<uuid:pk>/photos",
+        complaint_views.ComplaintPhotoListView.as_view(),
+        name="crm-complaint-photos",
+    ),
+    path(
+        "gestures/<uuid:pk>/done",
+        complaint_views.GestureDoneView.as_view(),
+        name="crm-gesture-done",
+    ),
+    path(
+        "gestures/<uuid:pk>/drop",
+        complaint_views.GestureDropView.as_view(),
+        name="crm-gesture-drop",
+    ),
+    path(
+        "complaint-photos/<uuid:pk>",
+        complaint_views.ComplaintPhotoView.as_view(),
+        name="crm-complaint-photo",
     ),
     path("consents", views.JournalView.as_view(), name="crm-consent-journal"),
     path("consents/import", views.ConsentImportView.as_view(), name="crm-consent-import"),

@@ -88,9 +88,13 @@ import { ReportsPage as EventReportsPage } from '@/features/events/ReportsPage'
 import { ReviewPage as EventReviewPage } from '@/features/events/ReviewPage'
 import { TabPage as EventTabPage } from '@/features/events/TabPage'
 import { SpacesPage as EventSpacesPage } from '@/features/events/SpacesPage'
+import { ComplaintPage } from '@/features/crm/ComplaintPage'
+import { ComplaintsPage } from '@/features/crm/ComplaintsPage'
 import { CrmConfigPage } from '@/features/crm/ConfigPage'
 import { ConsentsPage } from '@/features/crm/ConsentsPage'
 import { DataRequestsPage } from '@/features/crm/DataRequestsPage'
+import { CrmDashboardPage } from '@/features/crm/CrmDashboardPage'
+import { NewComplaintPage } from '@/features/crm/NewComplaintPage'
 import { GuestProfilePage } from '@/features/crm/GuestProfilePage'
 import { ProfilesPage } from '@/features/crm/ProfilesPage'
 import { PreferencesPage } from '@/features/crm/PreferencesPage'
@@ -370,6 +374,10 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/mes-ordres/:id', MyOrderPage],
   ['/couts-maintenance', MaintenanceCostsPage],
   ['/reglages-maintenance', MaintenanceConfigPage],
+  ['/relation-client', CrmDashboardPage],
+  ['/reclamations', ComplaintsPage],
+  ['/reclamations/nouvelle', NewComplaintPage],
+  ['/reclamations/:id', ComplaintPage],
   ['/historique-clients', ProfilesPage],
   ['/historique-clients/:id', GuestProfilePage],
   ['/accords', ConsentsPage],

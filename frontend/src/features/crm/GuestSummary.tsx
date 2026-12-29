@@ -22,6 +22,7 @@ export function GuestSummary({ customerId, use, start, end }: { customerId: stri
   ].filter(Boolean)
   return (
     <aside aria-label={t('profiles.summary')} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+      {data.complaint && <Badge tone="critical">{t('complaints.openHere', { number: data.complaint.number })}</Badge>}
       {data.returning && <Badge tone="good">{t('profiles.returning')}</Badge>}
       {past.length > 0 && <span>{t('profiles.already', { what: past.join(', ') })}</span>}
       {data.last_visit_on && <span>{t('profiles.lastVisitOn', { date: showDates(data.last_visit_on) })}</span>}
