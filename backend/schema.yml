@@ -11276,6 +11276,11 @@ paths:
           type: string
           default: ''
           maxLength: 100
+      - in: query
+        name: segment
+        schema:
+          type: string
+          format: uuid
       tags:
       - crm
       security:
@@ -11945,6 +11950,47 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/crm/profiles/{id}/segments:
+    get:
+      operationId: crm_profiles_segments_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CustomerSegment'
+          description: ''
   /api/v1/crm/profiles/{id}/summary:
     get:
       operationId: crm_profiles_summary_retrieve
@@ -12131,6 +12177,589 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/crm/segments:
+    get:
+      operationId: crm_segments_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: status
+        schema:
+          enum:
+          - brouillon
+          - actif
+          - archive
+          type: string
+          default: ''
+          minLength: 1
+        description: |-
+          * `brouillon` - Draft
+          * `actif` - Active
+          * `archive` - Archived
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SegmentRow'
+          description: ''
+    post:
+      operationId: crm_segments_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SegmentInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SegmentInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SegmentInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Segment'
+          description: ''
+  /api/v1/crm/segments/{id}:
+    get:
+      operationId: crm_segments_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Segment'
+          description: ''
+    put:
+      operationId: crm_segments_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SegmentUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SegmentUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SegmentUpdate'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Segment'
+          description: ''
+    delete:
+      operationId: crm_segments_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/crm/segments/{id}/activate:
+    post:
+      operationId: crm_segments_activate_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Segment'
+          description: ''
+  /api/v1/crm/segments/{id}/archive:
+    post:
+      operationId: crm_segments_archive_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Segment'
+          description: ''
+  /api/v1/crm/segments/{id}/export:
+    post:
+      operationId: crm_segments_export_create
+      description: Fichier produit à chaque appel et journalisé ; jamais gardé.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SegmentExportInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SegmentExportInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SegmentExportInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/crm/segments/{id}/freeze:
+    post:
+      operationId: crm_segments_freeze_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SegmentFreezeInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SegmentFreezeInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SegmentFreezeInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Segment'
+          description: ''
+  /api/v1/crm/segments/{id}/members:
+    get:
+      operationId: crm_segments_members_list
+      description: 'Des noms : il faut aussi le droit de lire les fiches.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: list
+        schema:
+          type: string
+          format: uuid
+        description: Une liste figée.
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SegmentMember'
+          description: ''
+  /api/v1/crm/segments/{id}/members/{customer_id}:
+    get:
+      operationId: crm_segments_members_retrieve
+      description: Pourquoi ce client est dans ce segment (6.3).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: customer_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SegmentReasons'
+          description: ''
+  /api/v1/crm/segments/{id}/refresh:
+    post:
+      operationId: crm_segments_refresh_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Segment'
+          description: ''
+  /api/v1/crm/segments/options:
+    get:
+      operationId: crm_segments_options_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: group
+        schema:
+          type: boolean
+          default: false
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SegmentOptions'
+          description: ''
+  /api/v1/crm/segments/preview:
+    post:
+      operationId: crm_segments_preview_create
+      description: Compte pendant la saisie ; rien n'est gardé.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SegmentPreviewInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SegmentPreviewInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SegmentPreviewInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SegmentPreview'
+          description: ''
   /api/v1/crm/suppressions:
     get:
       operationId: crm_suppressions_list
@@ -66853,6 +67482,17 @@ components:
       - name
       - number
       - phone
+    CustomerSegment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
     CustomerStatusEnum:
       enum:
       - actif
@@ -100009,6 +100649,484 @@ components:
         * `exploite` - Operated
         * `non_reparti` - Shared
         * `apres_rbe` - After
+    Segment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/SegmentStatusEnum'
+        establishment:
+          type: string
+          readOnly: true
+          description: 'Vide : tout le groupe.'
+        size:
+          type: integer
+          nullable: true
+        counted_at:
+          type: string
+          format: date-time
+          nullable: true
+        entered:
+          type: integer
+          description: Entrés depuis trente jours.
+        left:
+          type: integer
+          description: Sortis depuis trente jours.
+        lists:
+          type: integer
+          description: Listes figées.
+        version:
+          type: integer
+        rule:
+          $ref: '#/components/schemas/SegmentRule'
+        rule_version:
+          type: integer
+        labels:
+          type: object
+          additionalProperties:
+            type: string
+          readOnly: true
+          description: Nom de chaque valeur citée.
+        paid:
+          allOf:
+          - $ref: '#/components/schemas/SegmentPaid'
+          nullable: true
+          readOnly: true
+          description: Payé sur douze mois, dès cinq personnes.
+        currency:
+          type: string
+          readOnly: true
+          description: Devise des montants de la règle.
+        frozen_lists:
+          type: array
+          items:
+            $ref: '#/components/schemas/SegmentFrozenList'
+        may_edit:
+          type: boolean
+          readOnly: true
+        may_export:
+          type: boolean
+          readOnly: true
+        may_see_people:
+          type: boolean
+          readOnly: true
+      required:
+      - counted_at
+      - currency
+      - entered
+      - establishment
+      - frozen_lists
+      - id
+      - labels
+      - left
+      - lists
+      - may_edit
+      - may_export
+      - may_see_people
+      - name
+      - paid
+      - rule
+      - rule_version
+      - size
+      - status
+      - version
+    SegmentCriterion:
+      type: object
+      properties:
+        criterion:
+          type: string
+          maxLength: 30
+        op:
+          $ref: '#/components/schemas/SegmentOperatorEnum'
+        value:
+          type: string
+          pattern: ^\d{1,10}(\.\d{1,4})?$
+        unit:
+          $ref: '#/components/schemas/SegmentUnitEnum'
+        months:
+          type: integer
+          nullable: true
+        choices:
+          type: array
+          items:
+            type: string
+            maxLength: 120
+          maxItems: 100
+      required:
+      - criterion
+    SegmentCriterionShape:
+      type: object
+      properties:
+        code:
+          type: string
+        family:
+          type: string
+        count:
+          type: boolean
+          description: « au moins 4 »
+        since:
+          type: boolean
+          description: « depuis moins de 60 jours »
+        period:
+          type: boolean
+          description: Accepte « sur 12 mois ».
+        choices:
+          type: string
+          description: 'Liste où prendre les valeurs ; vide : aucune.'
+        optional:
+          type: boolean
+          description: 'Sans valeur choisie : toutes.'
+      required:
+      - choices
+      - code
+      - count
+      - family
+      - optional
+      - period
+      - since
+    SegmentExportInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 200
+        purpose:
+          $ref: '#/components/schemas/ConsentPurposeEnum'
+        list_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - purpose
+      - reason
+    SegmentFreezeInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+      required:
+      - name
+    SegmentFrozenList:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        size:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        author:
+          type: string
+          readOnly: true
+      required:
+      - author
+      - created_at
+      - id
+      - name
+      - size
+    SegmentGroup:
+      type: object
+      properties:
+        match:
+          $ref: '#/components/schemas/SegmentMatchEnum'
+        exclude:
+          type: boolean
+        criteria:
+          type: array
+          items:
+            $ref: '#/components/schemas/SegmentCriterion'
+      required:
+      - criteria
+      - exclude
+      - match
+    SegmentInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        rule:
+          $ref: '#/components/schemas/SegmentRule'
+        group:
+          type: boolean
+          default: false
+          description: Tout le groupe, au lieu de l'établissement de l'en-tête.
+      required:
+      - name
+      - rule
+    SegmentMatchEnum:
+      enum:
+      - all
+      - any
+      type: string
+      description: |-
+        * `all` - all
+        * `any` - any
+    SegmentMember:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        name:
+          type: string
+        since:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+          description: Entrée ; vide dans une liste figée.
+      required:
+      - customer_id
+      - name
+      - number
+      - since
+    SegmentOperatorEnum:
+      enum:
+      - at_least
+      - at_most
+      - exactly
+      - within
+      - older
+      type: string
+      description: |-
+        * `at_least` - at_least
+        * `at_most` - at_most
+        * `exactly` - exactly
+        * `within` - within
+        * `older` - older
+    SegmentOptions:
+      type: object
+      properties:
+        choices:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: string
+          description: 'Par liste, chaque valeur et son nom ; vide : l''écran le traduit.'
+        criteria:
+          type: array
+          items:
+            $ref: '#/components/schemas/SegmentCriterionShape'
+        provided:
+          type: array
+          items:
+            $ref: '#/components/schemas/SegmentProvided'
+        currency:
+          type: string
+        group:
+          type: boolean
+          description: Peut porter sur tout le groupe.
+        assessed:
+          type: boolean
+          description: L'analyse d'impact est déclarée faite.
+      required:
+      - assessed
+      - choices
+      - criteria
+      - currency
+      - group
+      - provided
+    SegmentPaid:
+      type: object
+      properties:
+        amount:
+          type: string
+        currency:
+          type: string
+        complete:
+          type: boolean
+          description: 'Faux : une facture sans taux de change n''est pas comptée.'
+      required:
+      - amount
+      - complete
+      - currency
+    SegmentPerson:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        name:
+          type: string
+      required:
+      - customer_id
+      - name
+      - number
+    SegmentPreview:
+      type: object
+      properties:
+        size:
+          type: integer
+        examples:
+          type: array
+          items:
+            $ref: '#/components/schemas/SegmentPerson'
+        paid:
+          allOf:
+          - $ref: '#/components/schemas/SegmentPaid'
+          nullable: true
+      required:
+      - examples
+      - paid
+      - size
+    SegmentPreviewInput:
+      type: object
+      properties:
+        rule:
+          $ref: '#/components/schemas/SegmentRule'
+        group:
+          type: boolean
+          default: false
+      required:
+      - rule
+    SegmentProvided:
+      type: object
+      properties:
+        code:
+          type: string
+        rule:
+          $ref: '#/components/schemas/SegmentRule'
+      required:
+      - code
+      - rule
+    SegmentReason:
+      type: object
+      properties:
+        rule:
+          $ref: '#/components/schemas/SegmentCriterion'
+        count:
+          type: integer
+          nullable: true
+        'on':
+          type: string
+          format: date
+          nullable: true
+        amount:
+          type: string
+          nullable: true
+      required:
+      - amount
+      - count
+      - 'on'
+      - rule
+    SegmentReasons:
+      type: object
+      properties:
+        labels:
+          type: object
+          additionalProperties:
+            type: string
+        currency:
+          type: string
+        reasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/SegmentReason'
+          description: 'Vide : il ne remplit plus la règle et sortira au prochain
+            calcul.'
+      required:
+      - currency
+      - labels
+      - reasons
+    SegmentRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/SegmentStatusEnum'
+        establishment:
+          type: string
+          readOnly: true
+          description: 'Vide : tout le groupe.'
+        size:
+          type: integer
+          nullable: true
+        counted_at:
+          type: string
+          format: date-time
+          nullable: true
+        entered:
+          type: integer
+          description: Entrés depuis trente jours.
+        left:
+          type: integer
+          description: Sortis depuis trente jours.
+        lists:
+          type: integer
+          description: Listes figées.
+      required:
+      - counted_at
+      - entered
+      - establishment
+      - id
+      - left
+      - lists
+      - name
+      - size
+      - status
+    SegmentRule:
+      type: object
+      properties:
+        match:
+          $ref: '#/components/schemas/SegmentMatchEnum'
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/SegmentGroup'
+      required:
+      - groups
+      - match
+    SegmentStatusEnum:
+      enum:
+      - brouillon
+      - actif
+      - archive
+      type: string
+      description: |-
+        * `brouillon` - Draft
+        * `actif` - Active
+        * `archive` - Archived
+    SegmentUnitEnum:
+      enum:
+      - days
+      - months
+      type: string
+      description: |-
+        * `days` - days
+        * `months` - months
+    SegmentUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        rule:
+          $ref: '#/components/schemas/SegmentRule'
+        version:
+          type: integer
+      required:
+      - name
+      - rule
+      - version
     SelectionInput:
       type: object
       properties:

@@ -13,7 +13,7 @@ from apps.core.context import current
 from apps.core.errors_identity import Refused
 from apps.core.models import Establishment, LegalEntity
 from apps.core.services import audit, domain_events, files, notifications, parameters, uploads
-from apps.socle.models import Customer
+from apps.socle.models import Customer, CustomerContact
 from apps.socle.services import customers, languages
 
 from ..models import (
@@ -81,6 +81,35 @@ def _state(key, event, blocked, limit) -> str:
     if event.decision == Decision.GRANTED and event.occurred_at < limit:
         return STALE  # RG-ACC-07.
     return event.decision
+
+
+def reachable_at(customer_ids, *, purpose, legal_entity_id) -> dict:
+    """{client: {canal: contacts avec un accord en vigueur}}, pour une liste entière. Ce n'est pas
+    un droit d'envoi : `can_contact` décide juste avant chaque message (K6)."""
+    owner = {pk: pk for pk in customer_ids}
+    parents = list(owner)
+    while parents:  # Une fiche fusionnée garde ses lignes du journal.
+        children = Customer.objects.filter(merged_into_id__in=parents)
+        rows = dict(children.values_list("pk", "merged_into_id"))
+        owner |= {pk: owner[parent] for pk, parent in rows.items()}
+        parents = list(rows)
+    events = ConsentEvent.objects.filter(
+        customer_id__in=list(owner), purpose=purpose, legal_entity_id=legal_entity_id
+    ).order_by("occurred_at", "created_at", "id")
+    known = {(owner[row.customer_id], row.contact_hash, row.channel): row for row in events}
+    hashes = {contact_hash for _, contact_hash, _ in known}
+    blocked = opposed(hashes, purpose=purpose, legal_entity_id=legal_entity_id)
+    limit, found = _stale_before(), {}
+    rows = CustomerContact.objects.filter(customer_id__in={pk for pk, _, _ in known})
+    for contact in rows.order_by("-is_primary", "created_at", "id"):
+        contact_hash = contacts.digest(contact.value)
+        for channel in contacts.CHANNELS[contact.channel]:
+            event = known.get((contact.customer_id, contact_hash, channel))
+            if event and _state(key_of(event), event, blocked, limit) == Decision.GRANTED:
+                found.setdefault(contact.customer_id, {}).setdefault(channel, []).append(
+                    contact.value
+                )
+    return found
 
 
 def can_contact(customer_id, value, *, channel, purpose, legal_entity_id) -> ConsentEvent:

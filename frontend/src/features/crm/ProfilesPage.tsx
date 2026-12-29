@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import type { components } from '@/api/schema'
 import { Badge, ErrorMessage, Field, Loading } from '@/components/ui'
-import { useHereQuery } from '@/features/admin/api'
+import { useHereQuery, useOrganisation } from '@/features/admin/api'
 import { Select } from '@/features/admin/shared'
 import { showDates } from '@/lib/dates'
 import type { Page } from './model'
+import type { SegmentRow } from './segments'
 import { CrmPage, Pager } from './shared'
 
 type Row = components['schemas']['ProfileRow']
@@ -18,6 +19,8 @@ export function ProfilesPage() {
   const [filters, setFilters] = useState<Record<string, string>>({})
   const [page, setPage] = useState(1)
   const query = new URLSearchParams({ page: String(page), ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v)) })
+  const { canHere } = useOrganisation()
+  const segments = useHereQuery<Page<SegmentRow>>('crm/segments?status=actif&page_size=100', canHere('segment.view'))
   const list = useHereQuery<Page<Row>>(`crm/profiles?${query}`)
   const set = (name: string, value: string) => { setFilters({ ...filters, [name]: value }); setPage(1) }
   return (
@@ -29,6 +32,12 @@ export function ProfilesPage() {
           {['personne', 'societe'].map((k) => <option key={k} value={k}>{t(`profiles.kinds.${k}`)}</option>)}
         </Select>
         <Field label={t('profiles.absentSince')} type="date" value={filters.absent_since ?? ''} onChange={(e) => set('absent_since', e.target.value)} />
+        {!!segments.data?.results.length && (
+          <Select label={t('segments.filter')} value={filters.segment ?? ''} onChange={(e) => set('segment', e.target.value)}>
+            <option value="">{t('common.all')}</option>
+            {segments.data.results.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </Select>
+        )}
         <Select label={t('profiles.order')} value={filters.order ?? 'recent'} onChange={(e) => set('order', e.target.value)}>
           {ORDERS.map((o) => <option key={o} value={o}>{t(`profiles.orders.${o}`)}</option>)}
         </Select>

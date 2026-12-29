@@ -581,7 +581,7 @@ Aucun nom, numéro ni adresse : un contact n'est cité que par une empreinte à 
 | `crm_preferencelink` | Lien personnel d'un client, empreinte du jeton et du contact qui l'a reçu ; lisible sans organisation par le seul jeton exact (`token_select`) | → socle_customer, → core_establishment |
 | `crm_consentpass` | Question passée pour une visite ; réservation citée sans clé étrangère | → socle_customer, → core_user |
 | `crm_customerprofile` | Prolongement d'une fiche, né au premier fait ; aucune identité ; jour et mois d'anniversaire donnés par le client | → socle_customer |
-| `crm_customerfact` | Fait copié d'un module : réservation, séjour, repas, événement, facture ; objet d'origine cité sans clé étrangère ; sans profil après une anonymisation | → customerprofile, → core_establishment, → socle_customer (payeur) |
+| `crm_customerfact` | Fait copié d'un module : réservation, séjour (sorte de vente, type de chambre, payeur), repas (point de vente), événement, facture ; objet d'origine cité sans clé étrangère ; sans profil après une anonymisation | → customerprofile, → core_establishment, → socle_customer (payeur) |
 | `crm_customermetric` | Mesures d'un profil dans un établissement | → customerprofile, → core_establishment |
 | `crm_preferencetype` | Valeur ajoutée au catalogue des préférences, ou valeur fournie retirée | → core_user |
 | `crm_customerpreference` | Préférence d'un client : code du catalogue, source, jours d'observation, confirmation | → socle_customer, → core_establishment, → core_user |
@@ -591,6 +591,10 @@ Aucun nom, numéro ni adresse : un contact n'est cité que par une empreinte à 
 | `crm_complaintstep` | Journal d'une réclamation ; **immuable**, sauf l'effacement de son texte (`step_frozen`) | → complaint, → core_user |
 | `crm_complaintgesture` | Geste commercial demandé, sa valeur, son accord et la référence où il a été fait ; un seul en attente par dossier | → complaint, → core_user |
 | `crm_complaintphoto` | Photo d'une réclamation, effacée à l'anonymisation | → complaint, → core_storedfile, → core_user |
+| `crm_segment` | Règle qui désigne des clients (JSON relu), version de la règle, taille au dernier calcul ; sans établissement : tout le groupe | → core_establishment |
+| `crm_segmentmember` | Passage d'un client dans un segment, daté ; une seule présence ouverte à la fois | → segment, → socle_customer |
+| `crm_segmentlist` | Segment figé un jour donné, avec sa règle de ce jour | → segment, → core_user |
+| `crm_segmentlistentry` | Client d'une liste figée, effacé à l'anonymisation | → segmentlist, → socle_customer |
 
 ## Migrations
 

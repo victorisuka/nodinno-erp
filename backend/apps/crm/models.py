@@ -318,6 +318,10 @@ class CustomerFact(TenantModel):
     reference = models.CharField(max_length=60, blank=True)
     # Code du type d'événement ; jamais un texte saisi.
     detail = models.CharField(max_length=30, blank=True)
+    # Sorte de vente du séjour (direct, agence, société, plateforme).
+    origin = models.CharField(max_length=20, blank=True)
+    # Type de chambre du séjour ou point de vente de la visite, cité par son identifiant.
+    item_ref = models.CharField(max_length=36, blank=True)
     # Un séjour en cours n'est pas encore un séjour passé.
     done = models.BooleanField(default=True)
     # Le client de la réservation, et non une personne qui l'accompagne.
@@ -329,6 +333,7 @@ class CustomerFact(TenantModel):
     amount = models.DecimalField(max_digits=20, decimal_places=4, null=True)
     currency = models.CharField(max_length=3, blank=True)
     base_amount = models.DecimalField(max_digits=20, decimal_places=4, null=True)
+    # Qui paie, quand ce n'est pas le client : la facture qu'il voit, ou ses nuits.
     payer = cited(Customer, null=True)
     # Facture qu'un avoir annule, en tout ou partie.
     reverses = models.CharField(max_length=36, blank=True)
@@ -777,3 +782,105 @@ class ComplaintPhoto(TenantModel):
 
     def __str__(self):
         return str(self.pk)
+
+
+# Segments (section 6 ; lot CRM-L5).
+
+
+class Segment(TenantModel):
+    """Règle qui désigne des clients. Elle ne donne aucun droit de leur écrire (RG-SEG-01)."""
+
+    class Status(models.TextChoices):
+        DRAFT = "brouillon"
+        ACTIVE = "actif"
+        ARCHIVED = "archive"
+
+    # Vide : tous les établissements du groupe où le module est actif.
+    establishment = cited(Establishment, null=True)
+    name = models.CharField(max_length=80)
+    # Critères connus de `services/criteria.py`, relus avant d'être gardés.
+    rule = models.JSONField()
+    rule_version = models.PositiveIntegerField(default=1)
+    # Sa règle cite un montant : lue seulement avec le droit de voir les montants.
+    uses_amounts = models.BooleanField(default=False)
+    status = models.CharField(max_length=10, choices=Status, default=Status.DRAFT)
+    size = models.PositiveIntegerField(null=True)
+    counted_at = models.DateTimeField(null=True)
+    archived_at = models.DateTimeField(null=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("segment"),
+            models.CheckConstraint(
+                condition=Q(status="brouillon", size=None, counted_at=None)
+                | ~Q(status="brouillon") & Q(size__isnull=False, counted_at__isnull=False),
+                name="crm_segment_counted",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class SegmentMember(TenantModel):
+    """Passage d'un client dans un segment ; sans date de sortie, il y est encore."""
+
+    segment = models.ForeignKey(Segment, on_delete=models.CASCADE, related_name="members")
+    customer = cited(Customer)
+    entered_at = models.DateTimeField()
+    left_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            org_id("segmentmember"),
+            models.UniqueConstraint(
+                fields=["organisation", "segment", "customer"],
+                condition=Q(left_at=None),
+                name="crm_segmentmember_once",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["organisation", "customer"], name="crm_segmentmember_who"),
+            models.Index(
+                fields=["organisation", "segment", "entered_at"], name="crm_segmentmember_when"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.segment_id} {self.customer_id}"
+
+
+class SegmentList(TenantModel):
+    """Segment figé un jour donné, avec la règle de ce jour-là (6.3)."""
+
+    segment = models.ForeignKey(Segment, on_delete=models.PROTECT, related_name="lists")
+    name = models.CharField(max_length=80)
+    rule = models.JSONField()
+    size = models.PositiveIntegerField()
+    author = person()
+
+    class Meta:
+        constraints = [org_id("segmentlist")]
+
+    def __str__(self):
+        return self.name
+
+
+class SegmentListEntry(TenantModel):
+    list = models.ForeignKey(SegmentList, on_delete=models.CASCADE, related_name="entries")
+    customer = cited(Customer)
+
+    class Meta:
+        constraints = [
+            org_id("segmentlistentry"),
+            models.UniqueConstraint(
+                fields=["organisation", "list", "customer"], name="crm_segmentlistentry_once"
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["organisation", "customer"], name="crm_segmentlistentry_who")
+        ]
+
+    def __str__(self):
+        return f"{self.list_id} {self.customer_id}"

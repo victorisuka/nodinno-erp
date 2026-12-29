@@ -97,6 +97,9 @@ import { CrmDashboardPage } from '@/features/crm/CrmDashboardPage'
 import { NewComplaintPage } from '@/features/crm/NewComplaintPage'
 import { GuestProfilePage } from '@/features/crm/GuestProfilePage'
 import { ProfilesPage } from '@/features/crm/ProfilesPage'
+import { SegmentEditorPage } from '@/features/crm/SegmentEditorPage'
+import { SegmentPage } from '@/features/crm/SegmentPage'
+import { SegmentsPage } from '@/features/crm/SegmentsPage'
 import { PreferencesPage } from '@/features/crm/PreferencesPage'
 import { LaundryArticlesPage } from '@/features/laundry/ArticlesPage'
 import { LinenBatchPage, LinenBatchesPage } from '@/features/laundry/BatchesPages'
@@ -380,6 +383,10 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/reclamations/:id', ComplaintPage],
   ['/historique-clients', ProfilesPage],
   ['/historique-clients/:id', GuestProfilePage],
+  ['/segments', SegmentsPage],
+  ['/segments/nouveau', SegmentEditorPage],
+  ['/segments/:id', SegmentPage],
+  ['/segments/:id/modifier', SegmentEditorPage],
   ['/accords', ConsentsPage],
   ['/demandes-donnees', DataRequestsPage],
   ['/reglages-crm', CrmConfigPage],

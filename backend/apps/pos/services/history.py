@@ -6,7 +6,7 @@ par une addition à son nom ou par sa chambre. Aucun montant ici.
 
 from apps.socle.models import Customer
 
-from ..models import Bill, Order, RoomCharge, TableReservation
+from ..models import Bill, Order, Outlet, RoomCharge, TableReservation
 from . import bills
 
 
@@ -21,6 +21,13 @@ def order_of_bill(bill_id):
 
 
 BILL_ORIGIN = bills.ORIGIN
+
+
+def outlets(establishment_ids) -> list[dict]:
+    rows = Outlet.objects.filter(establishment_id__in=establishment_ids)
+    return list(
+        rows.order_by("establishment__name", "name").values("id", "name", "establishment__name")
+    )
 
 
 def _guests(order) -> list:
@@ -55,6 +62,7 @@ def of_order(order_id) -> list[dict]:
             "occurred_on": order.business_date,
             "reference": str(order.number),
             "covers": order.covers or 0,
+            "item_ref": str(order.outlet_id),
         }
         for customer_id in _guests(order)
     ]

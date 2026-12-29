@@ -9,7 +9,7 @@ from apps.socle.models import Customer
 from apps.socle.services import customers as customer_files
 
 from .models import Complaint, CustomerFact, CustomerPreference
-from .services import contacts, history, measures, profiles, tastes
+from .services import contacts, history, measures, profiles, segments, tastes
 from .views import CONFIG, CrmView, asked, headers
 
 
@@ -53,6 +53,7 @@ class ProfileFilter(serializers.Serializer):
         required=False, default=None, help_text="Dernier passage avant ce jour."
     )
     order = serializers.ChoiceField(choices=list(profiles.ORDERS), required=False, default="recent")
+    segment = serializers.UUIDField(required=False, default=None)
 
 
 @headers
@@ -61,9 +62,12 @@ class ProfileListView(CrmView):
 
     @extend_schema(parameters=[ProfileFilter], responses=ProfileRowSerializer(many=True))
     def get(self, request):
-        rows = profiles.listing(
-            profiles.places(self.rights, profiles.VIEW), **asked(ProfileFilter, request)
-        )
+        wanted = asked(ProfileFilter, request)
+        inside = wanted.pop("segment")
+        rows = profiles.listing(profiles.places(self.rights, profiles.VIEW), **wanted)
+        if inside:
+            chosen = segments.readable(self.rights, profiles.VIEW).get(pk=inside)
+            rows = rows.filter(customer__in=segments.members(chosen).values("customer"))
         return self.paged(request, rows, lambda page: ProfileRowSerializer(page, many=True).data)
 
 

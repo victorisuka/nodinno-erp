@@ -5203,6 +5203,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/crm/profiles/{id}/segments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_profiles_segments_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/crm/profiles/{id}/summary": {
         parameters: {
             query?: never;
@@ -5257,6 +5282,276 @@ export interface paths {
         put?: never;
         /** @description L'ouvrir ne change rien ; seul un POST donne ou retire un accord (13.2). */
         post: operations["crm_public_preferences_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/segments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_segments_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_segments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/segments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_segments_retrieve"];
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["crm_segments_update"];
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["crm_segments_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/segments/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_segments_activate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/segments/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_segments_archive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/segments/{id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Fichier produit à chaque appel et journalisé ; jamais gardé. */
+        post: operations["crm_segments_export_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/segments/{id}/freeze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_segments_freeze_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/segments/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Des noms : il faut aussi le droit de lire les fiches. */
+        get: operations["crm_segments_members_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/segments/{id}/members/{customer_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Pourquoi ce client est dans ce segment (6.3). */
+        get: operations["crm_segments_members_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/segments/{id}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_segments_refresh_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/segments/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_segments_options_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/segments/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Compte pendant la saisie ; rien n'est gardé. */
+        post: operations["crm_segments_preview_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -29897,6 +30192,11 @@ export interface components {
             readonly email: string | null;
             status?: components["schemas"]["CustomerStatusEnum"];
         };
+        CustomerSegment: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         /**
          * @description * `actif` - Active
          *     * `archive` - Archived
@@ -43623,6 +43923,213 @@ export interface components {
          * @enum {string}
          */
         SectionEnum: "exploite" | "non_reparti" | "apres_rbe";
+        Segment: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            status: components["schemas"]["SegmentStatusEnum"];
+            /** @description Vide : tout le groupe. */
+            readonly establishment: string;
+            size: number | null;
+            /** Format: date-time */
+            counted_at: string | null;
+            /** @description Entrés depuis trente jours. */
+            entered: number;
+            /** @description Sortis depuis trente jours. */
+            left: number;
+            /** @description Listes figées. */
+            lists: number;
+            version: number;
+            rule: components["schemas"]["SegmentRule"];
+            rule_version: number;
+            /** @description Nom de chaque valeur citée. */
+            readonly labels: {
+                [key: string]: string;
+            };
+            /** @description Payé sur douze mois, dès cinq personnes. */
+            readonly paid: components["schemas"]["SegmentPaid"] | null;
+            /** @description Devise des montants de la règle. */
+            readonly currency: string;
+            frozen_lists: components["schemas"]["SegmentFrozenList"][];
+            readonly may_edit: boolean;
+            readonly may_export: boolean;
+            readonly may_see_people: boolean;
+        };
+        SegmentCriterion: {
+            criterion: string;
+            op?: components["schemas"]["SegmentOperatorEnum"];
+            value?: string;
+            unit?: components["schemas"]["SegmentUnitEnum"];
+            months?: number | null;
+            choices?: string[];
+        };
+        SegmentCriterionShape: {
+            code: string;
+            family: string;
+            /** @description « au moins 4 » */
+            count: boolean;
+            /** @description « depuis moins de 60 jours » */
+            since: boolean;
+            /** @description Accepte « sur 12 mois ». */
+            period: boolean;
+            /** @description Liste où prendre les valeurs ; vide : aucune. */
+            choices: string;
+            /** @description Sans valeur choisie : toutes. */
+            optional: boolean;
+        };
+        SegmentExportInput: {
+            reason: string;
+            purpose: components["schemas"]["ConsentPurposeEnum"];
+            /** Format: uuid */
+            list_id?: string | null;
+        };
+        SegmentFreezeInput: {
+            name: string;
+        };
+        SegmentFrozenList: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            size: number;
+            /** Format: date-time */
+            created_at: string;
+            readonly author: string;
+        };
+        SegmentGroup: {
+            match: components["schemas"]["SegmentMatchEnum"];
+            exclude: boolean;
+            criteria: components["schemas"]["SegmentCriterion"][];
+        };
+        SegmentInput: {
+            name: string;
+            rule: components["schemas"]["SegmentRule"];
+            /**
+             * @description Tout le groupe, au lieu de l'établissement de l'en-tête.
+             * @default false
+             */
+            group: boolean;
+        };
+        /**
+         * @description * `all` - all
+         *     * `any` - any
+         * @enum {string}
+         */
+        SegmentMatchEnum: "all" | "any";
+        SegmentMember: {
+            /** Format: uuid */
+            customer_id: string;
+            number: string;
+            name: string;
+            /**
+             * Format: date-time
+             * @description Entrée ; vide dans une liste figée.
+             */
+            readonly since: string | null;
+        };
+        /**
+         * @description * `at_least` - at_least
+         *     * `at_most` - at_most
+         *     * `exactly` - exactly
+         *     * `within` - within
+         *     * `older` - older
+         * @enum {string}
+         */
+        SegmentOperatorEnum: "at_least" | "at_most" | "exactly" | "within" | "older";
+        SegmentOptions: {
+            /** @description Par liste, chaque valeur et son nom ; vide : l'écran le traduit. */
+            choices: {
+                [key: string]: {
+                    [key: string]: string;
+                };
+            };
+            criteria: components["schemas"]["SegmentCriterionShape"][];
+            provided: components["schemas"]["SegmentProvided"][];
+            currency: string;
+            /** @description Peut porter sur tout le groupe. */
+            group: boolean;
+            /** @description L'analyse d'impact est déclarée faite. */
+            assessed: boolean;
+        };
+        SegmentPaid: {
+            amount: string;
+            currency: string;
+            /** @description Faux : une facture sans taux de change n'est pas comptée. */
+            complete: boolean;
+        };
+        SegmentPerson: {
+            /** Format: uuid */
+            customer_id: string;
+            number: string;
+            name: string;
+        };
+        SegmentPreview: {
+            size: number;
+            examples: components["schemas"]["SegmentPerson"][];
+            paid: components["schemas"]["SegmentPaid"] | null;
+        };
+        SegmentPreviewInput: {
+            rule: components["schemas"]["SegmentRule"];
+            /** @default false */
+            group: boolean;
+        };
+        SegmentProvided: {
+            code: string;
+            rule: components["schemas"]["SegmentRule"];
+        };
+        SegmentReason: {
+            rule: components["schemas"]["SegmentCriterion"];
+            count: number | null;
+            /** Format: date */
+            on: string | null;
+            amount: string | null;
+        };
+        SegmentReasons: {
+            labels: {
+                [key: string]: string;
+            };
+            currency: string;
+            /** @description Vide : il ne remplit plus la règle et sortira au prochain calcul. */
+            reasons: components["schemas"]["SegmentReason"][];
+        };
+        SegmentRow: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            status: components["schemas"]["SegmentStatusEnum"];
+            /** @description Vide : tout le groupe. */
+            readonly establishment: string;
+            size: number | null;
+            /** Format: date-time */
+            counted_at: string | null;
+            /** @description Entrés depuis trente jours. */
+            entered: number;
+            /** @description Sortis depuis trente jours. */
+            left: number;
+            /** @description Listes figées. */
+            lists: number;
+        };
+        SegmentRule: {
+            match: components["schemas"]["SegmentMatchEnum"];
+            groups: components["schemas"]["SegmentGroup"][];
+        };
+        /**
+         * @description * `brouillon` - Draft
+         *     * `actif` - Active
+         *     * `archive` - Archived
+         * @enum {string}
+         */
+        SegmentStatusEnum: "brouillon" | "actif" | "archive";
+        /**
+         * @description * `days` - days
+         *     * `months` - months
+         * @enum {string}
+         */
+        SegmentUnitEnum: "days" | "months";
+        SegmentUpdate: {
+            name: string;
+            rule: components["schemas"]["SegmentRule"];
+            version: number;
+        };
         SelectionInput: {
             /** @description Absente : toutes les anomalies */
             ids?: string[];
@@ -55453,6 +55960,7 @@ export interface operations {
                 order?: "recent" | "stays" | "nights" | "name";
                 returning?: boolean;
                 search?: string;
+                segment?: string;
             };
             header: {
                 "X-Establishment-Id": string;
@@ -55876,6 +56384,30 @@ export interface operations {
             };
         };
     };
+    crm_profiles_segments_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerSegment"][];
+                };
+            };
+        };
+    };
     crm_profiles_summary_retrieve: {
         parameters: {
             query?: {
@@ -55982,6 +56514,376 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    crm_segments_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `brouillon` - Draft
+                 *     * `actif` - Active
+                 *     * `archive` - Archived
+                 */
+                status?: "brouillon" | "actif" | "archive";
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SegmentRow"][];
+                };
+            };
+        };
+    };
+    crm_segments_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SegmentInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SegmentInput"];
+                "multipart/form-data": components["schemas"]["SegmentInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Segment"];
+                };
+            };
+        };
+    };
+    crm_segments_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Segment"];
+                };
+            };
+        };
+    };
+    crm_segments_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SegmentUpdate"];
+                "application/x-www-form-urlencoded": components["schemas"]["SegmentUpdate"];
+                "multipart/form-data": components["schemas"]["SegmentUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Segment"];
+                };
+            };
+        };
+    };
+    crm_segments_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    crm_segments_activate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Segment"];
+                };
+            };
+        };
+    };
+    crm_segments_archive_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Segment"];
+                };
+            };
+        };
+    };
+    crm_segments_export_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SegmentExportInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SegmentExportInput"];
+                "multipart/form-data": components["schemas"]["SegmentExportInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+        };
+    };
+    crm_segments_freeze_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SegmentFreezeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SegmentFreezeInput"];
+                "multipart/form-data": components["schemas"]["SegmentFreezeInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Segment"];
+                };
+            };
+        };
+    };
+    crm_segments_members_list: {
+        parameters: {
+            query?: {
+                /** @description Une liste figée. */
+                list?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SegmentMember"][];
+                };
+            };
+        };
+    };
+    crm_segments_members_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                customer_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SegmentReasons"];
+                };
+            };
+        };
+    };
+    crm_segments_refresh_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Segment"];
+                };
+            };
+        };
+    };
+    crm_segments_options_retrieve: {
+        parameters: {
+            query?: {
+                group?: boolean;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SegmentOptions"];
+                };
+            };
+        };
+    };
+    crm_segments_preview_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SegmentPreviewInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SegmentPreviewInput"];
+                "multipart/form-data": components["schemas"]["SegmentPreviewInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SegmentPreview"];
+                };
             };
         };
     };

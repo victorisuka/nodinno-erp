@@ -128,6 +128,7 @@ const LOOK: Record<string, [IconName, Section?]> = {
   '/relation-client': ['chart', 'customers'],
   '/reclamations': ['alert', 'customers'],
   '/historique-clients': ['history', 'customers'],
+  '/segments': ['group', 'customers'],
   '/accords': ['check', 'customers'],
   '/demandes-donnees': ['shield', 'customers'],
   '/reglages-crm': ['settings', 'setup'],

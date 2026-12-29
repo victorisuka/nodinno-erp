@@ -609,7 +609,9 @@ _ACCOUNTANT = [
 # le Responsable relation client (nouveau) règle les textes, le Chargé de marketing (nouveau) lit.
 # 73 : réclamations. Tout employé en ouvre une ; le Responsable relation client les traite ;
 # le Directeur répond aux dossiers réservés, reçoit les escalades et accorde les gestes.
-TEMPLATE_VERSION = 73
+# 74 : segments. Le Chargé de marketing et le Responsable relation client les construisent ;
+# exporter une liste reste à donner à une personne désignée.
+TEMPLATE_VERSION = 74
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -1012,6 +1014,7 @@ TEMPLATES = {
             "complaint.close",
             "contact_consent.view",
             "contact_consent.create",
+            "segment.create",
             "crm_config.manage",
         ],
     ),
@@ -1023,6 +1026,7 @@ TEMPLATES = {
             "customer_profile.view_summary",
             "customer_profile.view",
             "contact_consent.view",
+            "segment.create",
         ],
     ),
     # Ni folio ni identité du client (RG-HSK-04).

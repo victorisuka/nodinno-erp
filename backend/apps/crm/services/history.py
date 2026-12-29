@@ -44,6 +44,8 @@ class Found:
     ends_on: datetime.date | None = None
     reference: str = ""
     detail: str = ""
+    origin: str = ""
+    item_ref: str = ""
     done: bool = True
     main: bool = True
     nights: int = 0

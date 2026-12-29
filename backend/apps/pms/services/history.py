@@ -7,9 +7,10 @@ seules les factures du Socle en donnent.
 
 from zoneinfo import ZoneInfo
 
-from ..models import Folio, Occupant, Reservation, Stay
+from ..models import BookingSource, Charge, Folio, Occupant, Reservation, RoomType, Stay
 
 Status = Reservation.Status
+SOURCES = BookingSource.Category.values  # Sortes de vente d'une réservation.
 
 
 def reservation_ids(establishment_id):
@@ -20,7 +21,9 @@ def reservation_ids(establishment_id):
 
 def of_reservation(reservation_id) -> list[dict]:
     row = (
-        Reservation.objects.select_related("establishment", "stay").filter(pk=reservation_id)
+        Reservation.objects.select_related("establishment", "stay", "source").filter(
+            pk=reservation_id
+        )
     ).first()
     if row is None:
         return []
@@ -46,6 +49,7 @@ def of_reservation(reservation_id) -> list[dict]:
         found.append(fact("no_show", row.arrival))
     elif row.status in (Status.CHECKED_IN, Status.CHECKED_OUT):
         # Chaque personne logée a séjourné, quel que soit le payeur.
+        payer_id = _payer_of_nights(row.stay)
         for person in row.stay.occupants.order_by("-primary", "created_at"):
             found.append(
                 fact(
@@ -55,9 +59,30 @@ def of_reservation(reservation_id) -> list[dict]:
                     main=person.primary,
                     done=row.status == Status.CHECKED_OUT,
                     nights=(row.departure - row.arrival).days,
+                    origin=row.source.category,
+                    item_ref=str(row.room_type_id),
+                    payer_id=None if payer_id == person.customer_id else payer_id,
                 )
             )
     return found
+
+
+def _payer_of_nights(stay):
+    """Client du folio qui reçoit les nuits : celui que le routage désigne, sinon le premier."""
+    folios = list(stay.folios.order_by("sequence"))
+    routed = [folio for folio in folios if Charge.Kind.NIGHT in folio.routes]
+    found = (routed or folios)[:1]
+    return found[0].payer_id if found else None
+
+
+def room_types(establishment_ids) -> list[dict]:
+    """Types de chambre de ces hôtels, retirés compris : des clients y ont dormi."""
+    rows = RoomType.objects.filter(establishment_id__in=establishment_ids)
+    return list(
+        rows.order_by("establishment__name", "display_order", "name").values(
+            "id", "name", "establishment__name"
+        )
+    )
 
 
 def in_house(establishment_id) -> list[tuple]:

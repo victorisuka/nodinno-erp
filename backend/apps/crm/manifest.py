@@ -4,7 +4,7 @@ Le module rattache au client du Socle ce que l'hôtel sait de lui et ce qu'il ac
 les accords de contact, leur journal, la liste d'opposition et le centre de préférences. Lot
 CRM-L2 : le profil, l'historique lu dans les autres modules, les mesures et le résumé. Lot
 CRM-L3 : les préférences, les remarques, l'anniversaire et les demandes du client sur ses données.
-Lot CRM-L4 : les réclamations et le tableau de bord.
+Lot CRM-L4 : les réclamations et le tableau de bord. Lot CRM-L5 : les segments de clients.
 """
 
 from decimal import Decimal
@@ -81,7 +81,7 @@ def _delay(priority, what, default, maximum) -> Setting:
 MANIFEST = Manifest(
     code=CRM,
     name="Relation client",
-    version="0.4.0",
+    version="0.5.0",
     optional=("pms", "pos", "events", "maintenance"),
     permissions=(
         *declare(
@@ -98,14 +98,17 @@ MANIFEST = Manifest(
         *declare(CRM, ESTABLISHMENT, "complaint", "view create handle close direct"),
         # Le plafond est la valeur du geste, dans la devise de l'établissement.
         *declare(CRM, ESTABLISHMENT, "complaint_gesture", "approve", (), ("approve",)),
+        # Exporter une liste : une personne désignée, aucun rôle modèle.
+        *declare(CRM, ESTABLISHMENT, "segment", "view create export", ("export",)),
         *declare(CRM, ESTABLISHMENT, "crm_config", "manage"),
     ),
     menus=(
         Menu("menu.crm.dashboard", "/relation-client", "customer_profile.view", 47),
         Menu("menu.crm.complaints", "/reclamations", "complaint.view", 48),
         Menu("menu.crm.profiles", "/historique-clients", "customer_profile.view", 49),
-        Menu("menu.crm.consents", "/accords", "contact_consent.view", 50),
-        Menu("menu.crm.requests", "/demandes-donnees", "customer_profile.export", 51),
+        Menu("menu.crm.segments", "/segments", "segment.view", 50),
+        Menu("menu.crm.consents", "/accords", "contact_consent.view", 51),
+        Menu("menu.crm.requests", "/demandes-donnees", "customer_profile.export", 52),
         Menu("menu.crm.config", "/reglages-crm", "crm_config.manage", 64),
     ),
     sequences=(SequenceType("complaint", CRM, "sequences.complaint", "REC-{ETB}-{YYYY}-{N}", 5),),
@@ -154,6 +157,16 @@ MANIFEST = Manifest(
             (PLATFORM_LEVEL, ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
             minimum=0,
             maximum=1_000_000_000,
+        ),
+        # Loi du numérique, art. 245 : l'analyse d'impact précède le profilage (5.4). C'est
+        # l'organisation qui la fait ; elle déclare ici qu'elle est faite.
+        Setting(
+            "crm.impact_assessment_done",
+            CRM,
+            "settings.crmImpactAssessment",
+            "boolean",
+            False,
+            (ORGANISATION_LEVEL,),
         ),
         # RG-ACC-07. Un choix de l'organisation : l'accord vaut dans tout le groupe.
         Setting(

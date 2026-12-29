@@ -6,6 +6,7 @@ Les valeurs par défaut visent le développement local (infra/docker-compose.yml
 import os
 from pathlib import Path
 
+from celery.schedules import crontab
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -154,6 +155,10 @@ CELERY_BEAT_SCHEDULE = {
     "crm-follow-complaints": {
         "task": "apps.crm.tasks.follow_complaints",
         "schedule": 60.0,
+    },
+    "crm-follow-segments": {
+        "task": "apps.crm.tasks.follow_segments",
+        "schedule": crontab(hour=2, minute=0),
     },
     "crm-follow-knowledge": {
         "task": "apps.crm.tasks.follow_knowledge",
@@ -485,6 +490,10 @@ SPECTACULAR_SETTINGS = {
         "ComplaintGestureStatusEnum": "apps.crm.models.ComplaintGesture.Status",
         "ComplaintChannelEnum": "apps.crm.services.complaints.CHANNELS",
         "ComplaintSourceEnum": "apps.crm.services.complaints.SOURCES",
+        "SegmentStatusEnum": "apps.crm.models.Segment.Status",
+        "SegmentMatchEnum": "apps.crm.services.criteria.MATCHES",
+        "SegmentOperatorEnum": "apps.crm.services.criteria.OPERATORS",
+        "SegmentUnitEnum": "apps.crm.services.criteria.UNITS",
         "ComplaintStateEnum": "apps.crm.complaint_views.STATES",
         "DataRequestKindEnum": "apps.crm.models.DataRequest.Kind",
         "DataRequestStatusEnum": "apps.crm.models.DataRequest.Status",

@@ -426,6 +426,41 @@ def _complaint(tenant, kind):
     return row
 
 
+def _segment(kind="actif"):
+    """Argument d'une route des segments : brouillon ou actif, avec ou sans client."""
+
+    def build(tenant):
+        from apps.core.services import parameters, rights
+        from apps.crm.services import segments
+
+        with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+            held = rights.for_membership(tenant.membership.pk)
+            parameters.update("organisation", values={segments.ASSESSED: True})
+            row = segments.create(
+                held,
+                name=f"Segment {uuid4()}",
+                rule=segments.PROVIDED["regulars"],
+                establishment_id=tenant.establishment.pk,
+            )
+            if kind != "brouillon":
+                segments.activate(held, row.pk)
+        return [row.pk, tenant.customer.pk] if kind == "client" else [row.pk]
+
+    return build
+
+
+SEGMENT_RULE = {
+    "match": "all",
+    "groups": [
+        {
+            "match": "all",
+            "exclude": False,
+            "criteria": [{"criterion": "stays", "op": "at_least", "value": "4"}],
+        }
+    ],
+}
+
+
 def _known(kind):
     """Argument d'une route de la relation client : préférence, remarque ou demande."""
 
@@ -2232,6 +2267,25 @@ CLIENT_ROUTES = {
     "crm-preference": (_known("taste"), {"delete": None}),
     "crm-preference-confirm": (_known("taste"), {"post": {}}),
     "crm-dashboard": (None, {"get": None}),
+    "crm-segment-list": (None, {"get": None, "post": {"name": "Essai", "rule": SEGMENT_RULE}}),
+    "crm-segment-options": (None, {"get": None}),
+    "crm-segment-preview": (None, {"post": {"rule": SEGMENT_RULE}}),
+    "crm-segment": (
+        _segment("brouillon"),
+        {
+            "get": None,
+            "put": {"name": "Autre", "rule": SEGMENT_RULE, "version": 1},
+            "delete": None,
+        },
+    ),
+    "crm-segment-activate": (_segment("brouillon"), {"post": {}}),
+    "crm-segment-refresh": (_segment(), {"post": {}}),
+    "crm-segment-archive": (_segment(), {"post": {}}),
+    "crm-segment-freeze": (_segment(), {"post": {"name": "Liste"}}),
+    "crm-segment-export": (_segment(), {"post": {"reason": "Essai", "purpose": "offres"}}),
+    "crm-segment-members": (_segment(), {"get": None}),
+    "crm-segment-reason": (_segment("client"), {"get": None}),
+    "crm-customer-segments": ("customer", {"get": None}),
     "crm-complaint-list": (None, {"get": None, "post": {**COMPLAINT, "contact_name": "M. K."}}),
     "crm-complaint-options": (None, {"get": None}),
     "crm-complaint": (

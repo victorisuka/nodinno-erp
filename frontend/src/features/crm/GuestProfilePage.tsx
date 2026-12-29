@@ -14,6 +14,7 @@ import { NewDataRequest } from './DataRequestsPage'
 import { KnowledgePanel } from './KnowledgePanel'
 import type { Page } from './model'
 import { CrmPage, Pager } from './shared'
+import { CustomerSegments } from './WhySegment'
 
 type Schemas = components['schemas']
 type Profile = Schemas['CustomerProfile']
@@ -43,11 +44,12 @@ export function GuestProfilePage() {
         <>
           <Identity profile={p} />
           <Brief profile={p} onPick={setKind} />
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 lg:grid-rows-[auto_auto_auto_auto_auto_1fr]">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 lg:grid-rows-[auto_auto_auto_auto_auto_auto_1fr]">
             <KnowledgePanel customerId={id} person={p.kind === 'personne'} />
             {canHere('customer_profile.view_amounts') && <Amounts key={id} id={id} />}
             {p.kind === 'societe' && <Travellers rows={p.travellers} />}
             {canHere('complaint.view') && <Complaints key={`plaintes${id}`} id={id} name={p.name} />}
+            {canHere('segment.view') && <CustomerSegments key={`segments${id}`} id={id} />}
             <ConsentPanel customerId={id} />
             <NewDataRequest key={`demande${id}`} customerId={id} />
             <Timeline key={`${id}${kind}`} profile={p} kind={kind} onKind={setKind} />

@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 from ..models import Booking
 
-Status = Booking.Status
+Status, TYPES = Booking.Status, Booking.Type.values
 
 
 def booking_ids(establishment_id):

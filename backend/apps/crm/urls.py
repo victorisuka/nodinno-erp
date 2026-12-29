@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import complaint_views, knowledge_views, profile_views, views
+from . import complaint_views, knowledge_views, profile_views, segment_views, views
 
 urlpatterns = [
     path("profiles", profile_views.ProfileListView.as_view(), name="crm-profile-list"),
@@ -180,6 +180,54 @@ urlpatterns = [
         "complaint-photos/<uuid:pk>",
         complaint_views.ComplaintPhotoView.as_view(),
         name="crm-complaint-photo",
+    ),
+    path("segments", segment_views.SegmentListView.as_view(), name="crm-segment-list"),
+    path(
+        "segments/options", segment_views.SegmentOptionsView.as_view(), name="crm-segment-options"
+    ),
+    path(
+        "segments/preview", segment_views.SegmentPreviewView.as_view(), name="crm-segment-preview"
+    ),
+    path("segments/<uuid:pk>", segment_views.SegmentView.as_view(), name="crm-segment"),
+    path(
+        "segments/<uuid:pk>/activate",
+        segment_views.SegmentActivateView.as_view(),
+        name="crm-segment-activate",
+    ),
+    path(
+        "segments/<uuid:pk>/refresh",
+        segment_views.SegmentRefreshView.as_view(),
+        name="crm-segment-refresh",
+    ),
+    path(
+        "segments/<uuid:pk>/archive",
+        segment_views.SegmentArchiveView.as_view(),
+        name="crm-segment-archive",
+    ),
+    path(
+        "segments/<uuid:pk>/freeze",
+        segment_views.SegmentFreezeView.as_view(),
+        name="crm-segment-freeze",
+    ),
+    path(
+        "segments/<uuid:pk>/export",
+        segment_views.SegmentExportView.as_view(),
+        name="crm-segment-export",
+    ),
+    path(
+        "segments/<uuid:pk>/members",
+        segment_views.SegmentMemberListView.as_view(),
+        name="crm-segment-members",
+    ),
+    path(
+        "segments/<uuid:pk>/members/<uuid:customer_id>",
+        segment_views.SegmentReasonView.as_view(),
+        name="crm-segment-reason",
+    ),
+    path(
+        "profiles/<uuid:pk>/segments",
+        segment_views.CustomerSegmentView.as_view(),
+        name="crm-customer-segments",
     ),
     path("consents", views.JournalView.as_view(), name="crm-consent-journal"),
     path("consents/import", views.ConsentImportView.as_view(), name="crm-consent-import"),

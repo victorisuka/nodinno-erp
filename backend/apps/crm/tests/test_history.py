@@ -140,7 +140,11 @@ def test_the_example_counts_nothing_twice(example):
     assert kinds(company) == ["invoice"]
     (traveller,) = profiles.travellers(company, [example["eid"]])
     assert (traveller["customer_id"], traveller["nights"]) == (guest.pk, 2)
-    assert CustomerFact.objects.get(kind="visit").covers == 2
+    visit, stayed = (CustomerFact.objects.get(kind=kind) for kind in ("visit", "stay"))
+    assert (visit.covers, visit.item_ref) == (2, str(example["till"].table.outlet_id))
+    # Vendue au comptoir ; la société paie les nuits, le client garde son repas.
+    assert (stayed.origin, stayed.payer_id) == ("direct", company.pk)
+    assert stayed.item_ref == str(example["type"].pk)
 
 
 def test_a_message_replayed_three_times_changes_nothing(example):
