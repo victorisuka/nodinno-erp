@@ -49,6 +49,9 @@ class LoyaltyLevelSerializer(serializers.Serializer):
     points = serializers.IntegerField(allow_null=True, min_value=0, max_value=10_000_000)
     multiplier = serializers.DecimalField(max_digits=5, decimal_places=2, min_value=0)
     benefits = LoyaltyBenefitsSerializer()
+    upgrade = serializers.BooleanField(
+        required=False, default=False, help_text="Surclassement quand une chambre reste libre."
+    )
 
 
 class LoyaltyRulesSerializer(serializers.Serializer):
@@ -275,6 +278,7 @@ class LoyaltyWaitingSerializer(serializers.Serializer):
 
 
 class LoyaltyAccountSerializer(LoyaltyAccountRowSerializer):
+    reserved = serializers.IntegerField(help_text="Points réservés sur une note en cours.")
     version = serializers.IntegerField()
     establishment = serializers.CharField(source="establishment.name")
     method = serializers.ChoiceField(choices=loyalty.METHODS)

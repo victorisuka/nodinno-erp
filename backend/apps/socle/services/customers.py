@@ -715,14 +715,23 @@ def credit_accounts() -> list[Customer]:
     )
 
 
-def email_of(customer) -> str:
-    """Adresse e-mail principale, ou vide (interface des modules)."""
+def _main(customer, channel) -> str:
     row = (
-        CustomerContact.objects.filter(customer=customer, channel=Channel.EMAIL)
+        CustomerContact.objects.filter(customer=customer, channel=channel)
         .order_by("-is_primary", "created_at")
         .first()
     )
     return row.value if row else ""
+
+
+def email_of(customer) -> str:
+    """Adresse e-mail principale, ou vide (interface des modules)."""
+    return _main(customer, Channel.EMAIL)
+
+
+def phone_of(customer) -> str:
+    """Téléphone principal, ou vide."""
+    return _main(customer, Channel.PHONE)
 
 
 def complete_identity(

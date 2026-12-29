@@ -28,6 +28,8 @@ Origin = Charge.Origin
 FOLIO_ORIGIN = "folio"
 DEPOSIT_ORIGIN = "reservation"
 NIGHT_LABEL = re.compile(r"Nuitée du (\d{2})/(\d{2})/(\d{4}) — chambre ?(.*)")
+LOYALTY_LABEL = "Remise de fidélité ({} points)"
+LOYALTY_POINTS = re.compile(r"Remise de fidélité \((\d+) points\)")
 ENGLISH_LABELS = {"Arrivée anticipée": "Early check-in", "Départ tardif": "Late check-out"}
 TIME_SUPPLEMENTS = {
     "early_check_in": ("pms.early_check_in_percent", "Arrivée anticipée"),
@@ -408,6 +410,10 @@ ELSEWHERE = {
         "Cette charge vient de la blanchisserie : corrigez le ticket de linge.",
         "CHARGE_DE_LA_BLANCHISSERIE",
     ),
+    Origin.LOYALTY: (
+        "C'est une remise de fidélité : retirez-la depuis « Points de fidélité ».",
+        "REMISE_FIDELITE_PRESENTE",
+    ),
 }
 
 
@@ -448,6 +454,9 @@ def transfer(charge_id, *, folio_id, reason, accept_over_limit=False, may_exceed
         target = _open_folio(folio_id)
         if target.stay_id != charge.stay_id or target.pk == charge.folio_id:
             raise Refused("Choisissez un autre folio du même séjour.")
+        if charge.origin == Origin.LOYALTY:  # Les points servent sur la note du membre.
+            message, code = ELSEWHERE[Origin.LOYALTY]
+            raise Refused(message, code=code)
         _reverse(charge, charge.folio, origin=Origin.TRANSFER, reason=reason)
         copy = _post(
             charge.stay,
@@ -546,6 +555,9 @@ def _english(label) -> str:
         day, month, year, room = night.groups()
         date = datetime.date(int(year), int(month), int(day))
         return f"Night of {languages.day(date, 'en')}" + (f", room {room}" if room else "")
+    loyal = LOYALTY_POINTS.fullmatch(label)
+    if loyal:
+        return f"Loyalty discount ({loyal.group(1)} points)"
     return ENGLISH_LABELS.get(label, "")
 
 
@@ -570,6 +582,7 @@ def _lines(folio, language=languages.FRENCH) -> list[dict]:
             "total_ht": c.total_ht,
             "total": c.total,
             "taxes": c.taxes,
+            "loyalty_amount": -c.total if c.origin == Origin.LOYALTY else 0,
         }
         for c in rows
         if c.pk not in cancelled
@@ -598,6 +611,8 @@ def invoice(folio_id, *, held) -> Folio:
 
     Un folio facturé est fermé (RG-FOL-04). Un folio vide se ferme sans facture.
     """
+    from . import loyalty
+
     with transaction.atomic():
         folio = _open_folio(folio_id)
         stay = folio.stay
@@ -620,6 +635,7 @@ def invoice(folio_id, *, held) -> Folio:
                 origin_id=str(folio.pk),
                 language=language,
                 charges_posted=True,
+                loyalty_ref=loyalty.ref_of(folio),
             )
             issued = invoices.issue(draft.pk, held=held)
             for payment in _payments(folio):

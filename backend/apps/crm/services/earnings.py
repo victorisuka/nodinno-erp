@@ -79,7 +79,9 @@ def sync(piece_id, *, cause="") -> int:
             return 0
         _lock(sale["id"])
         sale, ref = pieces.sale(piece_id), str(sale["id"])  # Relue après l'attente.
-        written = LoyaltyMovement.objects.filter(piece_ref=ref)
+        written = LoyaltyMovement.objects.filter(
+            piece_ref=ref, kind__in=[Kind.EARNED, Kind.TAKEN_BACK, Kind.REFUSED]
+        )
         given = written.filter(kind=Kind.EARNED).order_by("created_at").first()
         stay = _stay(sale)
         if given is None:

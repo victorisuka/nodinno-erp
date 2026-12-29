@@ -85,6 +85,7 @@ def charge(bill_id, *, actor, key, stay_id) -> Bill:
         if bills.already_settled(bill, key):
             return bills.bills().get(pk=bill.pk)
         bills.refuse_unsent(order)
+        bills.refuse_loyalty(bill)
         if bill.total <= 0:
             raise Refused(
                 "Cette part est à zéro : rien à mettre sur la chambre.", code="RIEN_A_PAYER"

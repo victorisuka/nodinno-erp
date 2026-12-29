@@ -30,6 +30,7 @@ export function LoyaltyAccountPage() {
               <Fact name={t('loyalty.nightsYear')} value={count(a.nights_year)} />
               <Fact name={t('loyalty.pointsYear')} value={count(a.points_year)} />
             </dl>
+            {a.reserved > 0 && <p>{t('loyalty.reserved', { count: a.reserved, n: count(a.reserved) })}</p>}
             {a.balance < 0 && <p>{t('loyalty.negative')}</p>}
             {a.next && left && (
               <p>{t('loyalty.next', { name: a.next.name, what: [left.nights !== null && t('loyalty.nights', { count: left.nights }), left.points !== null && t('loyalty.points', { count: left.points, n: count(left.points) })].filter(Boolean).join(t('loyalty.or')) })}</p>

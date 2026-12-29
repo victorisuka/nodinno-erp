@@ -12,8 +12,7 @@ from django.utils import timezone
 from apps.core.errors_identity import Refused
 from apps.core.services import audit
 from apps.core.services.legal_entities import VersionConflict
-from apps.socle.models import Tax
-from apps.socle.services import money
+from apps.socle.services import money, taxes
 
 from ..models import Bill, LineDiscount, Order, OrderLine
 from . import bills, orders
@@ -33,8 +32,7 @@ def _exceeds(cap, reduction, base, currency) -> bool:
         return False
     if cap <= 0:
         return True
-    unit = Decimal(1).scaleb(-money.currency(currency).decimals)
-    return reduction - base * cap / HUNDRED > unit
+    return reduction - base * cap / HUNDRED > money.smallest(currency)
 
 
 def _authorise(actor, approver, reduction, base, currency):
@@ -213,55 +211,45 @@ def withdraw_all(order, actor) -> None:
 # Sur une part.
 
 
-def _reduced_taxes(taxes, before, after, currency) -> list[dict]:
-    """Taxes d'une ligne ramenée de `before` à `after`, taxes comprises.
+def waiting(order) -> list[Bill]:
+    """Parts encore à payer, verrouillées."""
+    rows = order.bills.select_for_update().filter(status=Bill.Status.OPEN)
+    return list(rows.order_by("part"))
 
-    Une taxe d'un montant fixe ne suit pas le prix ; les autres suivent ce qui reste.
-    """
-    fulls = [Decimal(tax.get("full", tax["amount"])) for tax in taxes]
-    pairs = list(zip(taxes, fulls, strict=True))
-    fixed = sum((full for tax, full in pairs if tax["kind"] == Tax.Kind.FIXED), ZERO)
+
+def lowered(order) -> set:
+    """Lignes qui portent déjà leur propre remise."""
+    return {row["line"].pk for row in orders.priced(order) if row["payable"] and row["less"]}
+
+
+def rewrite(order, rows, copies) -> None:
+    """Les parts ouvertes sont réécrites, pas modifiées : une note déjà imprimée ne vaut plus."""
+    Bill.objects.filter(pk__in=copies).update(status=Bill.Status.CANCELLED)
+    number = bills.next_part(order)
+    for rank, row in enumerate(rows):
+        bills.write(order, part=number + rank, created_by_id=row.created_by_id, **copies[row.pk])
+
+
+def reduced(lines, reduction, currency, cheaper) -> list[dict]:
+    """Répartit la remise au prorata des lignes. `cheaper` : lignes déjà remisées seules."""
+    befores = [line["total"] + line["discount"] for line in lines]
     result = []
-    for tax, full in pairs:
-        if not after or before == fixed:
-            left = ZERO
-        elif tax["kind"] == Tax.Kind.FIXED:
-            left = min(full, after)
-        else:
-            left = money.quantize(full * max(after - fixed, ZERO) / (before - fixed), currency)
-        result.append({**tax, "amount": str(left), "full": str(full)})
-    return result
-
-
-def _reduced(lines, reduction, currency, lowered) -> list[dict]:
-    """Répartit la remise au prorata des lignes ; la somme est exacte, au centime près.
-
-    `lowered` : lignes qui portent déjà leur propre remise.
-    """
-    whole = sum((line["total"] + line["discount"] for line in lines), ZERO)
-    reached = given = ZERO
-    result = []
-    for line in lines:
-        before = line["total"] + line["discount"]
-        reached += before
-        until = reduction if reached == whole else reduction * reached / whole
-        until = money.quantize(until, currency)
-        cut, given = until - given, until
-        total = before - cut
+    for line, before, cut in zip(
+        lines, befores, taxes.shares(befores, reduction, currency), strict=True
+    ):
+        total, rows = before - cut, line["taxes"]
         if cut or line["discount"]:
-            taxes = _reduced_taxes(line["taxes"], before, total, currency)
-        else:
-            taxes = line["taxes"]
-        total_ht = total - sum((Decimal(tax["amount"]) for tax in taxes), ZERO)
+            rows = taxes.reduced(rows, before, total, currency)
+        total_ht = total - sum((Decimal(tax["amount"]) for tax in rows), ZERO)
         # Hors taxe : l'ancienne remise de part s'en va, la nouvelle s'ajoute à celle de la ligne.
         gross_ht = money.quantize(line["unit_ht"] * line["quantity"], currency)
-        hidden = max(gross_ht - total_ht, ZERO) if cut or line["line_id"] in lowered else ZERO
+        hidden = max(gross_ht - total_ht, ZERO) if cut or line["line_id"] in cheaper else ZERO
         result.append(
             {
                 **line,
                 "total": total,
                 "total_ht": total_ht,
-                "taxes": taxes,
+                "taxes": rows,
                 "discount": cut,
                 "discount_ht": hidden,
             }
@@ -272,23 +260,23 @@ def _reduced(lines, reduction, currency, lowered) -> list[dict]:
 def discount_bill(
     bill_id, *, actor, expected_version, reason="", percent=None, amount=None, approver=None
 ) -> Order:
-    """Remise sur une part à payer ; une nouvelle remplace la précédente, zéro la retire.
-
-    Les parts ouvertes sont réécrites, pas modifiées : une note déjà imprimée ne vaut plus.
-    """
+    """Remise sur une part à payer ; une nouvelle remplace la précédente, zéro la retire."""
     order_id = Bill.objects.values_list("order_id", flat=True).get(pk=bill_id)
     with transaction.atomic():
         order = orders.locked(order_id, actor, expected_version)
-        waiting = list(
-            order.bills.select_for_update().filter(status=Bill.Status.OPEN).order_by("part")
-        )
-        bill = next((row for row in waiting if row.pk == bill_id), None)
+        rows = waiting(order)
+        bill = next((row for row in rows if row.pk == bill_id), None)
         if bill is None:
             raise VersionConflict
+        if bill.loyalty_ref:
+            raise Refused(
+                "Retirez d'abord la remise de fidélité, puis remettez-la après celle-ci.",
+                code="REMISE_FIDELITE_PRESENTE",
+            )
         full = bill.total + bill.discount
-        copies = {row.pk: bills.copied(row) for row in waiting}
+        copies = {row.pk: bills.copied(row) for row in rows}
         priced = [row for row in orders.priced(order) if row["payable"]]
-        lowered = {row["line"].pk for row in priced if row["less"]}
+        cheaper = {row["line"].pk for row in priced if row["less"]}
         mine = copies[bill.pk]
         fields = dict.fromkeys(bills.DISCOUNT_FIELDS)
         fields |= {"discount": ZERO, "discount_reason": ""}
@@ -302,7 +290,7 @@ def discount_bill(
             reason = _reason(reason)
             # Au prix de la carte : deux remises ne s'ajoutent pas pour passer sous le plafond.
             already = ZERO
-            if any(line["line_id"] in lowered for line in mine["lines"]):
+            if any(line["line_id"] in cheaper for line in mine["lines"]):
                 units = {row["line"].pk: row["full_total"] / row["payable"] for row in priced}
                 card = sum(units[line["line_id"]] * line["quantity"] for line in mine["lines"])
                 already = max(card - full, ZERO)
@@ -319,14 +307,9 @@ def discount_bill(
         copies[bill.pk] = {
             **mine,
             **fields,
-            "lines": _reduced(mine["lines"], reduction, order.currency, lowered),
+            "lines": reduced(mine["lines"], reduction, order.currency, cheaper),
         }
-        Bill.objects.filter(pk__in=copies).update(status=Bill.Status.CANCELLED)
-        number = bills.next_part(order)
-        for rank, row in enumerate(waiting):
-            bills.write(
-                order, part=number + rank, created_by_id=row.created_by_id, **copies[row.pk]
-            )
+        rewrite(order, rows, copies)
         audit.record(
             "bill.discount",
             order,

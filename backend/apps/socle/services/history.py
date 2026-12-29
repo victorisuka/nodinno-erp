@@ -148,3 +148,26 @@ def of_origin(origin_type, origin_id) -> list[str]:
         origin_type=origin_type, origin_id=str(origin_id), kind=Invoice.Kind.INVOICE
     ).exclude(status=Invoice.Status.DRAFT)
     return [str(pk) for pk in rows.values_list("pk", flat=True)]
+
+
+def loyalty(note_id) -> dict | None:
+    """Remise de fidélité de la facture qu'un avoir corrige, et ce que ses avoirs en ont repris."""
+    note = Invoice.objects.filter(pk=note_id, kind=Invoice.Kind.CREDIT_NOTE).first()
+    original = note and note.original_invoice
+    if original is None or not original.loyalty_ref:
+        return None
+
+    def total(rows) -> Decimal:
+        return rows.aggregate(n=Sum("loyalty_amount"))["n"] or Decimal(0)
+
+    amount = total(original.lines)
+    notes = InvoiceLine.objects.filter(invoice__original_invoice=original)
+    credited = total(notes.exclude(invoice__status=Invoice.Status.DRAFT))
+    if not amount:
+        return None
+    return {
+        "ref": original.loyalty_ref,
+        "amount": amount,
+        "credited": credited,
+        "number": note.number,
+    }

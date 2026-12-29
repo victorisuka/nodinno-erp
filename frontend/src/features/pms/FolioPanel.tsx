@@ -5,6 +5,7 @@ import type { components } from '@/api/schema'
 import { Button, ErrorMessage, Field, Form } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { Select } from '@/features/admin/shared'
+import { PointsPanel } from '@/features/crm/PointsPanel'
 import { amount } from '@/features/socle/billing'
 import { PaymentForm } from '@/features/socle/PaymentForm'
 import { OverLimit } from './OverLimit'
@@ -94,6 +95,7 @@ function FolioCard({ folio, others, live }: { folio: Folio; others: Folio[]; liv
   const { t } = useTranslation()
   const { canHere } = useOrganisation()
   const [paying, setPaying] = useState(false)
+  const [using, setUsing] = useState(false)
   const open = folio.status === 'ouvert'
   // À régler au départ : le solde, plus les nuitées qui seront alors postées.
   const toSettle = (Number(folio.balance) + Number(folio.pending_nights)).toFixed(2)
@@ -141,6 +143,7 @@ function FolioCard({ folio, others, live }: { folio: Folio; others: Folio[]; liv
       {open && (
         <div className="flex flex-wrap gap-2">
           {canHere('payment.create') && <Button variant="primary" onClick={() => setPaying(!paying)}>{t('folio.pay')}</Button>}
+          {live && canHere('loyalty_account.redeem') && <Button aria-expanded={using} onClick={() => setUsing(!using)}>{t('points.button')}</Button>}
           {canHere('folio.post') && (
             <Button disabled={invoice.isPending} onClick={() => window.confirm(t('folio.invoiceConfirm')) && invoice.mutate()}>
               {t('folio.invoiceNow')}
@@ -149,6 +152,7 @@ function FolioCard({ folio, others, live }: { folio: Folio; others: Folio[]; liv
         </div>
       )}
       <ErrorMessage error={invoice.error} />
+      {using && open && <div className="rounded border border-neutral-300 p-3"><PointsPanel context="folio" target={folio.id} onDone={() => setUsing(false)} /></div>}
       {paying && (
         <PaymentForm
           customer={{ id: folio.payer_id, name: folio.payer_name }}
@@ -170,8 +174,8 @@ function ChargeRow({ charge: c, folio, others, editable }: { charge: Charge; fol
     path: `pms/charges/${c.id}/transfer`, here: true, body: { folio_id: folioId, reason, accept_over_limit: !!accept },
   }))
   const live = editable && !c.cancelled && !c.reverses_id
-  // Le point de vente et la blanchisserie corrigent chez eux ce qu'ils ont porté ici.
-  const ours = c.origin !== 'pos' && c.origin !== 'blanchisserie'
+  // Le point de vente, la blanchisserie et la fidélité corrigent chez eux ce qu'ils ont porté ici.
+  const ours = !['pos', 'blanchisserie', 'fidelite'].includes(c.origin)
   return (
     <tr className={`border-t ${c.cancelled ? 'text-neutral-400 line-through' : ''}`}>
       <td>{c.operating_date}</td>
@@ -191,7 +195,7 @@ function ChargeRow({ charge: c, folio, others, editable }: { charge: Charge; fol
             if (reason?.trim()) correct.mutate(reason)
           }}>{t('folio.correct')}</button>
         )}
-        {live && canHere('folio.transfer') && others.map((target) => (
+        {live && c.origin !== 'fidelite' && canHere('folio.transfer') && others.map((target) => (
           <button key={target.id} type="button" className="underline" onClick={() => {
             const reason = window.prompt(t('folio.transferReason', { n: target.sequence }))
             if (reason?.trim()) transfer.mutate({ folioId: target.id, reason })

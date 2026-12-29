@@ -126,9 +126,9 @@ Les modules, permissions et rôles modèles ne sont **pas** en base : ils vivent
 
 | Table | Rôle | Relations |
 |---|---|---|
-| `socle_invoice` | Facture ou avoir (`kind`, `original_invoice`, motif `reason`, reçu provisoire `receipt_reference`, part `billing_group` / `part_number`) : statut, numéro (`number`, `number_value`, `series_period`), devise et taux figé, dates, origine, totaux, copies du client et des mentions légales, version et langue du modèle (`template_language`), certification, PDF ; `precomputed` : lignes calculées par un module (folio), jamais recalculées | → legalentity, → establishment, → customer, → invoice (avoir), → storedfile |
+| `socle_invoice` | Facture ou avoir (`kind`, `original_invoice`, motif `reason`, reçu provisoire `receipt_reference`, part `billing_group` / `part_number`) : statut, numéro (`number`, `number_value`, `series_period`), devise et taux figé, points de fidélité consommés (`loyalty_ref`, `loyalty_points`), dates, origine, totaux, copies du client et des mentions légales, version et langue du modèle (`template_language`), certification, PDF ; `precomputed` : lignes calculées par un module (folio), jamais recalculées | → legalentity, → establishment, → customer, → invoice (avoir), → storedfile |
 | `socle_billinggroup` | Note partagée entre payeurs : mode, devise, total d'origine, objet facturé | → establishment |
-| `socle_invoiceline` | Ligne : libellé, quantité, prix, remise, famille, totaux ; ligne d'origine pour un avoir | → invoice, → invoiceline |
+| `socle_invoiceline` | Ligne : libellé, quantité, prix, remise (dont la part de fidélité), famille, totaux ; ligne d'origine pour un avoir | → invoice, → invoiceline |
 | `socle_invoicelinetax` | Taxe appliquée à une ligne (copie du code, nom, taux, montant) | → invoiceline |
 | `socle_documenttemplate` | Modèle de document versionné par entité juridique, type et langue | → legalentity |
 | `socle_approvalrequest` | Demande d'approbation (remise, remboursement) : demandeur, valeur, décision, détails d'exécution | → user |
@@ -277,8 +277,8 @@ numéro et clé d'idempotence uniques.
 | `pos_cancellation` | Annulation d'une ligne envoyée : quantité, motif, perte, demandeur, accord, vue par le poste | → orderline, → socle_cashsession, → core_user |
 | `pos_pin` | Code PIN d'une personne : empreinte, date | → core_membership |
 | `pos_pinattempt` | Échecs d'un code sur un terminal, fin du blocage | → pin, → terminal |
-| `pos_bill` | Part à payer : convive, total, remise et son motif, état, réglée par une facture, sur une chambre ou au compte d'un événement, clé d'idempotence, motif, première impression | → establishment, → order, → socle_invoice, → socle_customer, → socle_cashsession, → core_user |
-| `pos_billline` | Quantité d'une ligne dans une part : montants, remise et taxes figés | → bill, → orderline |
+| `pos_bill` | Part à payer : convive, total, remise et son motif, remise de fidélité et ses points, état, réglée par une facture, sur une chambre ou au compte d'un événement, clé d'idempotence, motif, première impression | → establishment, → order, → socle_invoice, → socle_customer, → socle_cashsession, → core_user |
+| `pos_billline` | Quantité d'une ligne dans une part : montants, remise, remise de fidélité et taxes figés | → bill, → orderline |
 | `pos_billrefund` | Remboursement : motif, date d'exploitation, argent rendu, retour en stock | → bill, → socle_invoice (avoir), → socle_cashsession, → core_user |
 | `pos_billsending` | Facture envoyée par e-mail et suivi de l'envoi | → bill, → socle_invoice |
 | `pos_roomcharge` | Part mise sur une chambre : séjour, chambre et nom copiés, journée de l'hôtel, annulation (motif, date, caisse) | → bill, → core_establishment (hôtel), → socle_cashsession, → core_user |
@@ -612,8 +612,10 @@ Aucun nom, numéro ni adresse : un contact n'est cité que par une empreinte à 
 | `crm_loyaltyhouse` | Établissement participant : premier et dernier jour | → core_establishment |
 | `crm_loyaltyaccount` | Compte d'un membre : numéro, niveau, règlement accepté ; un seul ouvert par client ; **le solde n'y est pas** | → socle_customer, → loyaltyversion, → loyaltyaccount (`merged_into`) |
 | `crm_loyaltystep` | Niveaux successifs ; **immuable** | → loyaltyaccount |
-| `crm_loyaltymovement` | Grand livre des points ; unique par `(kind, source_ref)` ; **immuable**, sauf le motif qui s'efface | → loyaltyaccount, → loyaltyversion |
+| `crm_loyaltymovement` | Grand livre des points (gain, reprise, utilisation, restitution, expiration…) ; unique par `(kind, source_ref)` ; **immuable**, sauf le motif qui s'efface | → loyaltyaccount, → loyaltyversion |
 | `crm_loyaltyadjustment` | Ajustement demandé et sa réponse | → loyaltyaccount, → core_establishment |
+| `crm_loyaltyhold` | Points réservés sur une addition ou un folio, preuve et empreinte du code ; **figée** une fois consommée, libérée ou expirée | → loyaltyaccount, → loyaltyversion, → core_establishment |
+| `crm_loyaltyvalue` | Valeur des points non utilisés à la fin d'un mois, une ligne par mois ; **immuable** | |
 
 ## Migrations
 

@@ -5465,6 +5465,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/crm/loyalty/holds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Ce que cette addition ou ce folio permet, et la remise déjà inscrite. */
+        get: operations["crm_loyalty_holds_retrieve"];
+        put?: never;
+        /** @description Au restaurant, la personne peut s'être identifiée par son PIN sur un terminal (POS, 8.5). */
+        post: operations["crm_loyalty_holds_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/loyalty/holds/{id}/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Au restaurant, la personne peut s'être identifiée par son PIN sur un terminal (POS, 8.5). */
+        post: operations["crm_loyalty_holds_code_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/loyalty/holds/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Au restaurant, la personne peut s'être identifiée par son PIN sur un terminal (POS, 8.5). */
+        post: operations["crm_loyalty_holds_confirm_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/loyalty/holds/{id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Au restaurant, la personne peut s'être identifiée par son PIN sur un terminal (POS, 8.5). */
+        post: operations["crm_loyalty_holds_release_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/crm/loyalty/program": {
         parameters: {
             query?: never;
@@ -5601,6 +5670,48 @@ export interface paths {
         };
         /** @description Le brouillon sur douze mois de ventes, comme si chaque client connu était membre. */
         get: operations["crm_loyalty_program_simulation_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/loyalty/upgrades/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_loyalty_upgrades_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/loyalty/values": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Points promis aux membres du groupe : chaque mois fini, et aujourd'hui. */
+        get: operations["crm_loyalty_values_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6488,6 +6599,31 @@ export interface paths {
         put?: never;
         /** @description Désinscription en un clic (RFC 8058). Pas de GET : une messagerie ouvre les liens seule. */
         post: operations["crm_public_unsubscribe_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_reports_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -30506,9 +30642,10 @@ export interface components {
          *     * `correction` - Correction
          *     * `pos` - Pos
          *     * `blanchisserie` - Laundry
+         *     * `fidelite` - Loyalty
          * @enum {string}
          */
-        ChargeOriginEnum: "nuit" | "saisie" | "transfert" | "correction" | "pos" | "blanchisserie";
+        ChargeOriginEnum: "nuit" | "saisie" | "transfert" | "correction" | "pos" | "blanchisserie" | "fidelite";
         ChargeToEventInput: {
             /**
              * @description Un responsable accepte de dépasser la limite
@@ -31607,6 +31744,12 @@ export interface components {
             establishment: components["schemas"]["EstablishmentContext"] | null;
             date_format: string;
         };
+        /**
+         * @description * `addition` - Bill
+         *     * `folio` - Folio
+         * @enum {string}
+         */
+        ContextEnum: "addition" | "folio";
         Continuity: {
             /** Format: uuid */
             establishment_id: string;
@@ -31938,6 +32081,55 @@ export interface components {
             name: string;
             account_number: string;
         };
+        CrmAgreements: {
+            guests: number;
+            channels: components["schemas"]["CrmChannelShare"][];
+            teams: components["schemas"]["CrmTeamShare"][];
+        };
+        CrmArrival: {
+            /** Format: date */
+            month: string;
+            source: string;
+            first: number;
+            again: number;
+        };
+        CrmCampaignCost: {
+            parts: number;
+            cost: string | null;
+            currency: string;
+        };
+        CrmCampaignLine: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            channel: components["schemas"]["ConsentChannelEnum"];
+            delivered: number;
+            clicks: number;
+            withdrawals: number;
+            bookings: number;
+            sms: components["schemas"]["CrmCampaignCost"] | null;
+        };
+        CrmCategoryCount: {
+            category: components["schemas"]["ComplaintCategoryEnum"] | components["schemas"]["BlankEnum"];
+            count: number;
+        };
+        CrmChannelShare: {
+            channel: components["schemas"]["ConsentChannelEnum"];
+            count: number;
+            /** Format: decimal */
+            percent: string | null;
+        };
+        CrmComplaintFigures: {
+            count: number;
+            stays: number;
+            /** Format: decimal */
+            per_100_stays: string | null;
+            judged: number;
+            in_time: number;
+            /** Format: decimal */
+            percent_in_time: string | null;
+            categories: components["schemas"]["CrmCategoryCount"][];
+        };
         CrmDashboard: {
             period_days: number;
             /** @description Clients ayant séjourné en 12 mois */
@@ -31953,10 +32145,86 @@ export interface components {
             id: string;
             name: string;
         };
+        CrmGestureFigures: {
+            category: components["schemas"]["ComplaintCategoryEnum"] | components["schemas"]["BlankEnum"];
+            count: number;
+            currency: string;
+            /** Format: decimal */
+            amount: string;
+        };
+        CrmLoyaltyFigures: {
+            /** @description Comptes actifs du groupe. */
+            members: number;
+            /** @description Adhésions ici, pendant la période. */
+            joined: number;
+            /** @description Ici, reprises déduites. */
+            earned: number;
+            /** @description Ici, points rendus déduits. */
+            used: number;
+            /** @description Dans tout le groupe. */
+            expired: number;
+            left: components["schemas"]["LoyaltyValue"] | null;
+        };
+        CrmRegained: {
+            guests: number;
+            regained: number;
+            /** Format: decimal */
+            percent: string | null;
+        };
+        CrmReport: {
+            /** Format: date */
+            first: string;
+            /** Format: date */
+            last: string;
+            /** @description Sur les douze mois qui finissent ce jour-là. */
+            returning: components["schemas"]["CrmReturning"];
+            arrivals: components["schemas"]["CrmArrival"][];
+            regained: components["schemas"]["CrmRegained"];
+            agreements: components["schemas"]["CrmAgreements"];
+            campaigns: components["schemas"]["CrmCampaignLine"][];
+            loyalty: components["schemas"]["CrmLoyaltyFigures"] | null;
+            complaints: components["schemas"]["CrmComplaintFigures"];
+            gestures: components["schemas"]["CrmGestureFigures"][];
+            satisfaction: components["schemas"]["CrmSatisfaction"];
+        };
+        CrmReturning: {
+            guests: number;
+            returning: number;
+            /** Format: decimal */
+            percent: string | null;
+        };
+        CrmSatisfaction: {
+            count: number;
+            /** @description Trop peu de réponses pour conclure. */
+            weak: boolean;
+            score: number | null;
+            themes: components["schemas"]["CrmThemeFigures"][];
+            months: components["schemas"]["CrmScoreMonth"][];
+        };
+        CrmScoreMonth: {
+            /** Format: date */
+            month: string;
+            count: number;
+            score: number | null;
+        };
+        CrmTeamShare: {
+            /** @description Un rôle, jamais une personne. */
+            team: string;
+            asked: number;
+            agreed: number;
+            /** Format: decimal */
+            percent: string | null;
+        };
         CrmTexts: {
             texts: components["schemas"]["ConsentText"][];
             /** @description Sociétés que vous pouvez citer. */
             entities: components["schemas"]["CrmEntity"][];
+        };
+        CrmThemeFigures: {
+            label: string;
+            /** Format: decimal */
+            average: string;
+            count: number;
         };
         Currency: {
             /** Format: uuid */
@@ -38709,6 +38977,8 @@ export interface components {
             balance: number;
             /** Format: date */
             joined_on: string;
+            /** @description Points réservés sur une note en cours. */
+            reserved: number;
             version: number;
             establishment: string;
             method: components["schemas"]["LoyaltyMethodEnum"];
@@ -38759,6 +39029,9 @@ export interface components {
         LoyaltyChoice: {
             code: string;
             name: string;
+        };
+        LoyaltyCode: {
+            way: components["schemas"]["CampaignChannelEnum"];
         };
         LoyaltyColleague: {
             /** Format: uuid */
@@ -38812,6 +39085,42 @@ export interface components {
              */
             ends_on: string | null;
         };
+        LoyaltyHold: {
+            /** Format: uuid */
+            readonly id: string;
+            context: components["schemas"]["ContextEnum"];
+            /** Format: uuid */
+            context_ref: string;
+            points: number;
+            /** Format: decimal */
+            amount: string;
+            currency: string;
+            status: components["schemas"]["LoyaltyHoldStatusEnum"];
+            /** @description Un serveur voit le nom, rien d'autre (14.1). */
+            readonly member: string;
+            readonly confirmed: boolean;
+            proof: components["schemas"]["LoyaltyProofEnum"] | components["schemas"]["BlankEnum"];
+            /** @description Un code peut partir vers ce membre. */
+            readonly sends_code: boolean;
+            /** Format: date-time */
+            expires_at: string;
+        };
+        LoyaltyHoldInput: {
+            /** Format: uuid */
+            account_id: string;
+            context: components["schemas"]["ContextEnum"];
+            /** Format: uuid */
+            ref: string;
+            points: number;
+        };
+        /**
+         * @description * `reservee` - Held
+         *     * `consommee` - Used
+         *     * `liberee` - Released
+         *     * `expiree` - Expired
+         * @enum {string}
+         */
+        LoyaltyHoldStatusEnum: "reservee" | "consommee" | "liberee" | "expiree";
         LoyaltyHouse: {
             /** Format: uuid */
             establishment_id: string;
@@ -38842,6 +39151,11 @@ export interface components {
             /** Format: decimal */
             multiplier: string;
             benefits: components["schemas"]["LoyaltyBenefits"];
+            /**
+             * @description Surclassement quand une chambre reste libre.
+             * @default false
+             */
+            upgrade: boolean;
         };
         /**
          * @description * `tablette` - tablette
@@ -38850,6 +39164,17 @@ export interface components {
          * @enum {string}
          */
         LoyaltyMethodEnum: "tablette" | "papier" | "telephone";
+        LoyaltyMonth: {
+            points: number;
+            accounts: number;
+            /** Format: decimal */
+            point_value: string;
+            currency: string;
+            /** Format: decimal */
+            value: string;
+            /** Format: date */
+            month: string;
+        };
         LoyaltyMovement: {
             /** Format: uuid */
             id: string;
@@ -38867,14 +39192,48 @@ export interface components {
          *     * `ajustement` - Adjusted
          *     * `expiration` - Expired
          *     * `cloture` - Closed
+         *     * `utilisation` - Used
+         *     * `restitution` - Returned
          *     * `refus` - Refused
          * @enum {string}
          */
-        LoyaltyMovementKindEnum: "gain" | "reprise" | "ajustement" | "expiration" | "cloture" | "refus";
+        LoyaltyMovementKindEnum: "gain" | "reprise" | "ajustement" | "expiration" | "cloture" | "utilisation" | "restitution" | "refus";
         LoyaltyNext: {
             name: string;
             nights: number | null;
             points: number | null;
+        };
+        LoyaltyOffer: {
+            currency: string;
+            /** Format: decimal */
+            payable: string;
+            /** @description Le payeur est déjà connu. */
+            fixed_customer: boolean;
+            hold: components["schemas"]["LoyaltyHold"] | null;
+            members: components["schemas"]["LoyaltyOfferMember"][];
+        };
+        LoyaltyOfferMember: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            customer: string;
+            level: string;
+            available: number;
+            /** @description Le plus de points utilisables ici. */
+            most: number;
+            /**
+             * Format: decimal
+             * @description La remise que ces points donnent.
+             */
+            worth: string;
+            /**
+             * Format: decimal
+             * @description Dans la devise de l'addition.
+             */
+            point_value: string;
+            mine: boolean;
+            /** @description Un code peut être envoyé à ce membre. */
+            sends_code: boolean;
         };
         LoyaltyProgram: {
             name: string;
@@ -38900,6 +39259,17 @@ export interface components {
          * @enum {string}
          */
         LoyaltyProgramStateEnum: "brouillon" | "a_venir" | "actif" | "termine";
+        /**
+         * @description * `code` - Code
+         *     * `piece_identite` - Identity
+         * @enum {string}
+         */
+        LoyaltyProofEnum: "code" | "piece_identite";
+        LoyaltyProofInput: {
+            proof: components["schemas"]["LoyaltyProofEnum"];
+            /** @default  */
+            code: string;
+        };
         LoyaltyPublishInput: {
             version: number;
             /** Format: date */
@@ -38909,6 +39279,12 @@ export interface components {
             key: string;
             /** Format: decimal */
             percent: string;
+        };
+        LoyaltyRoom: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            free: number;
         };
         LoyaltySimulation: {
             establishments: number;
@@ -38955,6 +39331,24 @@ export interface components {
             fr: string;
             /** @default  */
             en: string;
+        };
+        LoyaltyUpgrade: {
+            /** @description Vide : ce client n'a pas cet avantage. */
+            level: string;
+            rooms: components["schemas"]["LoyaltyRoom"][];
+        };
+        LoyaltyValue: {
+            points: number;
+            accounts: number;
+            /** Format: decimal */
+            point_value: string;
+            currency: string;
+            /** Format: decimal */
+            value: string;
+        };
+        LoyaltyValues: {
+            now: components["schemas"]["LoyaltyValue"] | null;
+            months: components["schemas"]["LoyaltyMonth"][];
         };
         LoyaltyVersion: {
             /**
@@ -40470,6 +40864,10 @@ export interface components {
             /** Format: decimal */
             discount_percent?: string | null;
             discount_reason?: string;
+            loyalty_points: number;
+            /** Format: decimal */
+            loyalty_discount: string;
+            readonly loyalty_member: string;
             status?: components["schemas"]["BillStatusEnum"];
             readonly invoice_number: string | null;
             left_due?: boolean;
@@ -59453,6 +59851,143 @@ export interface operations {
             };
         };
     };
+    crm_loyalty_holds_retrieve: {
+        parameters: {
+            query: {
+                /**
+                 * @description * `addition` - Bill
+                 *     * `folio` - Folio
+                 */
+                context: "addition" | "folio";
+                /** @description La part à payer ou le folio. */
+                ref: string;
+                search?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyOffer"];
+                };
+            };
+        };
+    };
+    crm_loyalty_holds_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoyaltyHoldInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LoyaltyHoldInput"];
+                "multipart/form-data": components["schemas"]["LoyaltyHoldInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyHold"];
+                };
+            };
+        };
+    };
+    crm_loyalty_holds_code_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyCode"];
+                };
+            };
+        };
+    };
+    crm_loyalty_holds_confirm_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoyaltyProofInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LoyaltyProofInput"];
+                "multipart/form-data": components["schemas"]["LoyaltyProofInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyHold"];
+                };
+            };
+        };
+    };
+    crm_loyalty_holds_release_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyHold"];
+                };
+            };
+        };
+    };
     crm_loyalty_program_retrieve: {
         parameters: {
             query?: never;
@@ -59648,6 +60183,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LoyaltySimulation"];
+                };
+            };
+        };
+    };
+    crm_loyalty_upgrades_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyUpgrade"];
+                };
+            };
+        };
+    };
+    crm_loyalty_values_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyValues"];
                 };
             };
         };
@@ -60841,6 +61422,31 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    crm_reports_retrieve: {
+        parameters: {
+            query: {
+                first: string;
+                last: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrmReport"];
+                };
             };
         };
     };

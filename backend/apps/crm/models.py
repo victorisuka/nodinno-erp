@@ -1377,7 +1377,8 @@ class LoyaltyVersion(TenantModel):
     exclude_events = models.BooleanField(default=True)
     expiry_months = models.PositiveSmallIntegerField(default=0)
     approval_over = models.PositiveIntegerField(default=0)
-    # [{"key", "name": {fr, en}, "nights", "points", "multiplier", "benefits": {fr: [], en: []}}]
+    # [{"key", "name": {fr, en}, "nights", "points", "multiplier", "benefits": {fr: [], en: []},
+    #   "upgrade"}]
     levels = models.JSONField(default=list)
     # Règlement validé par l'organisation : {"fr", "en"}.
     terms = models.JSONField(default=dict)
@@ -1515,6 +1516,8 @@ class LoyaltyMovement(TenantModel):
         ADJUSTED = "ajustement"
         EXPIRED = "expiration"
         CLOSED = "cloture"
+        USED = "utilisation"
+        RETURNED = "restitution"
         # Vente que le membre s'est rattachée lui-même : zéro point, pour mémoire (RG-FID-07).
         REFUSED = "refus"
 
@@ -1543,8 +1546,8 @@ class LoyaltyMovement(TenantModel):
             ),
             models.CheckConstraint(
                 condition=(
-                    Q(kind="gain", points__gt=0)
-                    | Q(kind__in=["reprise", "expiration"], points__lt=0)
+                    Q(kind__in=["gain", "restitution"], points__gt=0)
+                    | Q(kind__in=["reprise", "expiration", "utilisation"], points__lt=0)
                     | Q(kind__in=["ajustement", "cloture"]) & ~Q(points=0)
                     | Q(kind="refus", points=0)
                 ),
@@ -1592,3 +1595,83 @@ class LoyaltyAdjustment(TenantModel):
 
     def __str__(self):
         return f"{self.account_id} {self.points}"
+
+
+class LoyaltyHold(TenantModel):
+    """Points réservés pour une remise, jusqu'à la facture (8.4)."""
+
+    class Context(models.TextChoices):
+        BILL = "addition"
+        FOLIO = "folio"
+
+    class Status(models.TextChoices):
+        HELD = "reservee"
+        USED = "consommee"
+        RELEASED = "liberee"
+        EXPIRED = "expiree"
+
+    class Proof(models.TextChoices):
+        CODE = "code"
+        IDENTITY = "piece_identite"
+
+    account = models.ForeignKey(LoyaltyAccount, on_delete=models.PROTECT, related_name="holds")
+    establishment = cited(Establishment)
+    # Part d'une addition ou folio : cité, sans clé étrangère.
+    context = models.CharField(max_length=10, choices=Context)
+    context_ref = models.UUIDField()
+    points = models.PositiveIntegerField()
+    amount = models.DecimalField(max_digits=18, decimal_places=4)
+    currency = models.CharField(max_length=3)
+    rule = cited(LoyaltyVersion)
+    status = models.CharField(max_length=10, choices=Status, default=Status.HELD)
+    expires_at = models.DateTimeField()
+    proof = models.CharField(max_length=15, choices=Proof, blank=True)
+    requested_by = person()
+    confirmed_by = person()
+    confirmed_at = models.DateTimeField(null=True)
+    # Empreinte du code envoyé au membre ; jamais le code.
+    code_hash = models.CharField(max_length=64, blank=True)
+    codes_sent = models.PositiveSmallIntegerField(default=0)
+    tries = models.PositiveSmallIntegerField(default=0)
+    ended_at = models.DateTimeField(null=True)
+    piece_ref = models.CharField(max_length=36, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("loyaltyhold"),
+            models.CheckConstraint(
+                condition=Q(points__gt=0, amount__gt=0), name="crm_loyaltyhold_amounts"
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "expires_at"],
+                condition=Q(status="reservee"),
+                name="crm_loyaltyhold_open",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.account_id} {self.points}"
+
+
+class LoyaltyValue(TenantModel):
+    """Points promis à la fin d'un mois et leur valeur, pour l'expert-comptable (8.5)."""
+
+    month = models.DateField()  # Premier jour du mois.
+    points = models.BigIntegerField()
+    accounts = models.PositiveIntegerField()
+    point_value = models.DecimalField(max_digits=10, decimal_places=4)
+    currency = models.CharField(max_length=3)
+    value = models.DecimalField(max_digits=20, decimal_places=4)
+
+    class Meta:
+        constraints = [
+            org_id("loyaltyvalue"),
+            models.UniqueConstraint(
+                fields=["organisation", "month"], name="crm_loyaltyvalue_month"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.month} {self.points}"

@@ -51,7 +51,7 @@ export function PaymentSheet({ part, onClose }: { part: Part; onClose: () => voi
       {data && data.register_name === null && <p role="status" className="rounded border border-amber-200 bg-amber-50 px-3 py-2.5 text-amber-900">{t('pos.bills.noRegister')}</p>}
       {data?.register_name && (zero ? <Zero pending={settle.isPending} error={settle.error} onRun={(extra) => settle.mutate({ payments: [], ...extra })} /> : (
         <>
-          <Payer customer={customer} onChange={setCustomer} />
+          {part.loyalty_points > 0 ? <p>{t('pos.bills.customer')} <strong>{part.loyalty_member}</strong></p> : <Payer customer={customer} onChange={setCustomer} />}
           {paid.length > 0 && (
             <ul className="space-y-1">
               {paid.map((p, i) => (

@@ -466,3 +466,42 @@ def calculate(
         "total_tax": total - total_ht,
         "total": total,
     }
+
+
+# Remise faite après le calcul, taxes comprises.
+
+
+def reduced(rows, before, after, currency) -> list[dict]:
+    """Taxes d'une ligne ramenée de `before` à `after`, taxes comprises.
+
+    Une taxe d'un montant fixe ne suit pas le prix ; les autres suivent ce qui reste. « full »
+    garde la taxe d'avant la remise.
+    """
+    zero = Decimal(0)
+    fulls = [Decimal(tax.get("full", tax["amount"])) for tax in rows]
+    pairs = list(zip(rows, fulls, strict=True))
+    fixed = sum((full for tax, full in pairs if tax["kind"] == Kind.FIXED), zero)
+    result = []
+    for tax, full in pairs:
+        if not after or before == fixed:
+            left = zero
+        elif tax["kind"] == Kind.FIXED:
+            left = min(full, after)
+        else:
+            left = money.quantize(full * max(after - fixed, zero) / (before - fixed), currency)
+        result.append({**tax, "amount": str(left), "full": str(full)})
+    return result
+
+
+def shares(weights, amount, currency) -> list[Decimal]:
+    """Répartit un montant au prorata ; la somme est exacte, au centime près."""
+    whole = sum(weights, Decimal(0))
+    reached = given = Decimal(0)
+    result = []
+    for weight in weights:
+        reached += weight
+        until = amount if reached == whole else amount * reached / whole
+        until = money.quantize(until, currency) if whole else given
+        result.append(until - given)
+        given = until
+    return result

@@ -180,6 +180,7 @@ def _start() -> dict:
                 "points": points,
                 "multiplier": multiplier,
                 "benefits": {"fr": gives, "en": given},
+                "upgrade": french == "Or",
             }
             for french, english, nights, points, multiplier, gives, given in EXAMPLES
         ],
@@ -219,6 +220,8 @@ def _levels(rows) -> list[dict]:
             "points": row.get("points") or None if index else None,
             "multiplier": f"{Decimal(row['multiplier']).normalize():f}",
             "benefits": {code: _lines(row["benefits"].get(code, [])) for code in ("fr", "en")},
+            # Montrer à la réception les chambres libres pour un surclassement (RG-FID-10).
+            "upgrade": bool(row.get("upgrade")),
         }
         for index, row in enumerate(rows)
     ]
@@ -330,6 +333,7 @@ def lessened(row, before) -> bool:
             old[what] and (not new[what] or new[what] > old[what]) for what in ("nights", "points")
         )
         lost = set(old["benefits"]["fr"]) - set(new["benefits"]["fr"])
+        lost = lost or (old.get("upgrade") and not new.get("upgrade"))
         if harder or lost or Decimal(new["multiplier"]) < Decimal(old["multiplier"]):
             return True
     return False

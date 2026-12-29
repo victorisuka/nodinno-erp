@@ -103,13 +103,19 @@ def _place(order) -> str:
     return f"{where} · Commande n° {order.number}"
 
 
-def _discounted(bill, subtotal, label) -> list:
-    if not bill.discount:
+def _discounted(bill, subtotal, label, loyalty) -> list:
+    if not (bill.discount or bill.loyalty_discount):
         return []
-    if bill.discount_percent:
-        label += f" {_count(bill.discount_percent)} %"
-    whole = _amount(bill.total + bill.discount, bill.currency)
-    return [_table([(subtotal, whole), (label, f"-{_amount(bill.discount, bill.currency)}")])]
+    whole = bill.total + bill.discount + bill.loyalty_discount
+    rows = [(subtotal, _amount(whole, bill.currency))]
+    if bill.discount:
+        if bill.discount_percent:
+            label += f" {_count(bill.discount_percent)} %"
+        rows.append((label, f"-{_amount(bill.discount, bill.currency)}"))
+    if bill.loyalty_discount:
+        said = f"{loyalty} ({bill.loyalty_points} points)"
+        rows.append((said, f"-{_amount(bill.loyalty_discount, bill.currency)}"))
+    return [_table(rows)]
 
 
 def render_note(bill, rank, count) -> bytes:
@@ -131,7 +137,7 @@ def render_note(bill, rank, count) -> bytes:
         )
         for line in bill.lines.all()
     ]
-    story += [_rule(), _table(rows), *_discounted(bill, "Sous-total", "Remise")]
+    story += [_rule(), _table(rows), *_discounted(bill, "Sous-total", "Remise", "Fidélité")]
     story += [
         _rule(),
         _table([("<b>Total</b>", _amount(bill.total, bill.currency))], bold_last=True),
@@ -233,7 +239,12 @@ def render_ticket(bill, paid: list[dict], *, duplicate: bool) -> bytes:
         )
         for line in invoice.lines.order_by("position")
     ]
-    less = _discounted(bill, both("Sous-total", "Subtotal"), both("Remise", "Discount"))
+    less = _discounted(
+        bill,
+        both("Sous-total", "Subtotal"),
+        both("Remise", "Discount"),
+        both("Fidélité", "Loyalty"),
+    )
     _, taxes = _rows(invoice)
     totals = [(both("Total hors taxe", "Excl. tax"), _amount(invoice.total_ht, currency))]
     totals += [(_plain(name), _amount(amount, currency)) for (name, _, _), amount in taxes.items()]

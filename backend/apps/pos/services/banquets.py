@@ -174,6 +174,7 @@ def charge(bill_id, *, actor, key, accept=False, approver_id=None, agreed_name="
         if order.event_ref is None:
             raise Refused("Choisissez d'abord l'événement servi.", code="EVENEMENT_ABSENT")
         bills.refuse_unsent(order)
+        bills.refuse_loyalty(bill)
         if bill.total <= 0:
             raise Refused(
                 "Cette part est à zéro : rien à mettre au compte de l'événement.",

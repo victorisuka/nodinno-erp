@@ -42,6 +42,9 @@ LINE_FIELDS = (
     "family",
 )
 DISCOUNT = "invoice_discount"
+# f(facture numérotée) -> points consommés ; appelée quand la pièce porte une remise de fidélité,
+# dans la transaction de l'émission. Un refus annule tout.
+LOYALTY_HANDLERS = []
 
 
 def _locked(invoice_id, expected_version=None) -> Invoice:
@@ -198,6 +201,7 @@ def create_from_lines(
     receipt_reference="",
     charges_posted=False,
     sales_point="",
+    loyalty_ref="",
 ) -> Invoice:
     """Brouillon depuis des lignes déjà calculées par un module (décision B4).
 
@@ -230,6 +234,7 @@ def create_from_lines(
                 family=raw.get("family", ""),
                 # Déjà déduite du total : elle se lit sur la facture.
                 discount_amount=Decimal(raw.get("discount_amount") or 0),
+                loyalty_amount=Decimal(raw.get("loyalty_amount") or 0),
                 total_ht=line_ht,
                 total_tax=line_total - line_ht,
                 total=line_total,
@@ -249,6 +254,7 @@ def create_from_lines(
         invoice.precomputed = True
         invoice.receipt_reference = receipt_reference
         invoice.charges_posted, invoice.sales_point = charges_posted, sales_point
+        invoice.loyalty_ref = loyalty_ref
         invoice.total_ht, invoice.total, invoice.total_tax = total_ht, total, total - total_ht
         invoice.save()
     return invoice
@@ -521,6 +527,8 @@ def _finalize(invoice, day, entity, backdate_reason="") -> Invoice:
         if certification.enabled()
         else Invoice.Certification.NOT_REQUIRED
     )
+    if invoice.loyalty_ref:
+        invoice.loyalty_points = sum(consume(invoice) for consume in LOYALTY_HANDLERS)
     invoice.status = Status.ISSUED
     invoice.pdf_status = Invoice.PdfStatus.PENDING
     invoice.version += 1
@@ -686,11 +694,12 @@ CREDITABLE = (Status.ISSUED, Status.PARTIALLY_PAID, Status.PAID)
 def _credited_so_far(line):
     """Quantité, montants et taxes déjà crédités sur une ligne d'origine."""
     rows = InvoiceLine.objects.filter(original_line=line).exclude(invoice__status=Status.DRAFT)
-    done = {"quantity": Decimal(0), "total_ht": Decimal(0), "total": Decimal(0), "taxes": {}}
+    done = dict.fromkeys(("quantity", "total_ht", "total", "loyalty"), Decimal(0)) | {"taxes": {}}
     for row in rows.prefetch_related("taxes"):
         done["quantity"] += row.quantity
         done["total_ht"] += row.total_ht
         done["total"] += row.total
+        done["loyalty"] += row.loyalty_amount
         for tax in row.taxes.all():
             done["taxes"][tax.tax_code] = done["taxes"].get(tax.tax_code, Decimal(0)) + tax.amount
     return done
@@ -767,6 +776,7 @@ def credit(invoice_id, *, reason, lines=None) -> Invoice:
                 unit_price=line.unit_price,
                 discount_percent=line.discount_percent,
                 discount_amount=money.quantize(line.discount_amount * ratio, code),
+                loyalty_amount=part(line.loyalty_amount, done["loyalty"]),
                 family=line.family,
                 total_ht=part(line.total_ht, done["total_ht"]),
                 total=part(line.total, done["total"]),

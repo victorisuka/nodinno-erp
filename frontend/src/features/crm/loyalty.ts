@@ -24,7 +24,7 @@ export const percent = (value: string) => `${Number(value).toLocaleString('fr-FR
 /** « 1,25 » : sans les zéros de la base. */
 export const figure = (value: string) => Number(value).toLocaleString('fr-FR', { maximumFractionDigits: 4 })
 
-export const emptyLevel = (): Level => ({ key: '', name: { fr: '', en: '' }, nights: null, points: null, multiplier: '', benefits: { fr: [], en: [] } })
+export const emptyLevel = (): Level => ({ key: '', name: { fr: '', en: '' }, nights: null, points: null, multiplier: '', benefits: { fr: [], en: [] }, upgrade: false })
 
 /** Un nombre entier saisi, ou rien. */
 export const whole = (text: string) => (/^\d+$/.test(text) ? Number(text) : null)

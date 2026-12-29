@@ -14,6 +14,7 @@ from apps.pos.models import Bill, BillLine, LineDiscount
 from apps.pos.services import bills, discounts, orders, reports
 from apps.socle import pdf as socle_pdf
 from apps.socle.services import cash, customers
+from apps.socle.services.taxes import reduced
 
 from .test_bills import ask, boss, pay, served, setting, till, total  # noqa: F401 (fixture)
 from .test_orders import add, alpha, begin, waiter  # noqa: F401 (fixture)
@@ -304,7 +305,7 @@ def test_a_fixed_tax_does_not_follow_the_discount(till):  # noqa: F811
     ]
 
     def taxes(before, after):
-        done = discounts._reduced_taxes(rows, D(before), D(after), "USD")
+        done = reduced(rows, D(before), D(after), "USD")
         return [row["amount"] for row in done], [row["full"] for row in done]
 
     assert taxes(12, 6) == (["0.77", "0.40"], ["1.60", "0.40"])

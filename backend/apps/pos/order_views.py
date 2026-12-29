@@ -387,6 +387,10 @@ class OrderBillSerializer(serializers.ModelSerializer):
     room = serializers.SerializerMethodField()
     # Événement au compte duquel elle est portée.
     event_number = serializers.SerializerMethodField()
+    # Le membre dont les points servent ; vide sans remise de fidélité.
+    loyalty_member = serializers.SerializerMethodField()
+    loyalty_points = serializers.IntegerField()
+    loyalty_discount = serializers.DecimalField(max_digits=18, decimal_places=4)
 
     class Meta:
         model = Bill
@@ -400,6 +404,9 @@ class OrderBillSerializer(serializers.ModelSerializer):
             "discount",
             "discount_percent",
             "discount_reason",
+            "loyalty_points",
+            "loyalty_discount",
+            "loyalty_member",
             "status",
             "invoice_number",
             "left_due",
@@ -407,6 +414,9 @@ class OrderBillSerializer(serializers.ModelSerializer):
             "event_number",
             "lines",
         ]
+
+    def get_loyalty_member(self, bill) -> str:
+        return bill.customer.display_name if bill.loyalty_ref and bill.customer_id else ""
 
     def get_event_number(self, bill) -> str | None:
         return next((row.event_number for row in bill.event_charges.all()), None)

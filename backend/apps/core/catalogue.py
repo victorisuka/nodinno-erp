@@ -466,9 +466,12 @@ _DIRECTOR = [
     "customer_profile.view_summary",
     "loyalty_account.view",
     "loyalty_account.create",
+    "loyalty_account.redeem",
     "loyalty_account.adjust",
     "loyalty_account.approve",
     "loyalty_program.manage",
+    "loyalty_value.view",
+    "crm_report.view",
     "customer_profile.view",
     "customer_profile.view_amounts",
     "customer_profile.export",
@@ -510,6 +513,7 @@ _ACCOUNTANT = [
     "report.view",
     "pos_report.view",
     "stock_report.view",
+    "loyalty_value.view",
     # Pour associer un article à son fournisseur.
     "stock_item.view",
     "supplier.create",
@@ -622,7 +626,9 @@ _ACCOUNTANT = [
 # approuve ; le Responsable relation client lit et règle.
 # 77 : fidélité. La réception et le chef de salle inscrivent un membre et lisent son compte ;
 # le Responsable relation client ajuste ; le Directeur approuve et règle le programme.
-TEMPLATE_VERSION = 77
+# 78 : la réception, le chef de salle et le Directeur font utiliser les points ; le Directeur lit
+# les rapports clients et, avec le Comptable, la valeur des points non utilisés.
+TEMPLATE_VERSION = 78
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -665,6 +671,7 @@ TEMPLATES = {
             "customer_profile.view_summary",
             "loyalty_account.view",
             "loyalty_account.create",
+            "loyalty_account.redeem",
             "customer_preference.edit",
             "customer_note.create",
             "contact_consent.create",
@@ -807,6 +814,7 @@ TEMPLATES = {
             "customer_profile.view_summary",
             "loyalty_account.view",
             "loyalty_account.create",
+            "loyalty_account.redeem",
             "customer_preference.edit",
             "customer_note.create",
             "contact_consent.create",

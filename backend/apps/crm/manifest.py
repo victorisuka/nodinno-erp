@@ -7,7 +7,8 @@ CRM-L3 : les préférences, les remarques, l'anniversaire et les demandes du cli
 Lot CRM-L4 : les réclamations et le tableau de bord. Lot CRM-L5 : les segments de clients. Lot
 CRM-L6 : les modèles de messages, les campagnes par e-mail et leurs bilans. Lot CRM-L7 : les
 SMS, les messages automatiques, les questionnaires et les avis. Lot CRM-L8 : la fidélité, ses
-comptes, ses gains et ses niveaux.
+comptes, ses gains et ses niveaux. Lot CRM-L9 : l'utilisation des points, leur valeur et les
+rapports.
 """
 
 from decimal import Decimal
@@ -64,11 +65,11 @@ def initialise(establishment_id) -> None:
 
 def blockers(establishment_id) -> list[str]:
     """RG-MOD-04 : une réclamation ouverte ou une campagne en route empêche de désactiver (10.2)."""
-    from .services import campaigns, complaints, loyalty_program
+    from .services import campaigns, complaints, loyalty_program, redemption
 
     return [
         reason
-        for service in (complaints, campaigns, loyalty_program)
+        for service in (complaints, campaigns, loyalty_program, redemption)
         for reason in service.pending(establishment_id)
     ]
 
@@ -116,7 +117,7 @@ def _count(code, label, default, maximum, levels, low=1) -> Setting:
 MANIFEST = Manifest(
     code=CRM,
     name="Relation client",
-    version="0.8.0",
+    version="0.9.0",
     optional=("pms", "pos", "events", "maintenance"),
     permissions=(
         *declare(
@@ -144,11 +145,13 @@ MANIFEST = Manifest(
             CRM,
             ESTABLISHMENT,
             "loyalty_account",
-            "view create adjust approve",
+            "view create adjust approve redeem",
             ("adjust",),
             ("approve",),
         ),
         *declare(CRM, ESTABLISHMENT, "loyalty_program", "manage", ("manage",)),
+        *declare(CRM, ESTABLISHMENT, "loyalty_value", "view"),
+        *declare(CRM, ESTABLISHMENT, "crm_report", "view"),
         *declare(CRM, ESTABLISHMENT, "crm_config", "manage"),
     ),
     menus=(
@@ -164,6 +167,8 @@ MANIFEST = Manifest(
         Menu("menu.crm.program", "/programme-fidelite", "loyalty_program.manage", 54),
         Menu("menu.crm.consents", "/accords", "contact_consent.view", 55),
         Menu("menu.crm.requests", "/demandes-donnees", "customer_profile.export", 56),
+        Menu("menu.crm.reports", "/rapports-crm", "crm_report.view", 57),
+        Menu("menu.crm.value", "/valeur-points", "loyalty_value.view", 58),
         Menu("menu.crm.config", "/reglages-crm", "crm_config.manage", 64),
     ),
     sequences=(SequenceType("complaint", CRM, "sequences.complaint", "REC-{ETB}-{YYYY}-{N}", 5),),
@@ -207,6 +212,10 @@ MANIFEST = Manifest(
             Subscription(event, "crm.loyalty", f"apps.crm.services.earnings:{reader}")
             for reader, events in EARN.items()
             for event in events
+        ),
+        # Un avoir rend les points de la remise qu'il annule.
+        Subscription(
+            "credit_note.issued", "crm.redemption", "apps.crm.services.redemption:on_credit"
         ),
         Subscription(
             "maintenance.request_resolved",

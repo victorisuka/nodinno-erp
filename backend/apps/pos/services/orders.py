@@ -111,8 +111,18 @@ def changed(order) -> Order:
 
 def amended(order) -> Order:
     """Ce qui est à payer a changé : la note déjà demandée ne vaut plus rien (6.1)."""
-    order.bills.filter(status=Bill.Status.OPEN).update(status=Bill.Status.CANCELLED)
+    void_bills(order)
     return changed(order)
+
+
+def void_bills(order) -> None:
+    """Les parts à payer s'annulent ; les points qu'elles réservaient se libèrent."""
+    from . import loyalty
+
+    rows = order.bills.filter(status=Bill.Status.OPEN)
+    refs = list(rows.exclude(loyalty_ref="").values_list("loyalty_ref", flat=True))
+    rows.update(status=Bill.Status.CANCELLED)
+    loyalty.dropped(refs)
 
 
 def settled_quantities(order) -> dict:

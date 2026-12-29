@@ -58,6 +58,7 @@ export function LoyaltyDraftForm({ program, draft, onDirty }: { program: Program
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {(['fr', 'en'] as const).map((code) => <Area key={code} label={t(`loyaltyProgram.benefits.${code}`)} rows={3} maxLength={960} value={(level.benefits[code] ?? []).join('\n')} onChange={(text) => setLevel(i, { benefits: { ...level.benefits, [code]: text ? text.split('\n') : [] } })} />)}
           </div>
+          <Tick label={t('loyaltyProgram.upgrade')} checked={!!level.upgrade} onChange={(on) => setLevel(i, { upgrade: on })} />
           {!level.key && <Button onClick={() => set({ levels: data.levels.filter((_, n) => n !== i) })}>{t('loyaltyProgram.removeLevel')}</Button>}
         </fieldset>
       ))}

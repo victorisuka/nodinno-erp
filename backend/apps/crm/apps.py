@@ -7,7 +7,9 @@ class CrmConfig(AppConfig):
 
     def ready(self):
         from apps.pms.services import pre_registration, registration
-        from apps.socle.services import customers
+        from apps.pos.services import loyalty as dining
+        from apps.pos.services import pins
+        from apps.socle.services import customers, invoices
 
         from .services import (
             arrival,
@@ -18,6 +20,7 @@ class CrmConfig(AppConfig):
             history,
             loyalty,
             notes,
+            redemption,
             requests,
             reviews,
             segments,
@@ -52,6 +55,11 @@ class CrmConfig(AppConfig):
             (pre_registration.CONSENT_SOURCES, arrival.Online),
             (registration.CONSENT_SOURCES, arrival.printed),
             (pre_registration.WISH_SOURCES, arrival.Wishes),
+            # Ni le Socle ni le point de vente ne connaissent le programme (8.4).
+            (invoices.LOYALTY_HANDLERS, redemption.consume),
+            (dining.DROPPED, redemption.dropped),
         ):
             if hook not in hooks:
                 hooks.append(hook)
+        # Un serveur identifié par son PIN peut faire utiliser les points, si son rôle le permet.
+        pins.ALLOWED.add(redemption.REDEEM)

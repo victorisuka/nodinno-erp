@@ -42,6 +42,11 @@ def quantize(amount, code: str, *, cash: bool = False) -> Decimal:
     return amount.quantize(Decimal(1).scaleb(-unit.decimals), rounding=mode)
 
 
+def smallest(code: str) -> Decimal:
+    """Le plus petit montant de la devise."""
+    return Decimal(1).scaleb(-currency(code).decimals)
+
+
 def rate(source: str, target: str, at=None) -> Decimal:
     """Dernier taux au plus tard à la date ; à défaut, l'inverse du taux saisi (RG-DEV-02)."""
     source, target = source.upper(), target.upper()

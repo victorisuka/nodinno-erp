@@ -542,6 +542,7 @@ SPECTACULAR_SETTINGS = {
         "ConsentMethodEnum": "apps.crm.models.Method",
         "LoyaltyStatusEnum": "apps.crm.models.LoyaltyAccount.Status",
         "LoyaltyMethodEnum": "apps.crm.services.loyalty.METHODS",
+        "LoyaltyProofEnum": "apps.crm.models.LoyaltyHold.Proof",
         "LinenCauseEnum": "apps.laundry.models.Cause",
         "LinenTargetEnum": "apps.laundry.models.Allotment.Target",
         "LinenMovementKindEnum": "apps.laundry.models.Movement.Kind",

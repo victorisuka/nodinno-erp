@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button } from '@/components/ui'
+import { count } from '@/features/crm/loyalty'
 import { amount } from '@/features/socle/billing'
 import { quantity, unpaid, usePrint, type Part } from './bills'
 import { useOrderAction, type Order } from './orders'
+import { PointsPanel } from '@/features/crm/PointsPanel'
 import { DiscountSheet } from './DiscountSheet'
 import { useAllowed } from './server'
 import { InclusionSheet } from './RoomSheets'
@@ -23,6 +25,7 @@ export function Bills({ order, busy, onPay, onRoom, onEvent }: { order: Order; b
   const [splitting, setSplitting] = useState(false)
   const [including, setIncluding] = useState(false)
   const [reducing, setReducing] = useState<Part | null>(null)
+  const [using, setUsing] = useState<Part | null>(null)
   const ask = useSplit(order)
   const collect = useSplit(order, (now) => {
     const part = now.bills.find((b) => b.status === 'ouverte')
@@ -63,16 +66,18 @@ export function Bills({ order, busy, onPay, onRoom, onEvent }: { order: Order; b
                   {bill.room ? t('pos.room.room', { number: bill.room }) : bill.event_number ? t('pos.event.on', { number: bill.event_number }) : t(bill.status === 'ouverte' ? 'pos.bills.toPay' : bill.left_due ? 'pos.bills.due' : 'pos.bills.settled')}
                 </Badge>
                 {Number(bill.discount) > 0 && <span className="block text-sm text-emerald-900">{t('pos.discount.done', { value: amount(bill.discount, bill.currency), reason: bill.discount_reason })}</span>}
+                {bill.loyalty_points > 0 && <span className="block text-sm text-emerald-900">{t('points.onBill', { value: amount(bill.loyalty_discount, bill.currency), points: count(bill.loyalty_points), member: bill.loyalty_member })}</span>}
               </span>
               <span className="flex flex-wrap gap-2">
-                {bill.status === 'ouverte' && allowed('bill.create') && (Number(bill.total) > 0 || Number(bill.discount) > 0) && (
+                {bill.status === 'ouverte' && !bill.loyalty_points && allowed('bill.create') && (Number(bill.total) > 0 || Number(bill.discount) > 0) && (
                   <Button className="min-h-11" disabled={busy} aria-label={t('pos.discount.part', { rank: bill.rank })} onClick={() => setReducing(bill)}>{t('pos.discount.button')}</Button>
                 )}
+                {bill.status === 'ouverte' && allowed('loyalty_account.redeem') && Number(bill.total) > 0 && <Button className="min-h-11" disabled={busy} aria-label={t('points.part', { rank: bill.rank })} onClick={() => setUsing(bill)}>{t('points.button')}</Button>}
                 {bill.status === 'ouverte'
                   ? <Button className="min-h-11" disabled={print.isPending} aria-label={t('pos.bills.notePart', { rank: bill.rank })} onClick={() => print.mutate({ id: bill.id, document: 'note' })}>{t('pos.bills.note')}</Button>
                   : (bill.invoice_number || bill.room || bill.event_number) && <Button className="min-h-11" disabled={print.isPending} onClick={() => print.mutate({ id: bill.id, document: 'ticket' })}>{t(bill.room || bill.event_number ? 'pos.room.slip' : 'pos.bills.ticket')}</Button>}
-                {bill.status === 'ouverte' && rooms && Number(bill.total) > 0 && <Button className="min-h-11" disabled={busy} aria-label={t('pos.room.part', { rank: bill.rank })} onClick={() => onRoom(bill)}>{t('pos.room.button')}</Button>}
-                {bill.status === 'ouverte' && event && Number(bill.total) > 0 && <Button className="min-h-11" disabled={busy} aria-label={t('pos.event.part', { rank: bill.rank })} onClick={() => onEvent(bill)}>{t('pos.event.button')}</Button>}
+                {bill.status === 'ouverte' && rooms && !bill.loyalty_points && Number(bill.total) > 0 && <Button className="min-h-11" disabled={busy} aria-label={t('pos.room.part', { rank: bill.rank })} onClick={() => onRoom(bill)}>{t('pos.room.button')}</Button>}
+                {bill.status === 'ouverte' && event && !bill.loyalty_points && Number(bill.total) > 0 && <Button className="min-h-11" disabled={busy} aria-label={t('pos.event.part', { rank: bill.rank })} onClick={() => onEvent(bill)}>{t('pos.event.button')}</Button>}
                 {bill.status === 'ouverte' && settles && (
                   <Button variant="primary" className="min-h-11" disabled={busy} aria-label={t('pos.bills.collectPart', { rank: bill.rank })} onClick={() => onPay(bill)}>{t('pos.bills.payTitle')}</Button>
                 )}
@@ -98,6 +103,7 @@ export function Bills({ order, busy, onPay, onRoom, onEvent }: { order: Order; b
         </div>
       )}
       {reducing && <DiscountSheet order={order} part={reducing} onClose={() => setReducing(null)} />}
+      {using && <Sheet title={t('points.title')} onClose={() => setUsing(null)}><PointsPanel context="addition" target={using.id} onDone={() => setUsing(null)} /></Sheet>}
       {including && <InclusionSheet order={order} onClose={() => setIncluding(false)} />}
       {splitting && <SplitSheet order={order} onClose={() => setSplitting(false)} />}
     </section>

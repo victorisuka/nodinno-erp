@@ -15,6 +15,7 @@ import { ConsentPanel } from '@/features/crm/ConsentPanel'
 import { CampaignOffer } from '@/features/crm/CampaignOffer'
 import { GuestSummary } from '@/features/crm/GuestSummary'
 import { LoyaltyCard } from '@/features/crm/LoyaltyCard'
+import { UpgradeHint } from '@/features/crm/UpgradeHint'
 import { KnowledgePanel } from '@/features/crm/KnowledgePanel'
 import { HealthNotes } from './HealthNotes'
 import { LostItemsReminder, PreRegistrationPanel, WatchPanel } from './GuestPanels'
@@ -328,6 +329,7 @@ export function ReservationPage() {
               {r.agent_name && ` · ${t('booking.agent')} : ${r.agent_name}`}
             </p>
             <GuestSummary customerId={r.customer_id} use="chambre" start={r.arrival} end={r.departure} />
+            <UpgradeHint reservationId={r.id} />
             <p>{t('booking.stay', { arrival: r.arrival, departure: r.departure, count: r.nights_count })}</p>
             <p>
               {r.room_type_code} · {r.plan_code} · {t('booking.persons', { adults: r.adults, children: r.children_ages.length })}

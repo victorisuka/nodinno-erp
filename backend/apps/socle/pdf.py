@@ -249,6 +249,14 @@ def render_invoice(invoice, template: dict, *, logo=None, sample: bool = False) 
         )
     )
     story.append(table)
+    if invoice.loyalty_points:
+        less = sum((line.loyalty_amount for line in invoice.lines.all()), Decimal(0))
+        shown, points = _amount(less, currency), invoice.loyalty_points
+        said = both(
+            f"Dont remise de fidélité, taxes comprises : {shown} ({points} points)",
+            f"Including loyalty discount, tax included: {shown} ({points} points)",
+        )
+        story += [Spacer(1, 2 * mm), Paragraph(said, small)]
     story.append(Spacer(1, 4 * mm))
 
     summary = [[both("Total hors taxe", "Excl. tax"), _amount(invoice.total_ht, currency)]]

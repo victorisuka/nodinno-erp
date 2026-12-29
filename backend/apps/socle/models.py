@@ -399,6 +399,9 @@ class Invoice(TenantModel):
     charges_posted = models.BooleanField(default=False, db_default=False)
     # Point de vente, pour regrouper les ventes de passage du jour.
     sales_point = models.CharField(max_length=100, blank=True, default="", db_default="")
+    # Remise de fidélité : la réservation de points qu'elle consomme, et leur nombre (CRM, 8.4).
+    loyalty_ref = models.CharField(max_length=36, blank=True, default="", db_default="")
+    loyalty_points = models.PositiveIntegerField(default=0, db_default=0)
     original_invoice = models.ForeignKey(
         "self", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
@@ -462,6 +465,8 @@ class InvoiceLine(TenantModel):
     unit_price = models.DecimalField(max_digits=18, decimal_places=4)
     discount_percent = models.DecimalField(max_digits=7, decimal_places=4, default=0)
     discount_amount = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    # Ce que la fidélité a pris sur la ligne, taxes comprises : un avoir en rend les points.
+    loyalty_amount = models.DecimalField(max_digits=18, decimal_places=4, default=0, db_default=0)
     family = models.CharField(max_length=40, blank=True)
     total_ht = models.DecimalField(max_digits=20, decimal_places=4, default=0)
     total_tax = models.DecimalField(max_digits=20, decimal_places=4, default=0)

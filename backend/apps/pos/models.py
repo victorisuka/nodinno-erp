@@ -996,6 +996,11 @@ class Bill(TenantModel):
     discount_approved_by = models.ForeignKey(
         "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
+    # Remise de fidélité, taxes comprises, déjà déduite elle aussi (CRM, 8.4). `customer` est alors
+    # le membre, avant même le règlement.
+    loyalty_ref = models.CharField(max_length=36, blank=True, default="", db_default="")
+    loyalty_points = models.PositiveIntegerField(default=0, db_default=0)
+    loyalty_discount = models.DecimalField(max_digits=18, decimal_places=4, default=0, db_default=0)
     status = models.CharField(max_length=20, choices=Status, default=Status.OPEN)
     created_by = models.ForeignKey("core.User", on_delete=models.PROTECT, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -1034,6 +1039,12 @@ class Bill(TenantModel):
                 name="pos_bill_discount",
             ),
             models.UniqueConstraint(fields=["organisation", "order", "part"], name="pos_bill_part"),
+            # Une réservation de points ne sert que sur une part.
+            models.UniqueConstraint(
+                fields=["organisation", "loyalty_ref"],
+                condition=~models.Q(loyalty_ref="") & models.Q(status__in=["ouverte", "reglee"]),
+                name="pos_bill_loyalty",
+            ),
             models.UniqueConstraint(
                 fields=["organisation", "idempotency_key"],
                 condition=~models.Q(idempotency_key=""),
@@ -1079,8 +1090,9 @@ class BillLine(TenantModel):
     # [{"code", "name", "kind", "mode", "rate", "amount"}], comme sur la facture. Avec une remise
     # sur la part, "full" garde la taxe d'avant : le reste de la ligne n'en dépend pas.
     taxes = models.JSONField(default=list, blank=True)
-    # Sa part de la remise faite sur l'addition, taxes comprises.
+    # Sa part des remises faites sur l'addition, taxes comprises ; `loyalty`, dont fidélité.
     discount = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    loyalty = models.DecimalField(max_digits=18, decimal_places=4, default=0, db_default=0)
     # Toute remise, hors taxe, à montrer sur la facture : quantité × prix - remise = total.
     discount_ht = models.DecimalField(max_digits=18, decimal_places=4, default=0)
 

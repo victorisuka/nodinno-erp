@@ -548,6 +548,36 @@ def _member(tenant):
         return [account.pk]
 
 
+def _folio_of_member(tenant):
+    """Le folio ouvert d'un membre : ses points peuvent y servir."""
+    _member(tenant)
+    return [_stay(tenant)[0].pk]
+
+
+def _hold(tenant):
+    """Des points réservés sur une note en cours."""
+    import datetime
+
+    from apps.crm.models import LoyaltyHold
+    from apps.crm.services import loyalty_program as programs
+
+    [account] = _member(tenant)
+    [folio] = _folio_of_member(tenant)
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        row = LoyaltyHold.objects.create(
+            account_id=account,
+            establishment=tenant.establishment,
+            context="folio",
+            context_ref=folio,
+            points=10,
+            amount="0.50",
+            currency="USD",
+            rule=programs.last(),
+            expires_at=timezone.now() + datetime.timedelta(minutes=10),
+        )
+        return [row.pk]
+
+
 def _letter(kind="brouillon"):
     """Argument d'une route des campagnes : modèle, image ou campagne dans un état donné."""
 
@@ -2502,6 +2532,24 @@ CLIENT_ROUTES = {
     "crm-loyalty-staff": (_member, {"post": {"version": 1, "user_id": None}}),
     "crm-loyalty-colleagues": (None, {"get": None}),
     "crm-loyalty-customer": ("customer", {"get": None}),
+    "crm-loyalty-holds": (
+        None,
+        {
+            "get": None,
+            "post": {
+                "account_id": str(uuid4()),
+                "context": "folio",
+                "ref": str(uuid4()),
+                "points": 1,
+            },
+        },
+    ),
+    "crm-loyalty-hold-code": (_hold, {"post": {}}),
+    "crm-loyalty-hold-confirm": (_hold, {"post": {"proof": "piece_identite"}}),
+    "crm-loyalty-hold-release": (_hold, {"post": {}}),
+    "crm-loyalty-upgrades": (RESERVATION, {"get": None}),
+    "crm-loyalty-values": (None, {"get": None}),
+    "crm-reports": (None, {"get": None}),
     "crm-survey-list": (None, {"get": None, "post": {**SURVEY, "variant": "repas"}}),
     "crm-survey": (_opinion("brouillon"), {"get": None, "put": {**SURVEY, "version": 1}}),
     "crm-survey-activate": (_opinion("brouillon"), {"post": {"version": 1}}),
@@ -3672,6 +3720,7 @@ CLIENT_ROUTES = {
 }
 # Filtre obligatoire en lecture : l'objet d'une autre organisation y est introuvable aussi.
 FILTERS = {
+    "crm-loyalty-holds": ("ref", _folio_of_member),
     "hr-schedule-list": ("department", _staff("department")),
     "hr-need-proposal-list": ("department", _staff("department")),
     "hr-own-swap-options": ("shift", _staff("offer")),
@@ -3682,6 +3731,8 @@ FILTERS = {
 }
 # Filtres obligatoires sans objet propre à l'organisation.
 QUERIES = {
+    "crm-loyalty-holds": {"context": "folio"},
+    "crm-reports": {"first": "2026-01-01", "last": "2026-01-31"},
     "hr-employee-departure": {
         "day": "2026-01-05",
         "reason": "demission",

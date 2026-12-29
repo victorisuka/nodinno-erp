@@ -221,8 +221,8 @@ function sendAway(id: string, courses: string[] | undefined, operation: string, 
 
 /** Ce qui reste à payer ; null si cette addition ne se règle pas sans réseau. */
 export function due(order: Order): number | null {
-  if (!order.prices_include_tax || order.bills.some((b) => b.status === 'ouverte' && Number(b.discount) > 0)) return null
-  const paid = order.bills.filter((b) => b.status !== 'ouverte').reduce((sum, b) => sum + units(b.total) + units(b.discount ?? '0'), 0)
+  if (!order.prices_include_tax || order.bills.some((b) => b.status === 'ouverte' && (Number(b.discount) > 0 || b.loyalty_points > 0))) return null
+  const paid = order.bills.filter((b) => b.status !== 'ouverte').reduce((sum, b) => sum + units(b.total) + units(b.discount ?? '0') + units(b.loyalty_discount ?? '0'), 0)
   return (units(order.total) - paid) / 10_000
 }
 

@@ -12520,6 +12520,206 @@ paths:
               schema:
                 $ref: '#/components/schemas/LoyaltyCustomer'
           description: ''
+  /api/v1/crm/loyalty/holds:
+    get:
+      operationId: crm_loyalty_holds_retrieve
+      description: Ce que cette addition ou ce folio permet, et la remise déjà inscrite.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: context
+        schema:
+          enum:
+          - addition
+          - folio
+          type: string
+          minLength: 1
+        description: |-
+          * `addition` - Bill
+          * `folio` - Folio
+        required: true
+      - in: query
+        name: ref
+        schema:
+          type: string
+          format: uuid
+        description: La part à payer ou le folio.
+        required: true
+      - in: query
+        name: search
+        schema:
+          type: string
+          default: ''
+          maxLength: 100
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyOffer'
+          description: ''
+    post:
+      operationId: crm_loyalty_holds_create
+      description: Au restaurant, la personne peut s'être identifiée par son PIN sur
+        un terminal (POS, 8.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoyaltyHoldInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoyaltyHoldInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoyaltyHoldInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyHold'
+          description: ''
+  /api/v1/crm/loyalty/holds/{id}/code:
+    post:
+      operationId: crm_loyalty_holds_code_create
+      description: Au restaurant, la personne peut s'être identifiée par son PIN sur
+        un terminal (POS, 8.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyCode'
+          description: ''
+  /api/v1/crm/loyalty/holds/{id}/confirm:
+    post:
+      operationId: crm_loyalty_holds_confirm_create
+      description: Au restaurant, la personne peut s'être identifiée par son PIN sur
+        un terminal (POS, 8.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoyaltyProofInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoyaltyProofInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoyaltyProofInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyHold'
+          description: ''
+  /api/v1/crm/loyalty/holds/{id}/release:
+    post:
+      operationId: crm_loyalty_holds_release_create
+      description: Au restaurant, la personne peut s'être identifiée par son PIN sur
+        un terminal (POS, 8.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyHold'
+          description: ''
   /api/v1/crm/loyalty/program:
     get:
       operationId: crm_loyalty_program_retrieve
@@ -12806,6 +13006,71 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LoyaltySimulation'
+          description: ''
+  /api/v1/crm/loyalty/upgrades/{id}:
+    get:
+      operationId: crm_loyalty_upgrades_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyUpgrade'
+          description: ''
+  /api/v1/crm/loyalty/values:
+    get:
+      operationId: crm_loyalty_values_retrieve
+      description: 'Points promis aux membres du groupe : chaque mois fini, et aujourd''hui.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyValues'
           description: ''
   /api/v1/crm/mail-images:
     post:
@@ -14704,6 +14969,51 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/crm/reports:
+    get:
+      operationId: crm_reports_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: first
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: query
+        name: last
+        schema:
+          type: string
+          format: date
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrmReport'
+          description: ''
   /api/v1/crm/reviews:
     get:
       operationId: crm_reviews_list
@@ -67706,6 +68016,7 @@ components:
       - correction
       - pos
       - blanchisserie
+      - fidelite
       type: string
       description: |-
         * `nuit` - Night
@@ -67714,6 +68025,7 @@ components:
         * `correction` - Correction
         * `pos` - Pos
         * `blanchisserie` - Laundry
+        * `fidelite` - Loyalty
     ChargeToEventInput:
       type: object
       properties:
@@ -70265,6 +70577,14 @@ components:
       - menus
       - permissions
       - support
+    ContextEnum:
+      enum:
+      - addition
+      - folio
+      type: string
+      description: |-
+        * `addition` - Bill
+        * `folio` - Folio
     Continuity:
       type: object
       properties:
@@ -71099,6 +71419,146 @@ components:
       - name
       - supplier_id
       - third_party_id
+    CrmAgreements:
+      type: object
+      properties:
+        guests:
+          type: integer
+        channels:
+          type: array
+          items:
+            $ref: '#/components/schemas/CrmChannelShare'
+        teams:
+          type: array
+          items:
+            $ref: '#/components/schemas/CrmTeamShare'
+      required:
+      - channels
+      - guests
+      - teams
+    CrmArrival:
+      type: object
+      properties:
+        month:
+          type: string
+          format: date
+        source:
+          type: string
+        first:
+          type: integer
+        again:
+          type: integer
+      required:
+      - again
+      - first
+      - month
+      - source
+    CrmCampaignCost:
+      type: object
+      properties:
+        parts:
+          type: integer
+        cost:
+          type: string
+          nullable: true
+        currency:
+          type: string
+      required:
+      - cost
+      - currency
+      - parts
+    CrmCampaignLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        channel:
+          $ref: '#/components/schemas/ConsentChannelEnum'
+        delivered:
+          type: integer
+        clicks:
+          type: integer
+        withdrawals:
+          type: integer
+        bookings:
+          type: integer
+        sms:
+          allOf:
+          - $ref: '#/components/schemas/CrmCampaignCost'
+          nullable: true
+      required:
+      - bookings
+      - channel
+      - clicks
+      - delivered
+      - id
+      - name
+      - sms
+      - withdrawals
+    CrmCategoryCount:
+      type: object
+      properties:
+        category:
+          oneOf:
+          - $ref: '#/components/schemas/ComplaintCategoryEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        count:
+          type: integer
+      required:
+      - category
+      - count
+    CrmChannelShare:
+      type: object
+      properties:
+        channel:
+          $ref: '#/components/schemas/ConsentChannelEnum'
+        count:
+          type: integer
+        percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,1})?$
+          nullable: true
+      required:
+      - channel
+      - count
+      - percent
+    CrmComplaintFigures:
+      type: object
+      properties:
+        count:
+          type: integer
+        stays:
+          type: integer
+        per_100_stays:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,1})?$
+          nullable: true
+        judged:
+          type: integer
+        in_time:
+          type: integer
+        percent_in_time:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,1})?$
+          nullable: true
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/CrmCategoryCount'
+      required:
+      - categories
+      - count
+      - in_time
+      - judged
+      - per_100_stays
+      - percent_in_time
+      - stays
     CrmDashboard:
       type: object
       properties:
@@ -71145,6 +71605,196 @@ components:
       required:
       - id
       - name
+    CrmGestureFigures:
+      type: object
+      properties:
+        category:
+          oneOf:
+          - $ref: '#/components/schemas/ComplaintCategoryEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        count:
+          type: integer
+        currency:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+      required:
+      - amount
+      - category
+      - count
+      - currency
+    CrmLoyaltyFigures:
+      type: object
+      properties:
+        members:
+          type: integer
+          description: Comptes actifs du groupe.
+        joined:
+          type: integer
+          description: Adhésions ici, pendant la période.
+        earned:
+          type: integer
+          description: Ici, reprises déduites.
+        used:
+          type: integer
+          description: Ici, points rendus déduits.
+        expired:
+          type: integer
+          description: Dans tout le groupe.
+        left:
+          allOf:
+          - $ref: '#/components/schemas/LoyaltyValue'
+          nullable: true
+      required:
+      - earned
+      - expired
+      - joined
+      - left
+      - members
+      - used
+    CrmRegained:
+      type: object
+      properties:
+        guests:
+          type: integer
+        regained:
+          type: integer
+        percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,1})?$
+          nullable: true
+      required:
+      - guests
+      - percent
+      - regained
+    CrmReport:
+      type: object
+      properties:
+        first:
+          type: string
+          format: date
+        last:
+          type: string
+          format: date
+        returning:
+          allOf:
+          - $ref: '#/components/schemas/CrmReturning'
+          description: Sur les douze mois qui finissent ce jour-là.
+        arrivals:
+          type: array
+          items:
+            $ref: '#/components/schemas/CrmArrival'
+        regained:
+          $ref: '#/components/schemas/CrmRegained'
+        agreements:
+          $ref: '#/components/schemas/CrmAgreements'
+        campaigns:
+          type: array
+          items:
+            $ref: '#/components/schemas/CrmCampaignLine'
+        loyalty:
+          allOf:
+          - $ref: '#/components/schemas/CrmLoyaltyFigures'
+          nullable: true
+        complaints:
+          $ref: '#/components/schemas/CrmComplaintFigures'
+        gestures:
+          type: array
+          items:
+            $ref: '#/components/schemas/CrmGestureFigures'
+        satisfaction:
+          $ref: '#/components/schemas/CrmSatisfaction'
+      required:
+      - agreements
+      - arrivals
+      - campaigns
+      - complaints
+      - first
+      - gestures
+      - last
+      - loyalty
+      - regained
+      - returning
+      - satisfaction
+    CrmReturning:
+      type: object
+      properties:
+        guests:
+          type: integer
+        returning:
+          type: integer
+        percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,1})?$
+          nullable: true
+      required:
+      - guests
+      - percent
+      - returning
+    CrmSatisfaction:
+      type: object
+      properties:
+        count:
+          type: integer
+        weak:
+          type: boolean
+          description: Trop peu de réponses pour conclure.
+        score:
+          type: integer
+          nullable: true
+        themes:
+          type: array
+          items:
+            $ref: '#/components/schemas/CrmThemeFigures'
+        months:
+          type: array
+          items:
+            $ref: '#/components/schemas/CrmScoreMonth'
+      required:
+      - count
+      - months
+      - score
+      - themes
+      - weak
+    CrmScoreMonth:
+      type: object
+      properties:
+        month:
+          type: string
+          format: date
+        count:
+          type: integer
+        score:
+          type: integer
+          nullable: true
+      required:
+      - count
+      - month
+      - score
+    CrmTeamShare:
+      type: object
+      properties:
+        team:
+          type: string
+          description: Un rôle, jamais une personne.
+        asked:
+          type: integer
+        agreed:
+          type: integer
+        percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,1})?$
+          nullable: true
+      required:
+      - agreed
+      - asked
+      - percent
+      - team
     CrmTexts:
       type: object
       properties:
@@ -71160,6 +71810,21 @@ components:
       required:
       - entities
       - texts
+    CrmThemeFigures:
+      type: object
+      properties:
+        label:
+          type: string
+        average:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,1})?$
+        count:
+          type: integer
+      required:
+      - average
+      - count
+      - label
     Currency:
       type: object
       properties:
@@ -87346,6 +88011,9 @@ components:
         joined_on:
           type: string
           format: date
+        reserved:
+          type: integer
+          description: Points réservés sur une note en cours.
         version:
           type: integer
         establishment:
@@ -87413,6 +88081,7 @@ components:
       - nights_year
       - number
       - points_year
+      - reserved
       - staff
       - staff_id
       - status
@@ -87493,6 +88162,13 @@ components:
       required:
       - code
       - name
+    LoyaltyCode:
+      type: object
+      properties:
+        way:
+          $ref: '#/components/schemas/CampaignChannelEnum'
+      required:
+      - way
     LoyaltyColleague:
       type: object
       properties:
@@ -87621,6 +88297,94 @@ components:
           description: 'Vide : le programme continue.'
       required:
       - ends_on
+    LoyaltyHold:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        context:
+          $ref: '#/components/schemas/ContextEnum'
+        context_ref:
+          type: string
+          format: uuid
+        points:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          maxLength: 3
+        status:
+          $ref: '#/components/schemas/LoyaltyHoldStatusEnum'
+        member:
+          type: string
+          description: Un serveur voit le nom, rien d'autre (14.1).
+          readOnly: true
+        confirmed:
+          type: boolean
+          readOnly: true
+        proof:
+          oneOf:
+          - $ref: '#/components/schemas/LoyaltyProofEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        sends_code:
+          type: boolean
+          readOnly: true
+          description: Un code peut partir vers ce membre.
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - amount
+      - confirmed
+      - context
+      - context_ref
+      - currency
+      - expires_at
+      - id
+      - member
+      - points
+      - proof
+      - sends_code
+      - status
+    LoyaltyHoldInput:
+      type: object
+      properties:
+        account_id:
+          type: string
+          format: uuid
+        context:
+          $ref: '#/components/schemas/ContextEnum'
+        ref:
+          type: string
+          format: uuid
+        points:
+          type: integer
+          maximum: 1000000
+          minimum: 1
+      required:
+      - account_id
+      - context
+      - points
+      - ref
+    LoyaltyHoldStatusEnum:
+      enum:
+      - reservee
+      - consommee
+      - liberee
+      - expiree
+      type: string
+      description: |-
+        * `reservee` - Held
+        * `consommee` - Used
+        * `liberee` - Released
+        * `expiree` - Expired
     LoyaltyHouse:
       type: object
       properties:
@@ -87692,6 +88456,10 @@ components:
           pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
         benefits:
           $ref: '#/components/schemas/LoyaltyBenefits'
+        upgrade:
+          type: boolean
+          default: false
+          description: Surclassement quand une chambre reste libre.
       required:
       - benefits
       - multiplier
@@ -87708,6 +88476,33 @@ components:
         * `tablette` - tablette
         * `papier` - papier
         * `telephone` - telephone
+    LoyaltyMonth:
+      type: object
+      properties:
+        points:
+          type: integer
+        accounts:
+          type: integer
+        point_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,4})?$
+        currency:
+          type: string
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        month:
+          type: string
+          format: date
+      required:
+      - accounts
+      - currency
+      - month
+      - point_value
+      - points
+      - value
     LoyaltyMovement:
       type: object
       properties:
@@ -87743,6 +88538,8 @@ components:
       - ajustement
       - expiration
       - cloture
+      - utilisation
+      - restitution
       - refus
       type: string
       description: |-
@@ -87751,6 +88548,8 @@ components:
         * `ajustement` - Adjusted
         * `expiration` - Expired
         * `cloture` - Closed
+        * `utilisation` - Used
+        * `restitution` - Returned
         * `refus` - Refused
     LoyaltyNext:
       type: object
@@ -87767,6 +88566,75 @@ components:
       - name
       - nights
       - points
+    LoyaltyOffer:
+      type: object
+      properties:
+        currency:
+          type: string
+        payable:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        fixed_customer:
+          type: boolean
+          description: Le payeur est déjà connu.
+        hold:
+          allOf:
+          - $ref: '#/components/schemas/LoyaltyHold'
+          nullable: true
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoyaltyOfferMember'
+      required:
+      - currency
+      - fixed_customer
+      - hold
+      - members
+      - payable
+    LoyaltyOfferMember:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        customer:
+          type: string
+        level:
+          type: string
+        available:
+          type: integer
+        most:
+          type: integer
+          description: Le plus de points utilisables ici.
+        worth:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          description: La remise que ces points donnent.
+        point_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,10})?$
+          description: Dans la devise de l'addition.
+        mine:
+          type: boolean
+        sends_code:
+          type: boolean
+          description: Un code peut être envoyé à ce membre.
+      required:
+      - available
+      - customer
+      - id
+      - level
+      - mine
+      - most
+      - number
+      - point_value
+      - sends_code
+      - worth
     LoyaltyProgram:
       type: object
       properties:
@@ -87834,6 +88702,25 @@ components:
         * `a_venir` - a_venir
         * `actif` - actif
         * `termine` - termine
+    LoyaltyProofEnum:
+      enum:
+      - code
+      - piece_identite
+      type: string
+      description: |-
+        * `code` - Code
+        * `piece_identite` - Identity
+    LoyaltyProofInput:
+      type: object
+      properties:
+        proof:
+          $ref: '#/components/schemas/LoyaltyProofEnum'
+        code:
+          type: string
+          default: ''
+          maxLength: 10
+      required:
+      - proof
     LoyaltyPublishInput:
       type: object
       properties:
@@ -87857,6 +88744,20 @@ components:
       required:
       - key
       - percent
+    LoyaltyRoom:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        free:
+          type: integer
+      required:
+      - free
+      - id
+      - name
     LoyaltySimulation:
       type: object
       properties:
@@ -87952,6 +88853,56 @@ components:
           maxLength: 20000
       required:
       - fr
+    LoyaltyUpgrade:
+      type: object
+      properties:
+        level:
+          type: string
+          description: 'Vide : ce client n''a pas cet avantage.'
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoyaltyRoom'
+      required:
+      - level
+      - rooms
+    LoyaltyValue:
+      type: object
+      properties:
+        points:
+          type: integer
+        accounts:
+          type: integer
+        point_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,4})?$
+        currency:
+          type: string
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+      required:
+      - accounts
+      - currency
+      - point_value
+      - points
+      - value
+    LoyaltyValues:
+      type: object
+      properties:
+        now:
+          allOf:
+          - $ref: '#/components/schemas/LoyaltyValue'
+          nullable: true
+        months:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoyaltyMonth'
+      required:
+      - months
+      - now
     LoyaltyVersion:
       type: object
       properties:
@@ -91662,6 +92613,15 @@ components:
         discount_reason:
           type: string
           maxLength: 300
+        loyalty_points:
+          type: integer
+        loyalty_discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        loyalty_member:
+          type: string
+          readOnly: true
         status:
           $ref: '#/components/schemas/BillStatusEnum'
         invoice_number:
@@ -91688,6 +92648,9 @@ components:
       - id
       - invoice_number
       - lines
+      - loyalty_discount
+      - loyalty_member
+      - loyalty_points
       - rank
       - room
       - total

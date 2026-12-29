@@ -40,8 +40,9 @@ export const closeFloorScreen = (left: () => void) => {
 
 export const GONE = ['SERVEUR_VERROUILLE', 'TERMINAL_REVOQUE', 'TERMINAL_INCONNU']
 
-extendRequests({
-  prefix: 'pos/',
+/** Le serveur identifié agit dans la salle, et quand un membre utilise ses points sur l'addition. */
+for (const prefix of ['pos/', 'crm/loyalty/holds']) extendRequests({
+  prefix,
   headers: (organisationId, establishmentId) => {
     const key = localStorage.getItem(slot(organisationId, establishmentId))
     if (!key) return {}

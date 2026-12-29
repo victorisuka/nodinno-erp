@@ -664,6 +664,7 @@ class Charge(TenantModel):
         CORRECTION = "correction"
         POS = "pos"
         LAUNDRY = "blanchisserie"
+        LOYALTY = "fidelite"
 
     stay = models.ForeignKey(Stay, on_delete=models.PROTECT, related_name="charges")
     folio = models.ForeignKey(Folio, on_delete=models.PROTECT, related_name="charges")

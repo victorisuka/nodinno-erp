@@ -160,7 +160,8 @@ def write(account, kind, points, **said) -> LoyaltyMovement:
         author_id=current().user_id,
         **said,
     )
-    if points > 0:
+    # Une restitution corrige une utilisation : ce n'est pas une nouvelle visite.
+    if points > 0 and kind != Kind.RETURNED or kind == Kind.USED:
         account.active_on, account.expiry_warned_on = max(account.active_on, today), None
         account.save(update_fields=["active_on", "expiry_warned_on", "updated_at"])
     events.emit("crm.changed")
@@ -303,6 +304,8 @@ def set_status(pk, *, version, status, reason) -> LoyaltyAccount:
         }
         if row.status not in allowed[status]:
             raise Refused("Ce compte n'est plus dans cet état.", code="COMPTE_CLOS")
+        if status != Status.ACTIVE:
+            _nothing_held(row)
         before = row.status
         if status == Status.CLOSED:
             _close(row)
@@ -312,6 +315,16 @@ def set_status(pk, *, version, status, reason) -> LoyaltyAccount:
         row.save()
         _changed(row, "status", {"status": before}, status=status, reason=reason)
     return row
+
+
+def _nothing_held(row) -> None:
+    from . import redemption
+
+    if redemption.reserved(row):
+        raise Refused(
+            "Des points de ce compte sont réservés sur une note : retirez d'abord la remise.",
+            code="POINTS_RESERVES",
+        )
 
 
 def _close(row) -> None:
@@ -384,7 +397,9 @@ def adjust(pk, *, establishment_id, version, points, reason) -> LoyaltyAccount:
 def _may_change(row, points) -> None:
     if row.status != Status.ACTIVE:
         raise Refused("Ce compte n'est pas actif.", code="COMPTE_CLOS")
-    if points < 0 and balance(row) + points < 0:
+    from . import redemption
+
+    if points < 0 and redemption.available(row) + points < 0:
         raise Refused("Le solde ne couvre pas ce retrait.", code="POINTS_INSUFFISANTS")
 
 
@@ -502,8 +517,10 @@ def expires_on(account, rules) -> datetime.date:
 
 
 def _lapse(account, rules, today) -> bool:
+    from . import redemption
+
     left = balance(account)
-    if left <= 0:
+    if left <= 0 or redemption.reserved(account):
         return False
     if account.expiry_warned_on is None:
         account.expiry_warned_on = today
@@ -594,9 +611,9 @@ def _warned_expiry(language, account, rules, day, left):
         languages.say(
             language,
             f"Vos {left} points expirent le {when}, faute de mouvement depuis "
-            f"{rules.expiry_months} mois. Tout nouveau gain les garde.",
+            f"{rules.expiry_months} mois. Un nouveau gain ou une utilisation les garde.",
             f"Your {left} points expire on {when}, after {rules.expiry_months} months without "
-            "activity. Any new points earned will keep them.",
+            "activity. Earning or using points will keep them.",
         ),
     )
 
@@ -682,14 +699,18 @@ def card(row, rules) -> dict:
 
 
 def detail(row, today, user_id) -> dict:
+    from . import redemption
+
     rules = programs.in_force(today) or programs.last()
     rank = programs.rank(rules, row.level)
     nights, points = progress(row, today) if row.customer_id else (0, 0)
     following = rules.levels[rank + 1] if rank + 1 < len(rules.levels) else None
     known, warned, staff = card(row, rules), row.descent_warned_on, row.staff
+    held = redemption.reserved(row)
     lives = row.status != Status.CLOSED and known["balance"] > 0
     return {
         **known,
+        "reserved": held,
         "version": row.version,
         "establishment": row.establishment,
         "method": row.method,
@@ -791,8 +812,11 @@ def merged(keep, drop) -> None:
 
 def anonymised(customer) -> None:
     """Le compte se clôt et ne désigne plus personne ; les mouvements restent pour les chiffres."""
+    from . import redemption
+
     rows = LoyaltyAccount.objects.filter(customer=customer)
     for row in rows.exclude(status=Status.CLOSED).select_for_update():
+        redemption.drop_all(row)
         _close(row)
         row.save()
     LoyaltyMovement.objects.filter(account__in=rows).exclude(reason="").update(reason="")

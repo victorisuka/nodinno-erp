@@ -244,7 +244,7 @@ def create(order_id, *, actor, expected_version, mode, count=None, parts=None) -
         plan = _plan(order, rest, mode, count, parts)
         if len(plan) > MAX_PARTS:
             raise Refused(f"De 1 à {MAX_PARTS} parts.", code="PARTAGE_INVALIDE")
-        order.bills.filter(status=Status.OPEN).update(status=Status.CANCELLED)
+        orders.void_bills(order)
         number = next_part(order)
         carries = [ZERO] * len(plan)
         shares = [
@@ -281,7 +281,9 @@ LINE_FIELDS = (
     "taxes",
     "discount",
     "discount_ht",
+    "loyalty",
 )
+LOYALTY_FIELDS = ("loyalty_ref", "loyalty_points", "loyalty_discount", "customer_id")
 DISCOUNT_FIELDS = (
     "discount",
     "discount_percent",
@@ -310,15 +312,25 @@ def write(order, *, part, guest, created_by_id, lines, **discount) -> Bill:
 
 
 def copied(bill) -> dict:
-    """De quoi réécrire la même part, avec sa remise."""
+    """De quoi réécrire la même part, avec ses remises."""
     return {
         "guest": bill.guest,
         "lines": [
             {field: getattr(line, field) for field in LINE_FIELDS}
             for line in bill.lines.order_by("position")
         ],
-        **{field: getattr(bill, field) for field in DISCOUNT_FIELDS},
+        **{field: getattr(bill, field) for field in (*DISCOUNT_FIELDS, *LOYALTY_FIELDS)},
     }
+
+
+def refuse_loyalty(bill) -> None:
+    """Les points servent sur la facture du membre : pas sur une note payée ailleurs."""
+    if bill.loyalty_ref:
+        raise Refused(
+            "Retirez d'abord la remise de fidélité : elle vaut seulement sur une facture faite "
+            "ici, au nom du membre.",
+            code="REMISE_FIDELITE_PRESENTE",
+        )
 
 
 # Encaissement (6.4).
@@ -484,6 +496,7 @@ def _invoice(bill, customer, reference="") -> Invoice:
                 "total_ht": line.total_ht,
                 "total": line.total,
                 "discount_amount": line.discount_ht,
+                "loyalty_amount": line.loyalty,
                 "taxes": line.taxes,
             }
             for line in bill.lines.select_related("line").order_by("position")
@@ -492,6 +505,7 @@ def _invoice(bill, customer, reference="") -> Invoice:
         origin_id=bill.pk,
         receipt_reference=reference,
         sales_point=bill.order.outlet.name,
+        loyalty_ref=bill.loyalty_ref,
     )
     return invoices.issue(draft.pk, held=None)
 
@@ -571,7 +585,8 @@ def settle(
                 )
         else:
             walk_in = customers.walk_in(bill.establishment_id)
-            customer = customers.resolve(customer_id) if customer_id else walk_in
+            named = customer_id or bill.customer_id  # Le membre qui utilise ses points.
+            customer = customers.resolve(named) if named else walk_in
             invoice = _invoice(bill, customer, reference)
             for position, row in enumerate(payments_, start=1):
                 _pay(bill, invoice, customer.pk, position, row)

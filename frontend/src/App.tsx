@@ -111,6 +111,8 @@ import { AutomationsPage } from '@/features/crm/AutomationsPage'
 import { PublicSurveyPage } from '@/features/crm/PublicSurveyPage'
 import { LoyaltyAccountPage } from '@/features/crm/LoyaltyAccountPage'
 import { LoyaltyPage } from '@/features/crm/LoyaltyPage'
+import { CrmReportsPage } from '@/features/crm/CrmReportsPage'
+import { LoyaltyValuePage } from '@/features/crm/LoyaltyValuePage'
 import { LoyaltyProgramPage } from '@/features/crm/LoyaltyProgramPage'
 import { ReviewsPage } from '@/features/crm/ReviewsPage'
 import { SurveyDetailPage } from '@/features/crm/SurveyDetailPage'
@@ -421,6 +423,8 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/avis', ReviewsPage],
   ['/questionnaires', SurveysPage],
   ['/questionnaires/:id', SurveyDetailPage],
+  ['/rapports-crm', CrmReportsPage],
+  ['/valeur-points', LoyaltyValuePage],
   ['/reglages-crm', CrmConfigPage],
   ['/linge', LinenBoardPage],
   ['/linge/mouvements', LinenMovementsPage],

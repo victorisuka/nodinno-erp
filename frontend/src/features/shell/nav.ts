@@ -137,6 +137,8 @@ const LOOK: Record<string, [IconName, Section?]> = {
   '/accords': ['check', 'customers'],
   '/demandes-donnees': ['shield', 'customers'],
   '/programme-fidelite': ['percent', 'setup'],
+  '/rapports-crm': ['chart', 'customers'],
+  '/valeur-points': ['chart', 'customers'],
   '/reglages-crm': ['settings', 'setup'],
   '/bons-cadeaux': ['gift', 'customers'],
   '/factures': ['invoice', 'billing'],

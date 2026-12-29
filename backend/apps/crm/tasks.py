@@ -58,22 +58,24 @@ def follow_complaints() -> int:
 
 @shared_task
 def follow_loyalty() -> int:
-    """Chaque heure, en journée : niveaux à revoir, points à faire expirer, annonces aux membres."""
+    """Chaque heure : réservations de points échues, mois à arrêter. En journée aussi : niveaux à
+    revoir, points à faire expirer, annonces aux membres."""
     from django.utils import timezone
 
     from apps.core.context import platform_context, tenant_context
     from apps.core.models import Organisation
 
-    from .services import loyalty
+    from .services import liability, loyalty, redemption
 
-    if not 8 <= timezone.localtime().hour < 20:
-        return 0
+    daytime = 8 <= timezone.localtime().hour < 20
     with platform_context(None):
         organisation_ids = list(Organisation.objects.values_list("id", flat=True))
     count = 0
     for organisation_id in organisation_ids:
         with tenant_context(organisation_id=organisation_id):
-            count += loyalty.follow()
+            count += redemption.expire() + liability.close_months()
+            if daytime:
+                count += loyalty.follow()
     return count
 
 
