@@ -297,6 +297,8 @@ def test_impact_is_announced_and_change_audited(alpha):
         "people": 1,
         "gained": ["room.edit", "room.view"],
         "lost": [
+            "complaint.create",
+            "complaint.view",
             "equipment.view",
             "event_sheet.view",
             "maintenance_request.create",
