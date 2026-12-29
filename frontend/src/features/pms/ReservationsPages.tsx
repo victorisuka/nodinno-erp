@@ -11,6 +11,7 @@ import { PaymentForm } from '@/features/socle/PaymentForm'
 import { ConfirmationPanel } from './ConfirmationPanel'
 import { StayTickets } from '@/features/laundry/TicketsPage'
 import { FolioPanel } from './FolioPanel'
+import { ConsentPanel } from '@/features/crm/ConsentPanel'
 import { HealthNotes } from './HealthNotes'
 import { LostItemsReminder, PreRegistrationPanel, WatchPanel } from './GuestPanels'
 import { OverLimit } from './OverLimit'
@@ -355,6 +356,7 @@ export function ReservationPage() {
           {canHere('laundry_ticket.view') && <StayTickets reservationId={r.id} />}
           <ConfirmationPanel target="reservations" id={r.id} confirmed={r.status === 'confirmee'} />
           <PreRegistrationPanel reservation={r} />
+          <ConsentPanel customerId={r.customer_id} visit={{ source_module: 'pms', source_ref: r.id }} />
           <StaySummary reservation={r} />
           {canHere('folio.view') && <FolioPanel reservation={r} />}
           <section className="space-y-1">

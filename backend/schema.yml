@@ -9334,6 +9334,882 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/crm/consent-texts:
+    get:
+      operationId: crm_consent_texts_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrmTexts'
+          description: ''
+    post:
+      operationId: crm_consent_texts_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentTextCreateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConsentTextCreateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConsentTextCreateInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentText'
+          description: ''
+  /api/v1/crm/consent-texts/{id}:
+    put:
+      operationId: crm_consent_texts_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentTextEditInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConsentTextEditInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConsentTextEditInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentText'
+          description: ''
+    delete:
+      operationId: crm_consent_texts_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: revision
+        schema:
+          type: integer
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/crm/consent-texts/{id}/publish:
+    post:
+      operationId: crm_consent_texts_publish_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentTextRevisionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConsentTextRevisionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConsentTextRevisionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentText'
+          description: ''
+  /api/v1/crm/consent-texts/{id}/withdraw:
+    post:
+      operationId: crm_consent_texts_withdraw_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentTextRevisionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConsentTextRevisionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConsentTextRevisionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentText'
+          description: ''
+  /api/v1/crm/consents:
+    get:
+      operationId: crm_consents_list
+      description: Décisions données à la société de l'hôtel, les plus récentes en
+        tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: channel
+        schema:
+          enum:
+          - email
+          - sms
+          - messagerie
+          - appel
+          type: string
+          minLength: 1
+        description: |-
+          * `email` - Email
+          * `sms` - Sms
+          * `messagerie` - Messaging
+          * `appel` - Call
+      - in: query
+        name: customer
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: decision
+        schema:
+          enum:
+          - accord
+          - refus
+          - retrait
+          type: string
+          minLength: 1
+        description: |-
+          * `accord` - Granted
+          * `refus` - Refused
+          * `retrait` - Withdrawn
+      - in: query
+        name: method
+        schema:
+          enum:
+          - tablette
+          - papier
+          - telephone
+          - reception
+          - pre_enregistrement
+          - lien
+          - import
+          - fusion
+          - anonymisation
+          type: string
+          minLength: 1
+        description: |-
+          * `tablette` - Tablet
+          * `papier` - Paper
+          * `telephone` - Phone
+          * `reception` - Desk
+          * `pre_enregistrement` - Online
+          * `lien` - Link
+          * `import` - Import
+          * `fusion` - Merge
+          * `anonymisation` - Erasure
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: purpose
+        schema:
+          enum:
+          - offres
+          - anniversaire
+          - satisfaction
+          type: string
+          minLength: 1
+        description: |-
+          * `offres` - Offers
+          * `anniversaire` - Birthday
+          * `satisfaction` - Survey
+      - in: query
+        name: q
+        schema:
+          type: string
+          maxLength: 100
+          minLength: 1
+        description: Nom du client.
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConsentJournal'
+          description: ''
+  /api/v1/crm/consents/{id}/paper:
+    get:
+      operationId: crm_consents_paper_retrieve
+      description: Fiche signée ; chaque lecture est journalisée.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/crm/consents/import:
+    post:
+      operationId: crm_consents_import_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConsentImportInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConsentImportLine'
+          description: ''
+  /api/v1/crm/profiles/{id}/consents:
+    get:
+      operationId: crm_profiles_consents_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: source_module
+        schema:
+          type: string
+          default: ''
+          maxLength: 30
+          minLength: 1
+      - in: query
+        name: source_ref
+        schema:
+          type: string
+          default: ''
+          maxLength: 100
+          minLength: 1
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentOverview'
+          description: ''
+    post:
+      operationId: crm_profiles_consents_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentRecordInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConsentRecordInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConsentRecordInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentOverview'
+          description: ''
+  /api/v1/crm/profiles/{id}/consents/link:
+    post:
+      operationId: crm_profiles_consents_link_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreferenceLinkSent'
+          description: ''
+  /api/v1/crm/profiles/{id}/consents/papers:
+    post:
+      operationId: crm_profiles_consents_papers_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConsentPaperInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentPaper'
+          description: ''
+  /api/v1/crm/profiles/{id}/consents/pass:
+    post:
+      operationId: crm_profiles_consents_pass_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentVisitInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConsentVisitInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConsentVisitInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/crm/profiles/{id}/consents/questions:
+    get:
+      operationId: crm_profiles_consents_questions_list
+      description: Ce qu'on montre au client, sur la tablette ou à voix haute.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: language
+        schema:
+          enum:
+          - fr
+          - en
+          type: string
+          minLength: 1
+        description: |-
+          * `fr` - fr
+          * `en` - en
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConsentQuestion'
+          description: ''
+  /api/v1/crm/profiles/{id}/consents/withdraw:
+    post:
+      operationId: crm_profiles_consents_withdraw_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentWithdrawInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConsentWithdrawInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConsentWithdrawInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/crm/public/preferences/{token}:
+    get:
+      operationId: crm_public_preferences_retrieve
+      description: L'ouvrir ne change rien ; seul un POST donne ou retire un accord
+        (13.2).
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicPreferences'
+          description: ''
+    post:
+      operationId: crm_public_preferences_create
+      description: L'ouvrir ne change rien ; seul un POST donne ou retire un accord
+        (13.2).
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicPreferencesInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PublicPreferencesInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PublicPreferencesInput'
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/crm/suppressions:
+    get:
+      operationId: crm_suppressions_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: contact
+        schema:
+          type: string
+          maxLength: 254
+          minLength: 1
+      - in: query
+        name: page
+        schema:
+          type: integer
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Suppression'
+          description: ''
   /api/v1/establishments:
     get:
       operationId: establishments_list
@@ -35168,13 +36044,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PreRegistrationForm'
+              $ref: '#/components/schemas/PreRegistrationInput'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PreRegistrationForm'
+              $ref: '#/components/schemas/PreRegistrationInput'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PreRegistrationForm'
+              $ref: '#/components/schemas/PreRegistrationInput'
         required: true
       security:
       - cookieAuth: []
@@ -61112,6 +61988,451 @@ components:
       required:
       - id
       - number
+    ConsentAnswerEnum:
+      enum:
+      - accord
+      - refus
+      type: string
+      description: |-
+        * `accord` - accord
+        * `refus` - refus
+    ConsentAnswerInput:
+      type: object
+      properties:
+        contact_id:
+          type: string
+          format: uuid
+        text_id:
+          type: string
+          format: uuid
+        channel:
+          $ref: '#/components/schemas/ConsentChannelEnum'
+        decision:
+          $ref: '#/components/schemas/ConsentAnswerEnum'
+      required:
+      - channel
+      - contact_id
+      - decision
+      - text_id
+    ConsentChannelEnum:
+      enum:
+      - email
+      - sms
+      - messagerie
+      - appel
+      type: string
+      description: |-
+        * `email` - Email
+        * `sms` - Sms
+        * `messagerie` - Messaging
+        * `appel` - Call
+    ConsentChoice:
+      type: object
+      properties:
+        contact_id:
+          type: string
+          format: uuid
+        value:
+          type: string
+        channel:
+          $ref: '#/components/schemas/ConsentChannelEnum'
+        state:
+          $ref: '#/components/schemas/ConsentStateEnum'
+      required:
+      - channel
+      - contact_id
+      - state
+      - value
+    ConsentDecisionEnum:
+      enum:
+      - accord
+      - refus
+      - retrait
+      type: string
+      description: |-
+        * `accord` - Granted
+        * `refus` - Refused
+        * `retrait` - Withdrawn
+    ConsentImportInput:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+        confirm:
+          type: boolean
+          default: false
+      required:
+      - file
+    ConsentImportLine:
+      type: object
+      properties:
+        line:
+          type: integer
+        contact:
+          type: string
+        status:
+          $ref: '#/components/schemas/ConsentImportStatusEnum'
+        message:
+          type: string
+      required:
+      - contact
+      - line
+      - message
+      - status
+    ConsentImportStatusEnum:
+      enum:
+      - a_reprendre
+      - refuse
+      type: string
+      description: |-
+        * `a_reprendre` - a_reprendre
+        * `refuse` - refuse
+    ConsentJournal:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        customer_id:
+          type: string
+          format: uuid
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        contact:
+          type: string
+          readOnly: true
+          description: 'Vide : le client ne le porte plus.'
+        channel:
+          $ref: '#/components/schemas/ConsentChannelEnum'
+        purpose:
+          $ref: '#/components/schemas/ConsentPurposeEnum'
+        decision:
+          $ref: '#/components/schemas/ConsentDecisionEnum'
+        method:
+          $ref: '#/components/schemas/ConsentMethodEnum'
+        note:
+          type: string
+          maxLength: 200
+        occurred_at:
+          type: string
+          format: date-time
+        text_version:
+          type: integer
+        text_language:
+          type: string
+          default: ''
+        text_body:
+          type: string
+          default: ''
+        establishment_name:
+          type: string
+          default: ''
+        collected_by:
+          type: string
+          readOnly: true
+        has_paper:
+          type: boolean
+          readOnly: true
+      required:
+      - channel
+      - collected_by
+      - contact
+      - customer_id
+      - customer_name
+      - decision
+      - has_paper
+      - id
+      - method
+      - occurred_at
+      - purpose
+    ConsentLine:
+      type: object
+      properties:
+        channel:
+          $ref: '#/components/schemas/ConsentChannelEnum'
+        purpose:
+          $ref: '#/components/schemas/ConsentPurposeEnum'
+        state:
+          $ref: '#/components/schemas/ConsentStateEnum'
+        since:
+          type: string
+          format: date-time
+          nullable: true
+        method:
+          type: string
+      required:
+      - channel
+      - method
+      - purpose
+      - since
+      - state
+    ConsentMethodEnum:
+      enum:
+      - tablette
+      - papier
+      - telephone
+      - reception
+      - pre_enregistrement
+      - lien
+      - import
+      - fusion
+      - anonymisation
+      type: string
+      description: |-
+        * `tablette` - Tablet
+        * `papier` - Paper
+        * `telephone` - Phone
+        * `reception` - Desk
+        * `pre_enregistrement` - Online
+        * `lien` - Link
+        * `import` - Import
+        * `fusion` - Merge
+        * `anonymisation` - Erasure
+    ConsentOverview:
+      type: object
+      properties:
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContactConsents'
+        to_ask:
+          type: boolean
+          description: 'Aucune réponse connue : la question se pose.'
+      required:
+      - contacts
+      - to_ask
+    ConsentPaper:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+      required:
+      - id
+    ConsentPaperInput:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+      required:
+      - file
+    ConsentPurposeEnum:
+      enum:
+      - offres
+      - anniversaire
+      - satisfaction
+      type: string
+      description: |-
+        * `offres` - Offers
+        * `anniversaire` - Birthday
+        * `satisfaction` - Survey
+    ConsentQuestion:
+      type: object
+      properties:
+        purpose:
+          $ref: '#/components/schemas/ConsentPurposeEnum'
+        text_id:
+          type: string
+          format: uuid
+        language:
+          type: string
+        body:
+          type: string
+        choices:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsentChoice'
+      required:
+      - body
+      - choices
+      - language
+      - purpose
+      - text_id
+    ConsentRecordInput:
+      type: object
+      properties:
+        method:
+          $ref: '#/components/schemas/ConsentRecordInputMethodEnum'
+        paper_id:
+          type: string
+          format: uuid
+          nullable: true
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsentAnswerInput'
+      required:
+      - answers
+      - method
+    ConsentRecordInputMethodEnum:
+      enum:
+      - tablette
+      - papier
+      - telephone
+      type: string
+      description: |-
+        * `tablette` - tablette
+        * `papier` - papier
+        * `telephone` - telephone
+    ConsentStateEnum:
+      enum:
+      - aucun
+      - accord
+      - refus
+      - retrait
+      - oppose
+      - a_renouveler
+      type: string
+      description: |-
+        * `aucun` - aucun
+        * `accord` - accord
+        * `refus` - refus
+        * `retrait` - retrait
+        * `oppose` - oppose
+        * `a_renouveler` - a_renouveler
+    ConsentTargetInput:
+      type: object
+      properties:
+        contact_id:
+          type: string
+          format: uuid
+        channel:
+          $ref: '#/components/schemas/ConsentChannelEnum'
+        purpose:
+          $ref: '#/components/schemas/ConsentPurposeEnum'
+      required:
+      - channel
+      - contact_id
+      - purpose
+    ConsentText:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        purpose:
+          $ref: '#/components/schemas/ConsentPurposeEnum'
+        language:
+          type: string
+          maxLength: 2
+        body:
+          type: string
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        withdrawn_at:
+          type: string
+          format: date-time
+          nullable: true
+        revision:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        senders:
+          type: array
+          items:
+            $ref: '#/components/schemas/TextSender'
+        state:
+          allOf:
+          - $ref: '#/components/schemas/ConsentTextStateEnum'
+          readOnly: true
+      required:
+      - body
+      - id
+      - language
+      - purpose
+      - senders
+      - state
+    ConsentTextCreateInput:
+      type: object
+      properties:
+        body:
+          type: string
+          maxLength: 2000
+        legal_entity_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 100
+        purpose:
+          $ref: '#/components/schemas/ConsentPurposeEnum'
+        language:
+          $ref: '#/components/schemas/DocumentLanguageEnum'
+      required:
+      - body
+      - language
+      - legal_entity_ids
+      - purpose
+    ConsentTextEditInput:
+      type: object
+      properties:
+        body:
+          type: string
+          maxLength: 2000
+        legal_entity_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 100
+        revision:
+          type: integer
+      required:
+      - body
+      - legal_entity_ids
+      - revision
+    ConsentTextRevisionInput:
+      type: object
+      properties:
+        revision:
+          type: integer
+      required:
+      - revision
+    ConsentTextStateEnum:
+      enum:
+      - brouillon
+      - presente
+      - remplace
+      - retire
+      type: string
+      description: |-
+        * `brouillon` - brouillon
+        * `presente` - presente
+        * `remplace` - remplace
+        * `retire` - retire
+    ConsentVisitInput:
+      type: object
+      properties:
+        source_module:
+          type: string
+          maxLength: 30
+        source_ref:
+          type: string
+          maxLength: 100
+      required:
+      - source_module
+      - source_ref
+    ConsentWithdrawInput:
+      type: object
+      description: Sans ligne citée, tout est retiré.
+      properties:
+        targets:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsentTargetInput'
     ConsolidatedHotelLine:
       type: object
       properties:
@@ -61416,6 +62737,22 @@ components:
       description: |-
         * `telephone` - Phone
         * `email` - Email
+    ContactConsents:
+      type: object
+      properties:
+        contact_id:
+          type: string
+          format: uuid
+        value:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsentLine'
+      required:
+      - contact_id
+      - lines
+      - value
     Contained:
       type: object
       properties:
@@ -62288,6 +63625,32 @@ components:
       - name
       - supplier_id
       - third_party_id
+    CrmEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+    CrmTexts:
+      type: object
+      properties:
+        texts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsentText'
+        entities:
+          type: array
+          items:
+            $ref: '#/components/schemas/CrmEntity'
+          description: Sociétés que vous pouvez citer.
+      required:
+      - entities
+      - texts
     Currency:
       type: object
       properties:
@@ -88639,7 +90002,60 @@ components:
       - sent_at
       - status
       - submitted_at
-    PreRegistrationForm:
+    PreRegistrationAnswer:
+      type: object
+      properties:
+        contact_id:
+          type: string
+          format: uuid
+        text_id:
+          type: string
+          format: uuid
+        channel:
+          type: string
+          maxLength: 20
+        decision:
+          $ref: '#/components/schemas/ConsentAnswerEnum'
+      required:
+      - channel
+      - contact_id
+      - decision
+      - text_id
+    PreRegistrationChoice:
+      type: object
+      properties:
+        contact_id:
+          type: string
+          format: uuid
+        channel:
+          type: string
+        label:
+          type: string
+          description: Contact masqué.
+      required:
+      - channel
+      - contact_id
+      - label
+    PreRegistrationConsent:
+      type: object
+      properties:
+        purpose:
+          type: string
+        text_id:
+          type: string
+          format: uuid
+        body:
+          type: string
+        choices:
+          type: array
+          items:
+            $ref: '#/components/schemas/PreRegistrationChoice'
+      required:
+      - body
+      - choices
+      - purpose
+      - text_id
+    PreRegistrationInput:
       type: object
       properties:
         first_name:
@@ -88680,11 +90096,22 @@ components:
         preferences:
           type: string
           maxLength: 500
+        consents:
+          type: array
+          items:
+            $ref: '#/components/schemas/PreRegistrationAnswer'
       required:
       - document_number
       - document_type
       - first_name
       - last_name
+    PreferenceLinkSent:
+      type: object
+      properties:
+        email:
+          type: string
+      required:
+      - email
     PreparationTicket:
       type: object
       properties:
@@ -89034,6 +90461,67 @@ components:
       - left
       - number
       - supplier
+    PublicAcceptInput:
+      type: object
+      properties:
+        contact_id:
+          type: string
+          format: uuid
+        text_id:
+          type: string
+          format: uuid
+        channel:
+          $ref: '#/components/schemas/ConsentChannelEnum'
+      required:
+      - channel
+      - contact_id
+      - text_id
+    PublicConsentContact:
+      type: object
+      properties:
+        contact_id:
+          type: string
+          format: uuid
+        label:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicConsentLine'
+      required:
+      - contact_id
+      - label
+      - lines
+    PublicConsentLine:
+      type: object
+      properties:
+        channel:
+          $ref: '#/components/schemas/ConsentChannelEnum'
+        purpose:
+          $ref: '#/components/schemas/ConsentPurposeEnum'
+        state:
+          $ref: '#/components/schemas/ConsentStateEnum'
+        may_accept:
+          type: boolean
+      required:
+      - channel
+      - may_accept
+      - purpose
+      - state
+    PublicConsentText:
+      type: object
+      properties:
+        purpose:
+          $ref: '#/components/schemas/ConsentPurposeEnum'
+        text_id:
+          type: string
+          format: uuid
+        body:
+          type: string
+      required:
+      - body
+      - purpose
+      - text_id
     PublicPreRegistration:
       type: object
       properties:
@@ -89049,12 +90537,48 @@ components:
           type: string
         submitted:
           type: boolean
+        consents:
+          type: array
+          items:
+            $ref: '#/components/schemas/PreRegistrationConsent'
       required:
       - arrival
+      - consents
       - departure
       - hotel
       - room_type
       - submitted
+    PublicPreferences:
+      type: object
+      properties:
+        hotel:
+          type: string
+        texts:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicConsentText'
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicConsentContact'
+      required:
+      - contacts
+      - hotel
+      - texts
+    PublicPreferencesInput:
+      type: object
+      properties:
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicAcceptInput'
+        withdrawals:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsentTargetInput'
+        everything:
+          type: boolean
+          default: false
     PunchInput:
       type: object
       properties:
@@ -100310,6 +101834,31 @@ components:
       description: |-
         * `lecture` - lecture
         * `ecriture` - ecriture
+    Suppression:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        contact:
+          type: string
+          description: 'Vide : seule l''empreinte est gardée.'
+        channel:
+          $ref: '#/components/schemas/ConsentChannelEnum'
+        purpose:
+          $ref: '#/components/schemas/ConsentPurposeEnum'
+        reason:
+          $ref: '#/components/schemas/ConsentMethodEnum'
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - channel
+      - contact
+      - created_at
+      - id
+      - purpose
+      - reason
     SwapAnswerInput:
       type: object
       properties:
@@ -101823,6 +103372,17 @@ components:
         * `a_associer` - Pending
         * `actif` - Active
         * `revoque` - Revoked
+    TextSender:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
     ThirdParty:
       type: object
       properties:

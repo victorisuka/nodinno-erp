@@ -475,6 +475,47 @@ def render_registration(content: dict, letterhead: dict) -> bytes:
         )
         story += [*section("PERSONNES QUI ACCOMPAGNENT", "Accompanying persons"), table]
 
+    for index, row in enumerate(content.get("consents", ())):
+        # Oui et non côte à côte, à la même taille : rien n'est coché d'avance.
+        cells = [
+            [
+                Paragraph(_text(choice), small),
+                _box(),
+                Paragraph("Oui / <i>Yes</i>", small),
+                _box(),
+                Paragraph("Non / <i>No</i>", small),
+            ]
+            for choice in row["choices"]
+        ]
+        # Deux choix par ligne : la signature reste d'ordinaire sur la même page.
+        cells += [[""] * 5] * (len(cells) % 2)
+        answers = Table(
+            [left + right for left, right in zip(cells[::2], cells[1::2], strict=True)],
+            colWidths=[w * mm for w in (46, 6, 15.5, 6, 15.5) * 2],
+        )
+        answers.setStyle(
+            TableStyle(
+                [
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("TOPPADDING", (0, 0), (-1, -1), 1.5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 1.5),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 2),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 2),
+                    ("LINEBELOW", (0, 0), (-1, -1), 0.5, RULE),
+                ]
+            )
+        )
+        story.append(
+            KeepTogether(
+                [
+                    *(section("ACCORD DE CONTACT", "Contact preferences") if index == 0 else []),
+                    Spacer(1, 1.5 * mm),
+                    Paragraph(f"<b>{_text(row['title'])}</b><br/>{_text(row['body'])}", small),
+                    answers,
+                ]
+            )
+        )
+
     conditions = _text(template.get("conditions"))
     if conditions:
         story += [

@@ -55,6 +55,10 @@
   body {
     @apply bg-neutral-50 font-sans text-[0.9375rem] leading-normal text-neutral-800 antialiased;
   }
+  /* Sans cela, un groupe de champs élargit la page au lieu de passer à la ligne. */
+  fieldset {
+    min-width: 0;
+  }
   h1,
   h2,
   h3 {

@@ -46,6 +46,9 @@ RUNNING = (Organisation.Status.ACTIVE, Organisation.Status.SETUP)
 KEEP = datetime.timedelta(days=30)
 # Un message automatique ne part pas la nuit, à l'heure de l'hôtel.
 HOURS = range(8, 20)
+# Questions d'accord de contact, posées par un module qui les connaît (CRM) : un objet avec
+# `questions(client, hôtel, langue)` et `record(client, hôtel, réponses)`.
+CONSENT_SOURCES = []
 # Un client signalé attend la décision du responsable avant qu'on lui écrive.
 VIGILANCE_OK = (vigilance.NONE, vigilance.ACCEPTED)
 
@@ -276,6 +279,13 @@ def public_view(token, language=languages.FRENCH) -> dict:
             "departure": reservation.departure,
             "room_type": room_type.translations.get(language) or room_type.name,
             "submitted": row.status == Status.SUBMITTED,
+            "consents": [
+                question
+                for source in CONSENT_SOURCES
+                for question in source.questions(
+                    reservation.customer, reservation.establishment, language
+                )
+            ],
         }
 
 
@@ -288,6 +298,10 @@ def submit(token, data) -> None:
         if row.status not in OPEN:
             raise InvalidLink
         first = row.status == Status.SENT
+        # Le choix du client vaut tout de suite ; il n'attend pas la vérification de la fiche.
+        answers = data.pop("consents", [])
+        for source in CONSENT_SOURCES if answers else ():
+            source.record(reservation.customer, reservation.establishment, answers)
         content = json.dumps(data, default=str).encode()
         row.payload_encrypted = mfa._fernet().encrypt(content).decode()
         row.status, row.submitted_at = Status.SUBMITTED, timezone.now()

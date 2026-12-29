@@ -474,13 +474,19 @@ Notifications : `employee.bank_pending`, `employee.bank_asked`, `employee.bank_c
 Paramètres : `hr.alert_first_days` (60), `hr.alert_second_days` (30), `hr.alert_last_days` (7), `hr.late_change_hours` (48), `hr.leave_second_days` (5), `hr.leave_advance_days` (0), `hr.late_tolerance_minutes` (5), `hr.clock_photo` (non), `hr.payroll_file_days` (30).
 Fonctionne sans aucun autre module actif. Écrans : `/salaries`, `/salaries/nouveau`, `/salaries/:id`, `/salaries/:id/contrat`, `/contrats-travail/:id`, `/echeances-rh`, `/reglages-rh`, `/mon-espace`, `/planning-equipe`, `/horaires-types`, `/absences`, `/compteurs-conges`, `/presences`, `/feuilles-de-temps`, `/primes-retenues`, `/periode-paie`, `/formations`, `/arrivees-departs`, `/arrivees-departs/:id`, `/pourboires`, `/rapports-rh`, et `/pointage` (tablette, hors session).
 
+## Relation client (`apps/crm`) — CRM-L1 livré
+
+Services : `contacts` (`digest`, `masked`, `family`, `reachable`), `texts` (`create`, `publish`, `withdraw`, `presented`, `for_client`), `consents` (`record`, `withdraw`, `overview`,
+`questions`, `to_ask`, `skip`, et **`can_contact` : tout envoi commercial passe par là**), `links` (centre de préférences), `arrival` (questions posées par le PMS), `imports` : décision 0104.
+Facultatifs : PMS, point de vente, événements. Le PMS lui demande ses questions par `CONSENT_SOURCES`, dans `pre_registration` et `registration` ; module inactif, il ne reçoit rien.
+Suit la vie des fiches du Socle par `MERGE_HANDLERS` et `ANONYMISATION_HANDLERS`. Événement publié : `crm.consent_changed` (sans contact).
+Permissions : `contact_consent.view/create`, `crm_config.manage`. Rôles modèles : `responsable_relation_client`, `charge_marketing`.
+Paramètre : `crm.consent_renewal_months` (36). Notification : `consent.many`. Route publique : `crm/public/preferences/<jeton>`.
+Écrans : `/accords` (journal, opposition), `/reglages-crm` (textes, reprise), `/mes-preferences/:token` (client, hors session), et un bloc sur la fiche client et la réservation.
+
 ## Modules métier déclarés (pas encore développés)
 
-Déclarés dans `apps/core/catalogue.py` (permissions et dépendances), sans application Django :
-
-| Code | Nom | Obligatoire | Facultatif | Facture |
-|---|---|---|---|---|
-| `crm` | Relation client | — | pms, pos, events | non |
+Aucun aujourd'hui. Un module annoncé avant d'être livré se déclare dans `_BUILT_IN`, dans `apps/core/catalogue.py`.
 
 Un module livré comme application Django fournit son propre `manifest.py`, lu au démarrage
 (décision 0005) ; sa déclaration provisoire dans le catalogue est alors à retirer.

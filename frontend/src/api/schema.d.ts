@@ -3994,6 +3994,377 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/crm/consent-texts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_consent_texts_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_consent_texts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/consent-texts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["crm_consent_texts_update"];
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["crm_consent_texts_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/consent-texts/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_consent_texts_publish_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/consent-texts/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_consent_texts_withdraw_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Décisions données à la société de l'hôtel, les plus récentes en tête. */
+        get: operations["crm_consents_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/consents/{id}/paper": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Fiche signée ; chaque lecture est journalisée. */
+        get: operations["crm_consents_paper_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/consents/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_consents_import_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/profiles/{id}/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_profiles_consents_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_profiles_consents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/profiles/{id}/consents/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_profiles_consents_link_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/profiles/{id}/consents/papers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_profiles_consents_papers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/profiles/{id}/consents/pass": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_profiles_consents_pass_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/profiles/{id}/consents/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Ce qu'on montre au client, sur la tablette ou à voix haute. */
+        get: operations["crm_profiles_consents_questions_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/profiles/{id}/consents/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_profiles_consents_withdraw_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/public/preferences/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description L'ouvrir ne change rien ; seul un POST donne ou retire un accord (13.2). */
+        get: operations["crm_public_preferences_retrieve"];
+        put?: never;
+        /** @description L'ouvrir ne change rien ; seul un POST donne ou retire un accord (13.2). */
+        post: operations["crm_public_preferences_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/suppressions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_suppressions_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/establishments": {
         parameters: {
             query?: never;
@@ -27409,6 +27780,208 @@ export interface components {
             readonly id: string;
             number: string;
         };
+        /**
+         * @description * `accord` - accord
+         *     * `refus` - refus
+         * @enum {string}
+         */
+        ConsentAnswerEnum: "accord" | "refus";
+        ConsentAnswerInput: {
+            /** Format: uuid */
+            contact_id: string;
+            /** Format: uuid */
+            text_id: string;
+            channel: components["schemas"]["ConsentChannelEnum"];
+            decision: components["schemas"]["ConsentAnswerEnum"];
+        };
+        /**
+         * @description * `email` - Email
+         *     * `sms` - Sms
+         *     * `messagerie` - Messaging
+         *     * `appel` - Call
+         * @enum {string}
+         */
+        ConsentChannelEnum: "email" | "sms" | "messagerie" | "appel";
+        ConsentChoice: {
+            /** Format: uuid */
+            contact_id: string;
+            value: string;
+            channel: components["schemas"]["ConsentChannelEnum"];
+            state: components["schemas"]["ConsentStateEnum"];
+        };
+        /**
+         * @description * `accord` - Granted
+         *     * `refus` - Refused
+         *     * `retrait` - Withdrawn
+         * @enum {string}
+         */
+        ConsentDecisionEnum: "accord" | "refus" | "retrait";
+        ConsentImportInput: {
+            /** Format: uri */
+            file: string;
+            /** @default false */
+            confirm: boolean;
+        };
+        ConsentImportLine: {
+            line: number;
+            contact: string;
+            status: components["schemas"]["ConsentImportStatusEnum"];
+            message: string;
+        };
+        /**
+         * @description * `a_reprendre` - a_reprendre
+         *     * `refuse` - refuse
+         * @enum {string}
+         */
+        ConsentImportStatusEnum: "a_reprendre" | "refuse";
+        ConsentJournal: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly customer_id: string;
+            readonly customer_name: string;
+            /** @description Vide : le client ne le porte plus. */
+            readonly contact: string;
+            channel: components["schemas"]["ConsentChannelEnum"];
+            purpose: components["schemas"]["ConsentPurposeEnum"];
+            decision: components["schemas"]["ConsentDecisionEnum"];
+            method: components["schemas"]["ConsentMethodEnum"];
+            note?: string;
+            /** Format: date-time */
+            occurred_at: string;
+            text_version?: number;
+            /** @default  */
+            text_language: string;
+            /** @default  */
+            text_body: string;
+            /** @default  */
+            establishment_name: string;
+            readonly collected_by: string;
+            readonly has_paper: boolean;
+        };
+        ConsentLine: {
+            channel: components["schemas"]["ConsentChannelEnum"];
+            purpose: components["schemas"]["ConsentPurposeEnum"];
+            state: components["schemas"]["ConsentStateEnum"];
+            /** Format: date-time */
+            since: string | null;
+            method: string;
+        };
+        /**
+         * @description * `tablette` - Tablet
+         *     * `papier` - Paper
+         *     * `telephone` - Phone
+         *     * `reception` - Desk
+         *     * `pre_enregistrement` - Online
+         *     * `lien` - Link
+         *     * `import` - Import
+         *     * `fusion` - Merge
+         *     * `anonymisation` - Erasure
+         * @enum {string}
+         */
+        ConsentMethodEnum: "tablette" | "papier" | "telephone" | "reception" | "pre_enregistrement" | "lien" | "import" | "fusion" | "anonymisation";
+        ConsentOverview: {
+            contacts: components["schemas"]["ContactConsents"][];
+            /** @description Aucune réponse connue : la question se pose. */
+            to_ask: boolean;
+        };
+        ConsentPaper: {
+            /** Format: uuid */
+            id: string;
+        };
+        ConsentPaperInput: {
+            /** Format: uri */
+            file: string;
+        };
+        /**
+         * @description * `offres` - Offers
+         *     * `anniversaire` - Birthday
+         *     * `satisfaction` - Survey
+         * @enum {string}
+         */
+        ConsentPurposeEnum: "offres" | "anniversaire" | "satisfaction";
+        ConsentQuestion: {
+            purpose: components["schemas"]["ConsentPurposeEnum"];
+            /** Format: uuid */
+            text_id: string;
+            language: string;
+            body: string;
+            choices: components["schemas"]["ConsentChoice"][];
+        };
+        ConsentRecordInput: {
+            method: components["schemas"]["ConsentRecordInputMethodEnum"];
+            /** Format: uuid */
+            paper_id?: string | null;
+            answers: components["schemas"]["ConsentAnswerInput"][];
+        };
+        /**
+         * @description * `tablette` - tablette
+         *     * `papier` - papier
+         *     * `telephone` - telephone
+         * @enum {string}
+         */
+        ConsentRecordInputMethodEnum: "tablette" | "papier" | "telephone";
+        /**
+         * @description * `aucun` - aucun
+         *     * `accord` - accord
+         *     * `refus` - refus
+         *     * `retrait` - retrait
+         *     * `oppose` - oppose
+         *     * `a_renouveler` - a_renouveler
+         * @enum {string}
+         */
+        ConsentStateEnum: "aucun" | "accord" | "refus" | "retrait" | "oppose" | "a_renouveler";
+        ConsentTargetInput: {
+            /** Format: uuid */
+            contact_id: string;
+            channel: components["schemas"]["ConsentChannelEnum"];
+            purpose: components["schemas"]["ConsentPurposeEnum"];
+        };
+        ConsentText: {
+            /** Format: uuid */
+            readonly id: string;
+            purpose: components["schemas"]["ConsentPurposeEnum"];
+            language: string;
+            body: string;
+            version?: number | null;
+            /** Format: date-time */
+            published_at?: string | null;
+            /** Format: date-time */
+            withdrawn_at?: string | null;
+            revision?: number;
+            senders: components["schemas"]["TextSender"][];
+            readonly state: components["schemas"]["ConsentTextStateEnum"];
+        };
+        ConsentTextCreateInput: {
+            body: string;
+            legal_entity_ids: string[];
+            purpose: components["schemas"]["ConsentPurposeEnum"];
+            language: components["schemas"]["DocumentLanguageEnum"];
+        };
+        ConsentTextEditInput: {
+            body: string;
+            legal_entity_ids: string[];
+            revision: number;
+        };
+        ConsentTextRevisionInput: {
+            revision: number;
+        };
+        /**
+         * @description * `brouillon` - brouillon
+         *     * `presente` - presente
+         *     * `remplace` - remplace
+         *     * `retire` - retire
+         * @enum {string}
+         */
+        ConsentTextStateEnum: "brouillon" | "presente" | "remplace" | "retire";
+        ConsentVisitInput: {
+            source_module: string;
+            source_ref: string;
+        };
+        /** @description Sans ligne citée, tout est retiré. */
+        ConsentWithdrawInput: {
+            targets?: components["schemas"]["ConsentTargetInput"][];
+        };
         ConsolidatedHotelLine: {
             /** @description income, gross, after, below ou net */
             code: string;
@@ -27529,6 +28102,12 @@ export interface components {
          * @enum {string}
          */
         ContactChannelEnum: "telephone" | "email";
+        ContactConsents: {
+            /** Format: uuid */
+            contact_id: string;
+            value: string;
+            lines: components["schemas"]["ConsentLine"][];
+        };
         Contained: {
             /** Format: uuid */
             id: string;
@@ -27870,6 +28449,16 @@ export interface components {
             code: string;
             name: string;
             account_number: string;
+        };
+        CrmEntity: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        CrmTexts: {
+            texts: components["schemas"]["ConsentText"][];
+            /** @description Sociétés que vous pouvez citer. */
+            entities: components["schemas"]["CrmEntity"][];
         };
         Currency: {
             /** Format: uuid */
@@ -38783,7 +39372,29 @@ export interface components {
             /** Format: date-time */
             submitted_at: string | null;
         };
-        PreRegistrationForm: {
+        PreRegistrationAnswer: {
+            /** Format: uuid */
+            contact_id: string;
+            /** Format: uuid */
+            text_id: string;
+            channel: string;
+            decision: components["schemas"]["ConsentAnswerEnum"];
+        };
+        PreRegistrationChoice: {
+            /** Format: uuid */
+            contact_id: string;
+            channel: string;
+            /** @description Contact masqué. */
+            label: string;
+        };
+        PreRegistrationConsent: {
+            purpose: string;
+            /** Format: uuid */
+            text_id: string;
+            body: string;
+            choices: components["schemas"]["PreRegistrationChoice"][];
+        };
+        PreRegistrationInput: {
             first_name: string;
             last_name: string;
             /** Format: date */
@@ -38797,6 +39408,10 @@ export interface components {
             /** Format: time */
             arrival_time?: string | null;
             preferences?: string;
+            consents?: components["schemas"]["PreRegistrationAnswer"][];
+        };
+        PreferenceLinkSent: {
+            email: string;
         };
         PreparationTicket: {
             /** Format: uuid */
@@ -38933,6 +39548,31 @@ export interface components {
             /** @description Encore sur aucun ordre */
             readonly left: string | null;
         };
+        PublicAcceptInput: {
+            /** Format: uuid */
+            contact_id: string;
+            /** Format: uuid */
+            text_id: string;
+            channel: components["schemas"]["ConsentChannelEnum"];
+        };
+        PublicConsentContact: {
+            /** Format: uuid */
+            contact_id: string;
+            label: string;
+            lines: components["schemas"]["PublicConsentLine"][];
+        };
+        PublicConsentLine: {
+            channel: components["schemas"]["ConsentChannelEnum"];
+            purpose: components["schemas"]["ConsentPurposeEnum"];
+            state: components["schemas"]["ConsentStateEnum"];
+            may_accept: boolean;
+        };
+        PublicConsentText: {
+            purpose: components["schemas"]["ConsentPurposeEnum"];
+            /** Format: uuid */
+            text_id: string;
+            body: string;
+        };
         PublicPreRegistration: {
             hotel: string;
             /** Format: date */
@@ -38941,6 +39581,18 @@ export interface components {
             departure: string;
             room_type: string;
             submitted: boolean;
+            consents: components["schemas"]["PreRegistrationConsent"][];
+        };
+        PublicPreferences: {
+            hotel: string;
+            texts: components["schemas"]["PublicConsentText"][];
+            contacts: components["schemas"]["PublicConsentContact"][];
+        };
+        PublicPreferencesInput: {
+            answers?: components["schemas"]["PublicAcceptInput"][];
+            withdrawals?: components["schemas"]["ConsentTargetInput"][];
+            /** @default false */
+            everything: boolean;
         };
         PunchInput: {
             ticket: string;
@@ -43566,6 +44218,17 @@ export interface components {
          * @enum {string}
          */
         SupportRequestInputLevelEnum: "lecture" | "ecriture";
+        Suppression: {
+            /** Format: uuid */
+            id: string;
+            /** @description Vide : seule l'empreinte est gardée. */
+            contact: string;
+            channel: components["schemas"]["ConsentChannelEnum"];
+            purpose: components["schemas"]["ConsentPurposeEnum"];
+            reason: components["schemas"]["ConsentMethodEnum"];
+            /** Format: date-time */
+            created_at: string;
+        };
         SwapAnswerInput: {
             action: components["schemas"]["SwapAnswerInputActionEnum"];
             version: number;
@@ -44192,6 +44855,11 @@ export interface components {
          * @enum {string}
          */
         TerminalStatusEnum: "a_associer" | "actif" | "revoque";
+        TextSender: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         ThirdParty: {
             /** Format: uuid */
             id: string;
@@ -52013,6 +52681,548 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    crm_consent_texts_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrmTexts"];
+                };
+            };
+        };
+    };
+    crm_consent_texts_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentTextCreateInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConsentTextCreateInput"];
+                "multipart/form-data": components["schemas"]["ConsentTextCreateInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentText"];
+                };
+            };
+        };
+    };
+    crm_consent_texts_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentTextEditInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConsentTextEditInput"];
+                "multipart/form-data": components["schemas"]["ConsentTextEditInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentText"];
+                };
+            };
+        };
+    };
+    crm_consent_texts_destroy: {
+        parameters: {
+            query: {
+                revision: number;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    crm_consent_texts_publish_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentTextRevisionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConsentTextRevisionInput"];
+                "multipart/form-data": components["schemas"]["ConsentTextRevisionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentText"];
+                };
+            };
+        };
+    };
+    crm_consent_texts_withdraw_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentTextRevisionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConsentTextRevisionInput"];
+                "multipart/form-data": components["schemas"]["ConsentTextRevisionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentText"];
+                };
+            };
+        };
+    };
+    crm_consents_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `email` - Email
+                 *     * `sms` - Sms
+                 *     * `messagerie` - Messaging
+                 *     * `appel` - Call
+                 */
+                channel?: "email" | "sms" | "messagerie" | "appel";
+                customer?: string;
+                /**
+                 * @description * `accord` - Granted
+                 *     * `refus` - Refused
+                 *     * `retrait` - Withdrawn
+                 */
+                decision?: "accord" | "refus" | "retrait";
+                /**
+                 * @description * `tablette` - Tablet
+                 *     * `papier` - Paper
+                 *     * `telephone` - Phone
+                 *     * `reception` - Desk
+                 *     * `pre_enregistrement` - Online
+                 *     * `lien` - Link
+                 *     * `import` - Import
+                 *     * `fusion` - Merge
+                 *     * `anonymisation` - Erasure
+                 */
+                method?: "tablette" | "papier" | "telephone" | "reception" | "pre_enregistrement" | "lien" | "import" | "fusion" | "anonymisation";
+                page?: number;
+                /**
+                 * @description * `offres` - Offers
+                 *     * `anniversaire` - Birthday
+                 *     * `satisfaction` - Survey
+                 */
+                purpose?: "offres" | "anniversaire" | "satisfaction";
+                /** @description Nom du client. */
+                q?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentJournal"][];
+                };
+            };
+        };
+    };
+    crm_consents_paper_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    crm_consents_import_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ConsentImportInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentImportLine"][];
+                };
+            };
+        };
+    };
+    crm_profiles_consents_retrieve: {
+        parameters: {
+            query?: {
+                source_module?: string;
+                source_ref?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentOverview"];
+                };
+            };
+        };
+    };
+    crm_profiles_consents_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentRecordInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConsentRecordInput"];
+                "multipart/form-data": components["schemas"]["ConsentRecordInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentOverview"];
+                };
+            };
+        };
+    };
+    crm_profiles_consents_link_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferenceLinkSent"];
+                };
+            };
+        };
+    };
+    crm_profiles_consents_papers_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ConsentPaperInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentPaper"];
+                };
+            };
+        };
+    };
+    crm_profiles_consents_pass_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentVisitInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConsentVisitInput"];
+                "multipart/form-data": components["schemas"]["ConsentVisitInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    crm_profiles_consents_questions_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `fr` - fr
+                 *     * `en` - en
+                 */
+                language?: "fr" | "en";
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentQuestion"][];
+                };
+            };
+        };
+    };
+    crm_profiles_consents_withdraw_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ConsentWithdrawInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConsentWithdrawInput"];
+                "multipart/form-data": components["schemas"]["ConsentWithdrawInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    crm_public_preferences_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicPreferences"];
+                };
+            };
+        };
+    };
+    crm_public_preferences_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PublicPreferencesInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PublicPreferencesInput"];
+                "multipart/form-data": components["schemas"]["PublicPreferencesInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    crm_suppressions_list: {
+        parameters: {
+            query?: {
+                contact?: string;
+                page?: number;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Suppression"][];
+                };
             };
         };
     };
@@ -68852,9 +70062,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PreRegistrationForm"];
-                "application/x-www-form-urlencoded": components["schemas"]["PreRegistrationForm"];
-                "multipart/form-data": components["schemas"]["PreRegistrationForm"];
+                "application/json": components["schemas"]["PreRegistrationInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PreRegistrationInput"];
+                "multipart/form-data": components["schemas"]["PreRegistrationInput"];
             };
         };
         responses: {

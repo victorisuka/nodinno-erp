@@ -567,6 +567,20 @@ prix et quantité restante jamais négatifs.
 | `hr_tipline` | Encaissement ou reprise ; un encaissement n'est réparti qu'une fois (`hr_tip_line_once`) | → tippool, → employee |
 | `hr_tipshare` | Part d'une personne, reprise par la paie de la société | → tippool, → employee, → core_legalentity, → contract |
 
+### Relation client (`apps/crm`)
+
+Aucun nom, numéro ni adresse : un contact n'est cité que par une empreinte à clé.
+
+| Table | Rôle | Relations |
+|---|---|---|
+| `crm_consenttext` | Texte d'accord : usage, langue, version ; **figé une fois publié**, sauf son retrait (`text_frozen`) | → core_user |
+| `crm_textsender` | Société citée par un texte ; figée avec lui (`sender_frozen`) | → consenttext, → core_legalentity |
+| `crm_consentevent` | Journal des accords, refus et retraits ; **immuable** (`event_frozen`) | → socle_customer, → core_legalentity, → consenttext, → core_establishment, → consentpaper, → core_user |
+| `crm_consentpaper` | Fiche signée ; **immuable** (`paper_frozen`) | → socle_customer, → core_storedfile, → core_user |
+| `crm_suppression` | Liste d'opposition : empreinte, canal, usage, société ; ne s'efface pas, se lève une fois (`suppression_frozen`) | → core_legalentity, → consentevent |
+| `crm_preferencelink` | Lien personnel d'un client, empreinte du jeton et du contact qui l'a reçu ; lisible sans organisation par le seul jeton exact (`token_select`) | → socle_customer, → core_establishment |
+| `crm_consentpass` | Question passée pour une visite ; réservation citée sans clé étrangère | → socle_customer, → core_user |
+
 ## Migrations
 
 - Ordre : migration générée (`00xx_<sujet>.py`), puis migration SQL d'isolation

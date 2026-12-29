@@ -16,6 +16,7 @@ urlpatterns = [
     path("api/v1/maintenance/", include("apps.maintenance.urls")),
     path("api/v1/laundry/", include("apps.laundry.urls")),
     path("api/v1/hr/", include("apps.hr.urls")),
+    path("api/v1/crm/", include("apps.crm.urls")),
     # Après le CORE, qui garde `events` et `events/<id>` pour le journal des messages.
     path("api/v1/events/", include("apps.events.urls")),
 ]

@@ -88,6 +88,9 @@ import { ReportsPage as EventReportsPage } from '@/features/events/ReportsPage'
 import { ReviewPage as EventReviewPage } from '@/features/events/ReviewPage'
 import { TabPage as EventTabPage } from '@/features/events/TabPage'
 import { SpacesPage as EventSpacesPage } from '@/features/events/SpacesPage'
+import { CrmConfigPage } from '@/features/crm/ConfigPage'
+import { ConsentsPage } from '@/features/crm/ConsentsPage'
+import { PreferencesPage } from '@/features/crm/PreferencesPage'
 import { LaundryArticlesPage } from '@/features/laundry/ArticlesPage'
 import { LinenBatchPage, LinenBatchesPage } from '@/features/laundry/BatchesPages'
 import { LinenBillingPage } from '@/features/laundry/BillingPage'
@@ -364,6 +367,8 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/mes-ordres/:id', MyOrderPage],
   ['/couts-maintenance', MaintenanceCostsPage],
   ['/reglages-maintenance', MaintenanceConfigPage],
+  ['/accords', ConsentsPage],
+  ['/reglages-crm', CrmConfigPage],
   ['/linge', LinenBoardPage],
   ['/linge/mouvements', LinenMovementsPage],
   ['/linge/lots', LinenBatchesPage],
@@ -469,6 +474,7 @@ export default function App() {
       <Route path="/reinitialisation/:token" element={<ResetPasswordPage />} />
       <Route path="/invitation/:token" element={<InvitationPage />} />
       <Route path="/pre-enregistrement/:token" element={<PreRegistrationPage />} />
+      <Route path="/mes-preferences/:token" element={<PreferencesPage />} />
       <Route path="/pointage" element={<ClockPage />} />
       <Route path="/" element={<Private render={(me) => <HomePage me={me} />} />} />
       <Route path="/profil" element={<Private render={(me) => <ProfilePage me={me} />} />} />

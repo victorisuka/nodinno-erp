@@ -210,7 +210,15 @@ def test_the_public_page_shows_little_and_changes_nothing(client, h):
     assert token not in str(PreRegistration.objects.values().get())
     seen = public(client, token)
     assert seen.status_code == 200, seen.content
-    assert set(seen.json()) == {"hotel", "arrival", "departure", "room_type", "submitted"}
+    assert set(seen.json()) == {
+        "hotel",
+        "arrival",
+        "departure",
+        "room_type",
+        "submitted",
+        "consents",
+    }
+    assert seen.json()["consents"] == []  # Module CRM inactif : aucune question.
     assert public(client, token, FORM).status_code == 204
     again = public(client, token)
     assert again.json()["submitted"] is True and SECRET not in again.content.decode()

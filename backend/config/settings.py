@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "apps.events",
     "apps.laundry",
     "apps.hr",
+    "apps.crm",
 ]
 
 MIDDLEWARE = [
@@ -457,6 +458,14 @@ SPECTACULAR_SETTINGS = {
         "EliminationKindEnum": "apps.accounting.models.Elimination.Kind",
         "SealedBookKindEnum": "apps.accounting.models.SealedBook.Kind",
         "LinenStateEnum": "apps.laundry.models.State",
+        "ConsentStateEnum": "apps.crm.services.consents.STATES",
+        "ConsentTextStateEnum": "apps.crm.services.texts.STATES",
+        "ConsentImportStatusEnum": "apps.crm.services.imports.STATUSES",
+        "ConsentChannelEnum": "apps.crm.models.Channel",
+        "ConsentPurposeEnum": "apps.crm.models.Purpose",
+        "ConsentDecisionEnum": "apps.crm.models.Decision",
+        "ConsentAnswerEnum": "apps.crm.models.ANSWERS",
+        "ConsentMethodEnum": "apps.crm.models.Method",
         "LinenCauseEnum": "apps.laundry.models.Cause",
         "LinenTargetEnum": "apps.laundry.models.Allotment.Target",
         "LinenMovementKindEnum": "apps.laundry.models.Movement.Kind",

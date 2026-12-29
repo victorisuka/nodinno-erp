@@ -135,9 +135,8 @@ CORE_MENUS = [
 ]
 
 E = ESTABLISHMENT
-_BUILT_IN = [
-    Manifest("crm", "Relation client", "0.1.0", optional=("pms", "pos", "events")),
-]
+# Modules annoncés avant d'être livrés comme application Django ; aucun aujourd'hui.
+_BUILT_IN: list[Manifest] = []
 
 
 def _app_manifests():
@@ -463,6 +462,8 @@ _DIRECTOR = [
     "training.view",
     "tip_pool.manage",
     "hr_report.view",
+    "contact_consent.view",
+    "contact_consent.create",
 ]
 
 _ACCOUNTANT = [
@@ -591,7 +592,9 @@ _ACCOUNTANT = [
 # 68 : formations et matériel. Le Responsable RH les tient ; un Chef de service lit les certificats
 # de son équipe et remet le matériel.
 # 69 : pourboires et rapports RH (Responsable RH, Directeur).
-TEMPLATE_VERSION = 69
+# 70 : relation client. Le Réceptionniste et le Chef de salle recueillent les accords de contact ;
+# le Responsable relation client (nouveau) règle les textes, le Chargé de marketing (nouveau) lit.
+TEMPLATE_VERSION = 70
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -630,6 +633,7 @@ TEMPLATES = {
             "customer.sensitive",
             "health_note.view",
             "health_note.manage",
+            "contact_consent.create",
             # Prend aussi les réservations du restaurant.
             "table_reservation.manage",
             "event_sheet.view",
@@ -761,6 +765,7 @@ TEMPLATES = {
             "purchase_request.cancel",
             "maintenance_request.create",
             "customer.create",
+            "contact_consent.create",
             "event_sheet.view",
         ],
     ),
@@ -948,6 +953,24 @@ TEMPLATES = {
             "timesheet.validate",
             "training.view",
             "issued_item.manage",
+        ],
+    ),
+    # Dans un petit hôtel, le directeur porte les deux rôles suivants (CRM, 2.2).
+    "responsable_relation_client": (
+        "Responsable relation client",
+        [
+            "customer.create",
+            "customer.edit",
+            "contact_consent.view",
+            "contact_consent.create",
+            "crm_config.manage",
+        ],
+    ),
+    "charge_marketing": (
+        "Chargé de marketing",
+        [
+            "customer.view",
+            "contact_consent.view",
         ],
     ),
     # Ni folio ni identité du client (RG-HSK-04).

@@ -114,6 +114,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0101](decisions/0101-elements-variables-de-paie.md) | Ressources humaines : éléments variables de paie (HR-L7) | Période par société, sans trou ; contenu = dû moins déjà transmis, donc régularisation automatique ; clôture figée par la base ; primes et retenues accordées par un autre ; verrou des chefs dès le contrôle ; export CSV ou Excel avec codes, motif, empreinte et expiration ; aucun salaire calculé |
 | [0102](decisions/0102-formations-materiel-arrivees-departs.md) | Ressources humaines : formations, matériel, arrivées et départs (HR-L8) | Exigence par fonction ou service, alerte ou blocage des nouveaux créneaux ; certificats figés ; matériel non rendu sans retenue ; un départ porte une seule date partout, se prévisualise et s'annule avant sa fin ; fin d'accès portée par le CORE ; aucun préavis proposé |
 | [0103](decisions/0103-echanges-besoins-pourboires-rapports.md) | Ressources humaines : échanges, besoins calculés, pourboires et rapports (HR-L9) | Trois accords, puis une nouvelle version du planning ; besoins proposés, jamais enregistrés seuls, sans valeur par défaut ; pourboires répartis une seule fois, figés, confirmés par une personne sans part ; rapports sans salaire, motifs d'absence à partir de cinq personnes |
+| [0104](decisions/0104-accords-de-contact.md) | Relation client : accords de contact (CRM-L1) | Journal immuable par contact, canal, usage et société ; sans texte publié par l'organisation, rien ne se recueille ; après un retrait, seul le client redonne son accord ; contacts cités par empreinte à clé ; à la fusion, le refus l'emporte |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 
@@ -189,6 +190,7 @@ Les décisions S1 à S9 des spécifications du Socle sont reprises telles quelle
 | Logiciel de paie du client pilote et ses codes ; durée de garde des fichiers de paie (30 jours) ; retenues permises par le droit local | 0101, client pilote et conseil juridique local, **avant le premier export** |
 | Préavis de licenciement et de démission en RDC (durée, ancienneté, jours ouvrables ou de calendrier) ; formations obligatoires par poste ; documents de fin de contrat ; durée de garde des dossiers après un départ | 0102, conseil juridique local, **avant le premier départ réel** |
 | Traitement fiscal et social des pourboires ; écriture de leur versement | 0103, expert-comptable, **avant la première répartition réelle** |
+| Textes d'accord de contact et leur durée ; garde des fiches signées après une anonymisation ; prestataires hors de RDC | 0104, conseil juridique local, **avant le premier recueil réel** |
 | Points d'un départ et d'une recouche, travail d'une personne par jour | 0103, à mesurer avec l'hôtel pilote |
 | Montants d'auto-validation et de justificatif (0 par défaut : toujours) ; comptes de liaison 18 et comptes réservés aux automatismes | 0071, comptable |
 | Paliers et étapes d'approbation, tolérances de quantité ; écart de prix toléré à la facture et plafond du Directeur | 0059, 0068, porteur du projet |

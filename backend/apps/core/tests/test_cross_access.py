@@ -44,6 +44,8 @@ def tenants(tenants):
             modules.activate(tenant.establishment.pk, "laundry")
             modules.subscribe("hr", starts_on=date(2020, 1, 1))
             modules.activate(tenant.establishment.pk, "hr")
+            modules.subscribe("crm", starts_on=date(2020, 1, 1))
+            modules.activate(tenant.establishment.pk, "crm")
     return tenants
 
 
@@ -357,6 +359,46 @@ def _upkeep(kind):
             if kind in ("time", "part", "expense"):
                 return [order.pk, uuid4()]
             return [order.pk]
+
+    return build
+
+
+def _consent(kind):
+    """Argument d'une route des accords : texte, ou décision avec sa fiche signée."""
+
+    def build(tenant):
+        from apps.core.services import rights
+        from apps.crm.services import consents, contacts, texts
+
+        with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+            held = rights.for_membership(tenant.membership.pk)
+            text = texts.create(
+                held,
+                purpose="offres",
+                language="fr",
+                body="Texte",
+                legal_entity_ids=[tenant.entity.pk],
+            )
+            if kind == "text":
+                return [text.pk]
+            texts.publish(held, text.pk, expected_revision=1, user_id=tenant.user.pk)
+            paper = consents.add_paper(tenant.customer.pk, b"%PDF-1.4", user_id=tenant.user.pk)
+            contact = contacts.of(tenant.customer)[0]
+            answer = {
+                "contact_id": contact.pk,
+                "text_id": text.pk,
+                "channel": "email",
+                "decision": "accord",
+            }
+            return [
+                consents.record(
+                    tenant.customer.pk,
+                    establishment_id=tenant.establishment.pk,
+                    answers=[answer],
+                    method="papier",
+                    paper_id=paper.pk,
+                )[0].pk
+            ]
 
     return build
 
@@ -2116,6 +2158,42 @@ CLIENT_ROUTES = {
         _feast("slot"),
         {"put": {"version": 1, **FEAST_SLOT}, "delete": None},
     ),
+    "crm-customer-consents": (
+        "customer",
+        {
+            "get": None,
+            "post": {
+                "method": "tablette",
+                "answers": [
+                    {
+                        "contact_id": str(uuid4()),
+                        "text_id": str(uuid4()),
+                        "channel": "email",
+                        "decision": "accord",
+                    }
+                ],
+            },
+        },
+    ),
+    "crm-consent-questions": ("customer", {"get": None}),
+    "crm-consent-withdraw": ("customer", {"post": {}}),
+    "crm-consent-pass": ("customer", {"post": {"source_module": "pms", "source_ref": "x"}}),
+    "crm-preference-link": ("customer", {"post": {}}),
+    "crm-consent-papers": (None, {"post": None}),
+    "crm-consent-journal": (None, {"get": None}),
+    "crm-consent-import": (None, {"post": None}),
+    "crm-consent-paper": (_consent("event"), {"get": None}),
+    "crm-suppressions": (None, {"get": None}),
+    "crm-text-list": (None, {"get": None, "post": None}),
+    "crm-text": (
+        _consent("text"),
+        {
+            "put": {"revision": 1, "body": "x", "legal_entity_ids": [str(uuid4())]},
+            "delete": None,
+        },
+    ),
+    "crm-text-publish": (_consent("text"), {"post": {"revision": 1}}),
+    "crm-text-withdraw": (_consent("text"), {"post": {"revision": 1}}),
     "laundry-balances": (None, {"get": None}),
     "laundry-options": (None, {"get": None}),
     "laundry-type-list": (None, {"get": None, "post": None}),
@@ -3225,7 +3303,12 @@ CLOCK_ROUTES = {
     "hr-clock-punch",
     "hr-clock-sync",
 }
-PUBLIC_ROUTES = IDENTITY_ROUTES | CLOCK_ROUTES | {"health", "pms-public-pre-registration", None}
+# Centre de préférences : lui aussi présente un jeton, testé dans apps/crm/tests/test_links.py.
+PUBLIC_ROUTES = (
+    IDENTITY_ROUTES
+    | CLOCK_ROUTES
+    | {"health", "pms-public-pre-registration", "crm-public-preferences", None}
+)
 
 
 def url_for(name, tenant):

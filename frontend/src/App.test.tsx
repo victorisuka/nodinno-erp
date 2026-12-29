@@ -5647,3 +5647,77 @@ test('réglages : une règle de ménage dit les points et la capacité', async (
   fireEvent.submit(screen.getByLabelText('Points pour un départ').closest('form')!)
   await waitFor(() => expect(lastBody('POST', '/hr/staffing-rules')).toEqual({ department_id: 's1', source: 'menage', position_id: null, outlet_id: null, team: '', capacity: '15', departure_points: '1', stayover_points: '0.5', starts: '08:00', ends: '16:00' }))
 })
+
+const asking = {
+  purpose: 'offres', text_id: 't1', language: 'fr', body: 'Voulez-vous nos offres ?',
+  choices: [{ contact_id: 'c1', channel: 'email', value: 'awa@example.test', label: 'a•••@example.test', state: 'aucun' }],
+}
+const bodyOf = (method: string, url: string) => {
+  const call = vi.mocked(fetch).mock.calls.find(([u, init]) => String(u) === url && init?.method === method)
+  return JSON.parse(String(call?.[1]?.body))
+}
+
+test('centre de préférences : rien n’est choisi d’avance, puis le client accepte ou arrête tout', async () => {
+  const url = '/api/v1/crm/public/preferences/jeton'
+  open('/mes-preferences/jeton', {
+    'GET /api/v1/me': [403, { code: 'NON_AUTHENTIFIE' }],
+    [`GET ${url}`]: [200, {
+      hotel: 'Hôtel du Lac', texts: [{ purpose: 'offres', text_id: 't1', body: 'Voulez-vous nos offres ?' }],
+      contacts: [{ contact_id: 'c1', label: 'a•••@example.test', lines: [
+        { channel: 'email', purpose: 'offres', state: 'aucun', may_accept: true },
+      ] }],
+    }],
+    [`POST ${url}`]: [204, null],
+  })
+  const yes = await screen.findByRole('button', { name: 'Oui' })
+  const no = screen.getByRole('button', { name: 'Non' })
+  expect([yes, no].map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false'])
+  expect(yes.className).toBe(no.className)
+  const save = screen.getByRole('button', { name: 'Enregistrer mes choix' }) as HTMLButtonElement
+  expect(save.disabled).toBe(true)
+  fireEvent.click(yes)
+  fireEvent.click(save)
+  expect(await screen.findByText('Vos choix sont enregistrés.')).toBeTruthy()
+  expect(bodyOf('POST', url)).toEqual({ answers: [{ contact_id: 'c1', channel: 'email', text_id: 't1' }], withdrawals: [] })
+  vi.mocked(fetch).mockClear()
+  fireEvent.click(screen.getByRole('button', { name: 'Ne plus rien recevoir' }))
+  await vi.waitFor(() => expect(bodyOf('POST', url)).toEqual({ everything: true }))
+})
+
+test('pré-enregistrement : la question d’accord part avec la fiche', async () => {
+  const url = '/api/v1/pms/public/pre-registration/jeton'
+  open('/pre-enregistrement/jeton', {
+    'GET /api/v1/me': [403, { code: 'NON_AUTHENTIFIE' }],
+    [`GET ${url}`]: [200, {
+      hotel: 'Hôtel du Lac', arrival: '2030-01-01', departure: '2030-01-03', room_type: 'Double', submitted: false, consents: [asking],
+    }],
+    [`POST ${url}`]: [204, null],
+  })
+  expect(await screen.findByText('Voulez-vous nos offres ?')).toBeTruthy()
+  for (const [label, value] of [['Prénom', 'Awa'], ['Nom', 'Diallo'], ['Numéro de la pièce', 'OP-1']]) {
+    fireEvent.change(screen.getByLabelText(label), { target: { value } })
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Non' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Envoyer ma fiche' }))
+  expect(await screen.findByText(/votre fiche est reçue/)).toBeTruthy()
+  expect(bodyOf('POST', url).consents).toEqual([{ text_id: 't1', contact_id: 'c1', channel: 'email', decision: 'refus' }])
+})
+
+test('réglages de la relation client : un brouillon se publie, un texte publié ne se modifie plus', async () => {
+  const here = { ...context(), establishment: { id: 'e1', permissions: ['crm_config.manage'], modules: { crm: 'actif' } } }
+  const text = { purpose: 'offres', language: 'fr', body: 'Texte A', version: null, published_at: null, withdrawn_at: null, revision: 3, senders: [{ id: 's1', name: 'Kivu SARL' }] }
+  open('/reglages-crm', {
+    'GET /api/v1/me': [200, { ...me, organisations: [me.organisations[0]] }],
+    'GET /api/v1/me/context': [200, here],
+    'GET /api/v1/crm/consent-texts': [200, {
+      entities: [{ id: 's1', name: 'Kivu SARL' }],
+      texts: [{ ...text, id: 'x1', state: 'brouillon' }, { ...text, id: 'x2', body: 'Texte B', version: 1, published_at: '2030-01-01T10:00:00Z', state: 'presente' }],
+    }],
+    'POST /api/v1/crm/consent-texts/x1/publish': [200, {}],
+  })
+  expect(await screen.findByText('Texte B')).toBeTruthy()
+  expect(screen.getAllByRole('button', { name: 'Modifier' })).toHaveLength(1)
+  vi.stubGlobal('confirm', () => true)
+  fireEvent.click(screen.getByRole('button', { name: 'Publier' }))
+  await vi.waitFor(() => expect(bodyOf('POST', '/api/v1/crm/consent-texts/x1/publish')).toEqual({ revision: 3 }))
+})

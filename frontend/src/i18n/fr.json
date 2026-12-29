@@ -341,6 +341,10 @@
       "trainings": "Formations",
       "tips": "Pourboires",
       "reports": "Rapports"
+    },
+    "crm": {
+      "consents": "Accords de contact",
+      "config": "Réglages de la relation client"
     }
   },
   "context": {
@@ -543,7 +547,8 @@
     "hrLeaveAdvance": "Congés : jours qu’un salarié peut prendre avant de les avoir acquis (0 : interdit)",
     "hrLateTolerance": "Pointage : écart toléré, en minutes, avant de signaler un retard, un départ anticipé ou un dépassement",
     "hrClockPhoto": "Pointage : montrer la photo du salarié sur la tablette après son code",
-    "hrPayrollFile": "Paie : jours pendant lesquels un fichier exporté reste téléchargeable"
+    "hrPayrollFile": "Paie : jours pendant lesquels un fichier exporté reste téléchargeable",
+    "crmConsentRenewal": "Durée d’un accord de contact avant renouvellement (mois)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -729,7 +734,8 @@
       "employee.swap_approved": "L’échange du {{day}} est validé : votre planning a changé.",
       "employee.swap_refused": "L’échange du {{day}} est refusé. Le motif est dans « Mon espace ».",
       "employee.swap_expired": "L’échange du {{day}} n’est plus possible : le créneau a changé ou commencé.",
-      "employee.tips_shared": "Vos pourboires sont répartis : {{outlet}}. Votre part est dans « Mon espace »."
+      "employee.tips_shared": "Vos pourboires sont répartis : {{outlet}}. Votre part est dans « Mon espace ».",
+      "consent.many": "{{name}} a enregistré l’accord de contact de plus de {{count}} clients en une heure. Vérifiez le journal des accords."
     }
   },
   "organisationStatus": {
@@ -10210,5 +10216,130 @@
       "certificates": "Certifications exigées, aujourd’hui",
       "noCertificate": "Aucune fonction n’exige de certification."
     }
+  },
+  "preferences": {
+    "title": "Vos préférences de contact",
+    "intro": "Choisissez ce que vous acceptez de recevoir. Vous pouvez changer d’avis à tout moment, sans donner de motif.",
+    "free": "Vous êtes libre d’accepter ou de refuser : votre séjour n’en dépend pas. Sans réponse, nous ne vous écrirons pas.",
+    "yes": "Oui",
+    "no": "Non",
+    "save": "Enregistrer mes choix",
+    "leave": "Ne pas répondre",
+    "saved": "Vos choix sont enregistrés.",
+    "stopAll": "Ne plus rien recevoir",
+    "nothing": "Aucun accord n’est enregistré pour vous.",
+    "onlyThere": "Pour redonner votre accord sur ce contact, ouvrez un lien reçu à cette adresse ou demandez à la réception.",
+    "closed": "Ce lien n’est plus valable. Demandez-en un nouveau à l’hôtel.",
+    "otherLanguage": "Read this page in English",
+    "purposes": {
+      "offres": "Offres et nouveautés",
+      "anniversaire": "Anniversaire",
+      "satisfaction": "Questionnaire de satisfaction"
+    },
+    "channels": {
+      "email": "E-mail",
+      "sms": "SMS",
+      "messagerie": "Messagerie",
+      "appel": "Appel"
+    }
+  },
+  "crm": {
+    "title": "Accords de contact",
+    "toAsk": "À demander",
+    "noContact": "Cette fiche n’a ni adresse e-mail ni téléphone.",
+    "channel": "Canal",
+    "purpose": "Usage",
+    "decision": "Décision",
+    "customer": "Nom du client",
+    "method": "Mode de recueil",
+    "language": "Langue",
+    "languageOfClient": "Celle du client",
+    "states": {
+      "aucun": "Jamais demandé",
+      "accord": "Accord",
+      "refus": "Refus",
+      "retrait": "Retrait",
+      "oppose": "Opposé",
+      "a_renouveler": "À renouveler"
+    },
+    "methods": {
+      "tablette": "Tablette",
+      "papier": "Fiche signée",
+      "telephone": "Téléphone",
+      "reception": "Demande à l’hôtel",
+      "pre_enregistrement": "Pré-enregistrement",
+      "lien": "Lien personnel",
+      "import": "Ancien fichier",
+      "fusion": "Fusion de fiches",
+      "anonymisation": "Anonymisation"
+    },
+    "since": "{{date}}, {{method}}",
+    "withdraw": "Retirer",
+    "withdrawNamed": "Retirer l’accord {{purpose}}, {{channel}}",
+    "withdrawAll": "Tout retirer",
+    "confirmWithdrawAll": "Retirer tous les accords de ce client ? L’effet est immédiat et lui seul pourra les redonner.",
+    "withdrawn": "Le retrait est enregistré.",
+    "ask": "Poser la question",
+    "pass": "Passer",
+    "sendLink": "Envoyer son lien au client",
+    "linkSent": "Le lien part à {{email}}.",
+    "recorded": "Les réponses sont enregistrées.",
+    "record": "Enregistrer les réponses",
+    "methodHelp": {
+      "tablette": "Le client lit et choisit lui-même. L’écran ne montre ni son nom ni sa fiche.",
+      "papier": "Reportez les cases cochées par le client et joignez la fiche signée.",
+      "telephone": "Lisez le texte au client. Une confirmation avec un lien de retrait part à son adresse e-mail."
+    },
+    "handTablet": "Tourner l’écran vers le client",
+    "signedPaper": "Fiche signée (PDF ou photo)",
+    "noText": "Aucun texte d’accord n’est publié pour cette société : la question ne peut pas être posée.",
+    "journalHelp": "Chaque décision donnée à la société de cet hôtel. Une ligne ne se modifie pas.",
+    "views": {
+      "journal": "Journal",
+      "opposition": "Liste d’opposition"
+    },
+    "noEvent": "Aucune décision ne correspond.",
+    "oldContact": "ancien contact",
+    "textShown": "Texte présenté : version {{version}}, {{language}}",
+    "openPaper": "Ouvrir la fiche signée",
+    "oppositionHelp": "Ces contacts ne reçoivent plus rien pour l’usage indiqué, même après un import. Seul le client peut lever son opposition.",
+    "exactContact": "E-mail ou téléphone exact",
+    "check": "Vérifier",
+    "notOpposed": "Ce contact n’est pas dans la liste.",
+    "noOpposition": "La liste est vide.",
+    "hiddenContact": "Contact effacé",
+    "configHelp": "Les textes que lisent vos clients, et la reprise d’anciens accords.",
+    "texts": "Textes d’accord",
+    "textsHelp": "Nodinno n’en fournit aucun : faites valider les vôtres par un conseil local. Tant qu’un usage n’a pas de texte publié, la question n’est pas posée.",
+    "newText": "Nouveau texte",
+    "noTextYet": "Aucun texte. Aucun accord ne peut être recueilli.",
+    "textStates": {
+      "brouillon": "Brouillon",
+      "presente": "Présenté",
+      "remplace": "Remplacé",
+      "retire": "Retiré"
+    },
+    "versionOf": "Version {{version}}, publiée le {{date}}",
+    "sentBy": "Messages envoyés par : {{names}}",
+    "publish": "Publier",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "stop": "Ne plus présenter",
+    "confirmPublish": "Publier ce texte ? Il ne pourra plus être modifié. Les accords déjà donnés gardent le texte de leur époque.",
+    "confirmDelete": "Supprimer ce brouillon ?",
+    "confirmStop": "Ne plus présenter ce texte ? Aucun accord ne sera recueilli pour cet usage avant une nouvelle publication.",
+    "body": "Texte lu par le client",
+    "senders": "Sociétés citées",
+    "sendersHelp": "L’accord vaut pour chaque société cochée. Le texte doit toutes les nommer.",
+    "saveDraft": "Enregistrer le brouillon",
+    "import": "Reprendre d’anciens accords",
+    "importHelp": "Fichier CSV avec les colonnes contact, canal (email, sms, messagerie, appel), usage (offres, anniversaire, satisfaction), date et origine. Sans date ni origine, une ligne est refusée.",
+    "importFile": "Fichier CSV",
+    "importCheck": "Vérifier le fichier",
+    "importReady": "Accords à reprendre : {{ready}}. Lignes refusées : {{refused}}. Rien n’est encore enregistré.",
+    "importDone": "Accords repris : {{ready}}. Lignes refusées : {{refused}}.",
+    "importLine": "Ligne {{line}}, {{contact}} : {{message}}",
+    "importConfirm_one": "Reprendre {{count}} accord",
+    "importConfirm_other": "Reprendre {{count}} accords"
   }
 }

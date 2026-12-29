@@ -17,6 +17,9 @@ from apps.socle.services import customers, documents
 from .. import pdf
 from ..models import Reservation
 
+# Cases d'accord de contact, fournies par un module qui les connaît (CRM) :
+# fonction (client, établissement) → [{title, body, choices}].
+CONSENT_SOURCES = []
 DOCUMENTS = [
     ("passeport", "Passeport"),
     ("cni", "Carte d'identité"),
@@ -135,6 +138,7 @@ def content_of(reservation, *, sensitive: bool) -> dict:
         },
         "guest": _guest(principal, sensitive=sensitive, today=now.date()),
         "companions": others,
+        "consents": [row for source in CONSENT_SOURCES for row in source(principal, hotel)],
         # Une ligne vide par personne attendue et pas encore nommée.
         "blank_companions": max(people - 1 - len(others), 0),
     }

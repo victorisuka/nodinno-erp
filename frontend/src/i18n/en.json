@@ -36,5 +36,31 @@
     "privacy": "This information is used for your registration. What you enter is encrypted, seen only by reception, then deleted once checked. Do not give any health information here: please speak to reception.",
     "closed": "This link is no longer valid. Please ask the hotel for a new one.",
     "otherLanguage": "Lire cette page en français"
+  },
+  "preferences": {
+    "title": "Your contact preferences",
+    "intro": "Choose what you agree to receive. You can change your mind at any time, without giving a reason.",
+    "free": "You are free to accept or refuse: your stay does not depend on it. If you do not answer, we will not write to you.",
+    "yes": "Yes",
+    "no": "No",
+    "save": "Save my choices",
+    "leave": "Do not answer",
+    "saved": "Your choices have been saved.",
+    "stopAll": "Stop receiving anything",
+    "nothing": "No consent is recorded for you.",
+    "onlyThere": "To agree again for this contact, open a link received at that address or ask reception.",
+    "closed": "This link is no longer valid. Please ask the hotel for a new one.",
+    "otherLanguage": "Lire cette page en français",
+    "purposes": {
+      "offres": "Offers and news",
+      "anniversaire": "Birthday",
+      "satisfaction": "Satisfaction survey"
+    },
+    "channels": {
+      "email": "Email",
+      "sms": "SMS",
+      "messagerie": "Messaging",
+      "appel": "Call"
+    }
   }
 }

@@ -331,12 +331,26 @@ class SentLinkSerializer(serializers.Serializer):
     expires_at = serializers.DateTimeField()
 
 
+class PreRegistrationChoiceSerializer(serializers.Serializer):
+    contact_id = serializers.UUIDField()
+    channel = serializers.CharField()
+    label = serializers.CharField(help_text="Contact masqué.")
+
+
+class PreRegistrationConsentSerializer(serializers.Serializer):
+    purpose = serializers.CharField()
+    text_id = serializers.UUIDField()
+    body = serializers.CharField()
+    choices = PreRegistrationChoiceSerializer(many=True)
+
+
 class PublicPreRegistrationSerializer(serializers.Serializer):
     hotel = serializers.CharField()
     arrival = serializers.DateField()
     departure = serializers.DateField()
     room_type = serializers.CharField()
     submitted = serializers.BooleanField()
+    consents = PreRegistrationConsentSerializer(many=True)
 
 
 class PreRegistrationForm(serializers.Serializer):
@@ -350,6 +364,18 @@ class PreRegistrationForm(serializers.Serializer):
     document_country = serializers.RegexField(r"^[A-Za-z]{2}$", required=False, allow_blank=True)
     arrival_time = serializers.TimeField(required=False, allow_null=True)
     preferences = serializers.CharField(max_length=500, required=False, allow_blank=True)
+
+
+class PreRegistrationAnswer(serializers.Serializer):
+    contact_id = serializers.UUIDField()
+    text_id = serializers.UUIDField()
+    channel = serializers.CharField(max_length=20)
+    decision = serializers.ChoiceField(choices=["accord", "refus"])
+
+
+class PreRegistrationInput(PreRegistrationForm):
+    # Sans réponse, rien n'est enregistré : le silence vaut refus.
+    consents = PreRegistrationAnswer(many=True, required=False, max_length=60)
 
 
 class ReviewSerializer(PreRegistrationForm):
@@ -373,9 +399,9 @@ class PublicPreRegistrationView(PublicAPIView):
         view = pre_registration.public_view(token, languages.code(get_language()))
         return Response(PublicPreRegistrationSerializer(view).data)
 
-    @extend_schema(request=PreRegistrationForm, responses={204: None})
+    @extend_schema(request=PreRegistrationInput, responses={204: None})
     def post(self, request, token):
-        pre_registration.submit(token, valid(PreRegistrationForm, request))
+        pre_registration.submit(token, valid(PreRegistrationInput, request))
         return Response(status=204)
 
 

@@ -496,10 +496,11 @@ def _erase(customer) -> None:
     customer.search_text = ""
     customer.version += 1
     customer.save()
-    for model in (CustomerContact, CustomerAddress, CustomerIdentityDocument):
-        model.objects.filter(customer=customer).delete()
+    # Avant d'effacer les contacts : le CRM en garde l'empreinte dans sa liste d'opposition.
     for handler in ANONYMISATION_HANDLERS:
         handler(customer)
+    for model in (CustomerContact, CustomerAddress, CustomerIdentityDocument):
+        model.objects.filter(customer=customer).delete()
 
 
 def anonymise(customer_id) -> Customer:
