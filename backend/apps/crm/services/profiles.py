@@ -20,7 +20,7 @@ from apps.socle.services import history as pieces
 from apps.socle.services import money
 
 from ..models import CustomerFact, CustomerMetric, CustomerProfile, PreferenceType
-from . import birthdays, complaints, measures, tastes
+from . import birthdays, complaints, loyalty, measures, tastes
 
 Kind = CustomerFact.Kind
 SUMMARY, VIEW, AMOUNTS = (
@@ -221,4 +221,5 @@ def summary(customer, establishment_id, *, use="", start=None, end=None) -> dict
         "preferences": tastes.useful(customer, USES[use], SHOWN) if use else [],
         "birthday": birthdays.between(profile, start, end),
         "complaint": complaints.open_for(customer, establishment_id),
+        "loyalty": loyalty.summary(customer, establishment_id),
     }

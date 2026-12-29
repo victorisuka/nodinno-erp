@@ -607,6 +607,13 @@ Aucun nom, numéro ni adresse : un contact n'est cité que par une empreinte à 
 | `crm_surveyresponse` | Réponse : note 0 à 10, trois notes 1 à 5, commentaire ; **figée**, se masque (`response_frozen`) | → survey, → surveyinvitation, → socle_customer, → complaint |
 | `crm_review` | Avis public saisi ou importé, unique par empreinte ; **figé**, se masque (`review_frozen`) | → core_establishment, → socle_customer, → complaint |
 | `crm_deadcontact` | Empreinte d'une adresse rejetée définitivement | |
+| `crm_loyaltyprogram` | Programme de fidélité, un par organisation : nom, fin annoncée | |
+| `crm_loyaltyversion` | Règles, niveaux et règlement datés ; numéro 0 = brouillon ; **figée** une fois publiée | → loyaltyprogram |
+| `crm_loyaltyhouse` | Établissement participant : premier et dernier jour | → core_establishment |
+| `crm_loyaltyaccount` | Compte d'un membre : numéro, niveau, règlement accepté ; un seul ouvert par client ; **le solde n'y est pas** | → socle_customer, → loyaltyversion, → loyaltyaccount (`merged_into`) |
+| `crm_loyaltystep` | Niveaux successifs ; **immuable** | → loyaltyaccount |
+| `crm_loyaltymovement` | Grand livre des points ; unique par `(kind, source_ref)` ; **immuable**, sauf le motif qui s'efface | → loyaltyaccount, → loyaltyversion |
+| `crm_loyaltyadjustment` | Ajustement demandé et sa réponse | → loyaltyaccount, → core_establishment |
 
 ## Migrations
 

@@ -79,6 +79,16 @@ PARTS = {
         ),
         (24, 40, 76, 34),
     ),
+    "loyalty": (
+        ("Fidélité", "Loyalty"),
+        (
+            ("Date", "Date"),
+            ("Mouvement", "Movement"),
+            ("Référence", "Reference"),
+            ("Points", "Points"),
+        ),
+        (24, 70, 46, 34),
+    ),
 }
 
 

@@ -493,6 +493,7 @@ def test_the_desk_sees_the_summary_and_nothing_more(client, two):
         "preferences": [],
         "birthday": None,
         "complaint": None,
+        "loyalty": None,
     }
     for part in ("", "/timeline", "/amounts"):
         assert client.get(path + part, headers=two.headers).status_code == 403

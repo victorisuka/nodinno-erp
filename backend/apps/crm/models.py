@@ -1337,3 +1337,258 @@ class Review(TenantModel):
 
     def __str__(self):
         return self.platform
+
+
+# Fidélité (section 8). Le programme appartient à l'organisation.
+
+
+class LoyaltyProgram(TenantModel):
+    """Le programme de l'organisation : des règles datées, et une fin quand elle est décidée."""
+
+    name = models.CharField(max_length=80)
+    ends_on = models.DateField(null=True)
+    # Rang de la dernière annonce à faire aux membres : baisse d'avantage, ou fin.
+    notice = models.PositiveIntegerField(default=0)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("loyaltyprogram"),
+            models.UniqueConstraint(fields=["organisation"], name="crm_loyaltyprogram_one"),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class LoyaltyVersion(TenantModel):
+    """Règlement et règles de gain, datés. Publiés, ils ne changent plus (RG-FID-01, RG-FID-09)."""
+
+    program = models.ForeignKey(LoyaltyProgram, on_delete=models.PROTECT, related_name="versions")
+    # Zéro : le brouillon.
+    number = models.PositiveIntegerField(default=0)
+    # Points par unité de la devise principale, hors taxe.
+    base_rate = models.DecimalField(max_digits=10, decimal_places=4, default=0)
+    # Valeur d'un point dans cette devise : elle sert à dire ce que le programme rend.
+    point_value = models.DecimalField(max_digits=10, decimal_places=4, default=0)
+    currency = models.CharField(max_length=3)
+    families = models.JSONField(default=list)
+    excluded_sources = models.JSONField(default=list)
+    exclude_events = models.BooleanField(default=True)
+    expiry_months = models.PositiveSmallIntegerField(default=0)
+    approval_over = models.PositiveIntegerField(default=0)
+    # [{"key", "name": {fr, en}, "nights", "points", "multiplier", "benefits": {fr: [], en: []}}]
+    levels = models.JSONField(default=list)
+    # Règlement validé par l'organisation : {"fr", "en"}.
+    terms = models.JSONField(default=dict)
+    valid_from = models.DateField(null=True)
+    published_at = models.DateTimeField(null=True)
+    author = person()
+    # Moins favorable que la précédente : annoncée aux membres 60 jours avant.
+    reduced = models.BooleanField(default=False)
+    # Les niveaux ont été revus à sa prise d'effet.
+    started_at = models.DateTimeField(null=True)
+    revision = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("loyaltyversion"),
+            models.UniqueConstraint(
+                fields=["organisation", "program", "number"], name="crm_loyaltyversion_once"
+            ),
+            models.CheckConstraint(
+                condition=Q(number=0, published_at=None)
+                | Q(number__gt=0, published_at__isnull=False, valid_from__isnull=False),
+                name="crm_loyaltyversion_state",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.program_id} {self.number}"
+
+
+class LoyaltyHouse(TenantModel):
+    """Période où un établissement participe au programme."""
+
+    establishment = cited(Establishment)
+    joined_on = models.DateField()
+    left_on = models.DateField(null=True)
+
+    class Meta:
+        constraints = [
+            org_id("loyaltyhouse"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment"],
+                condition=Q(left_on=None),
+                name="crm_loyaltyhouse_open",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.establishment_id} {self.joined_on}"
+
+
+class LoyaltyAccount(TenantModel):
+    """Compte d'un membre. Son solde n'est écrit nulle part : c'est la somme de ses mouvements."""
+
+    class Status(models.TextChoices):
+        ACTIVE = "actif"
+        SUSPENDED = "suspendu"
+        CLOSED = "clos"
+
+    # Vide après une anonymisation.
+    customer = cited(Customer, null=True)
+    number = models.CharField(max_length=12)
+    status = models.CharField(max_length=10, choices=Status, default=Status.ACTIVE)
+    joined_on = models.DateField()
+    establishment = cited(Establishment)
+    method = models.CharField(max_length=20, choices=Method)
+    collected_by = person()
+    # Le règlement accepté.
+    terms = cited(LoyaltyVersion)
+    level = models.CharField(max_length=36)
+    level_since = models.DateField()
+    # Anniversaire du niveau, seule date où il peut baisser ; vide au premier niveau.
+    review_on = models.DateField(null=True)
+    descent_warned_on = models.DateField(null=True)
+    # Dernier gain ou dernière utilisation : l'expiration en dépend.
+    active_on = models.DateField()
+    expiry_warned_on = models.DateField(null=True)
+    # Dernière annonce du programme envoyée à ce membre.
+    told_notice = models.PositiveIntegerField(default=0)
+    # Un salarié ne touche pas à son propre compte (RG-FID-07) ; lien déclaré par un responsable.
+    staff = person()
+    # Fusion de deux fiches : les mouvements de ce compte se lisent avec ceux de l'autre.
+    merged_into = models.ForeignKey(
+        "self", on_delete=models.PROTECT, null=True, related_name="absorbed"
+    )
+    closed_at = models.DateTimeField(null=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("loyaltyaccount"),
+            models.UniqueConstraint(
+                fields=["organisation", "number"], name="crm_loyaltyaccount_number"
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "customer"],
+                condition=~Q(status="clos"),
+                name="crm_loyaltyaccount_one",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["organisation", "status", "review_on"], name="crm_loyalty_review")
+        ]
+
+    def __str__(self):
+        return self.number
+
+
+class LoyaltyStep(TenantModel):
+    """Niveau atteint à une date : les points d'une vente suivent celui du jour du départ."""
+
+    class Reason(models.TextChoices):
+        JOINED = "adhesion"
+        UP = "montee"
+        DOWN = "descente"
+        MERGE = "fusion"
+
+    account = models.ForeignKey(LoyaltyAccount, on_delete=models.PROTECT, related_name="steps")
+    level = models.CharField(max_length=36)
+    since = models.DateField()
+    reason = models.CharField(max_length=10, choices=Reason)
+
+    class Meta:
+        constraints = [org_id("loyaltystep")]
+
+    def __str__(self):
+        return f"{self.account_id} {self.level}"
+
+
+class LoyaltyMovement(TenantModel):
+    """Points gagnés, repris ou ajustés. Un mouvement ne se modifie ni ne se supprime."""
+
+    class Kind(models.TextChoices):
+        EARNED = "gain"
+        TAKEN_BACK = "reprise"
+        ADJUSTED = "ajustement"
+        EXPIRED = "expiration"
+        CLOSED = "cloture"
+        # Vente que le membre s'est rattachée lui-même : zéro point, pour mémoire (RG-FID-07).
+        REFUSED = "refus"
+
+    account = models.ForeignKey(LoyaltyAccount, on_delete=models.PROTECT, related_name="movements")
+    kind = models.CharField(max_length=15, choices=Kind)
+    points = models.IntegerField()
+    occurred_on = models.DateField()
+    establishment = cited(Establishment, null=True)
+    # Montant hors taxe retenu, dans la devise du programme.
+    base_amount = models.DecimalField(max_digits=20, decimal_places=4, null=True)
+    rule = cited(LoyaltyVersion, null=True)
+    multiplier = models.DecimalField(max_digits=6, decimal_places=2, null=True)
+    # Facture d'origine : gain et reprises la citent. Sans clé étrangère, comme tout objet cité.
+    piece_ref = models.CharField(max_length=36, blank=True)
+    reference = models.CharField(max_length=60, blank=True)
+    source_ref = models.CharField(max_length=80)
+    reason = models.CharField(max_length=300, blank=True)
+    author = person()
+
+    class Meta:
+        constraints = [
+            org_id("loyaltymovement"),
+            # RG-FID-03 : dans toute l'organisation, pas seulement dans un compte.
+            models.UniqueConstraint(
+                fields=["organisation", "kind", "source_ref"], name="crm_loyaltymovement_once"
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(kind="gain", points__gt=0)
+                    | Q(kind__in=["reprise", "expiration"], points__lt=0)
+                    | Q(kind__in=["ajustement", "cloture"]) & ~Q(points=0)
+                    | Q(kind="refus", points=0)
+                ),
+                name="crm_loyaltymovement_sign",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "account", "occurred_on"], name="crm_loyalty_ledger"
+            ),
+            models.Index(fields=["organisation", "piece_ref"], name="crm_loyalty_piece"),
+        ]
+
+    def __str__(self):
+        return f"{self.kind} {self.points}"
+
+
+class LoyaltyAdjustment(TenantModel):
+    """Ajustement au-dessus du seuil : il attend l'accord d'une autre personne (RG-FID-06)."""
+
+    class Status(models.TextChoices):
+        WAITING = "en_attente"
+        GRANTED = "accorde"
+        REFUSED = "refuse"
+        DROPPED = "abandonne"
+
+    account = models.ForeignKey(
+        LoyaltyAccount, on_delete=models.PROTECT, related_name="adjustments"
+    )
+    establishment = cited(Establishment)
+    points = models.IntegerField()
+    reason = models.CharField(max_length=300, blank=True)
+    status = models.CharField(max_length=10, choices=Status, default=Status.WAITING)
+    requested_by = person()
+
+    class Meta:
+        constraints = [
+            org_id("loyaltyadjustment"),
+            models.UniqueConstraint(
+                fields=["organisation", "account"],
+                condition=Q(status="en_attente"),
+                name="crm_loyaltyadjustment_one",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.account_id} {self.points}"

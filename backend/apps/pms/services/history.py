@@ -118,6 +118,24 @@ def folio_guest(folio_id):
     return folio.stay.reservation.customer_id if folio else None
 
 
+def folio_stay(folio_id) -> dict | None:
+    """Le séjour de ce folio : terminé ou non, son départ et la sorte de vente."""
+    folio = Folio.objects.filter(pk=folio_id).select_related("stay__reservation__source").first()
+    if folio is None:
+        return None
+    row = folio.stay.reservation
+    return {
+        "done": row.status == Status.CHECKED_OUT,
+        "departure": row.departure,
+        "source": row.source.category,
+    }
+
+
+def folio_ids(reservation_id) -> list[str]:
+    rows = Folio.objects.filter(stay__reservation=reservation_id)
+    return [str(pk) for pk in rows.values_list("pk", flat=True)]
+
+
 def stay_guest(stay_id):
     stay = Stay.objects.filter(pk=stay_id).select_related("reservation").first()
     return stay.reservation.customer_id if stay else None

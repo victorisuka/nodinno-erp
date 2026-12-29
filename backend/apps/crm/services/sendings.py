@@ -28,6 +28,7 @@ from . import (
     campaigns,
     letters,
     links,
+    loyalty,
     returns,
     senders,
     surveys,
@@ -76,6 +77,7 @@ def _written(message, campaign, sender, contact):
         "etablissement": place.name,
         "dernier_passage": _last_visit(customer, language),
         "code": campaign.code,
+        **loyalty.fields(customer, place.pk, language),
     }
     extra = surveys.invite(message, campaign.survey, language) if campaign.survey_id else None
     if campaign.channel == Channel.SMS:

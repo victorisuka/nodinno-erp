@@ -16,6 +16,7 @@ class CrmConfig(AppConfig):
             complaints,
             consents,
             history,
+            loyalty,
             notes,
             requests,
             reviews,
@@ -37,6 +38,7 @@ class CrmConfig(AppConfig):
             (customers.MERGE_HANDLERS, campaigns.merged),
             (customers.MERGE_HANDLERS, surveys.merged),
             (customers.MERGE_HANDLERS, reviews.merged),
+            (customers.MERGE_HANDLERS, loyalty.merged),
             (customers.ANONYMISATION_HANDLERS, consents.anonymised),
             (customers.ANONYMISATION_HANDLERS, history.anonymised),
             (customers.ANONYMISATION_HANDLERS, requests.anonymised),
@@ -45,6 +47,7 @@ class CrmConfig(AppConfig):
             (customers.ANONYMISATION_HANDLERS, campaigns.anonymised),
             (customers.ANONYMISATION_HANDLERS, surveys.anonymised),
             (customers.ANONYMISATION_HANDLERS, reviews.anonymised),
+            (customers.ANONYMISATION_HANDLERS, loyalty.anonymised),
             # Le PMS pose les questions d'accord sans connaître le CRM (10.1).
             (pre_registration.CONSENT_SOURCES, arrival.Online),
             (registration.CONSENT_SOURCES, arrival.printed),

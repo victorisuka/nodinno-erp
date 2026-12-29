@@ -5264,6 +5264,351 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/crm/loyalty/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_loyalty_accounts_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_loyalty_accounts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/loyalty/accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_loyalty_accounts_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/loyalty/accounts/{id}/adjust": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_loyalty_accounts_adjust_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/loyalty/accounts/{id}/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_loyalty_accounts_movements_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/loyalty/accounts/{id}/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Déclarer que ce membre travaille ici (RG-FID-07). */
+        post: operations["crm_loyalty_accounts_staff_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/loyalty/accounts/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_loyalty_accounts_status_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/loyalty/colleagues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_loyalty_colleagues_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/loyalty/customers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_loyalty_customers_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/loyalty/program": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_loyalty_program_retrieve"];
+        put?: never;
+        /** @description Ouvre un brouillon : la version en cours, ou les exemples des spécifications. */
+        post: operations["crm_loyalty_program_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/loyalty/program/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["crm_loyalty_program_draft_update"];
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["crm_loyalty_program_draft_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/loyalty/program/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_loyalty_program_end_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/loyalty/program/house": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description L'établissement actif rejoint ou quitte le programme. */
+        post: operations["crm_loyalty_program_house_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/loyalty/program/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["crm_loyalty_program_publish_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/loyalty/program/simulation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Le brouillon sur douze mois de ventes, comme si chaque client connu était membre. */
+        get: operations["crm_loyalty_program_simulation_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/crm/mail-images": {
         parameters: {
             query?: never;
@@ -31054,18 +31399,11 @@ export interface components {
             choices: components["schemas"]["ConsentChoice"][];
         };
         ConsentRecordInput: {
-            method: components["schemas"]["ConsentRecordInputMethodEnum"];
+            method: components["schemas"]["LoyaltyMethodEnum"];
             /** Format: uuid */
             paper_id?: string | null;
             answers: components["schemas"]["ConsentAnswerInput"][];
         };
-        /**
-         * @description * `tablette` - tablette
-         *     * `papier` - papier
-         *     * `telephone` - telephone
-         * @enum {string}
-         */
-        ConsentRecordInputMethodEnum: "tablette" | "papier" | "telephone";
         /**
          * @description * `aucun` - aucun
          *     * `accord` - accord
@@ -38359,6 +38697,302 @@ export interface components {
             reason: string;
             count: number;
         };
+        LoyaltyAccount: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** Format: uuid */
+            customer_id: string | null;
+            customer: string;
+            status: components["schemas"]["LoyaltyStatusEnum"];
+            level: string;
+            balance: number;
+            /** Format: date */
+            joined_on: string;
+            version: number;
+            establishment: string;
+            method: components["schemas"]["LoyaltyMethodEnum"];
+            terms_number: number;
+            /** Format: date */
+            level_since: string;
+            benefits: string[];
+            nights_year: number;
+            points_year: number;
+            next: components["schemas"]["LoyaltyNext"] | null;
+            /**
+             * Format: date
+             * @description Fin annoncée du niveau, faute de l'avoir gardé.
+             */
+            ends_on: string | null;
+            /** Format: date */
+            expires_on: string | null;
+            /** @description Le compte de la personne connectée. */
+            mine: boolean;
+            /** Format: uuid */
+            staff_id: string | null;
+            staff: string;
+            waiting: components["schemas"]["LoyaltyWaiting"] | null;
+            steps: components["schemas"]["LoyaltyStep"][];
+        };
+        LoyaltyAccountRow: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** Format: uuid */
+            customer_id: string | null;
+            customer: string;
+            status: components["schemas"]["LoyaltyStatusEnum"];
+            level: string;
+            balance: number;
+            /** Format: date */
+            joined_on: string;
+        };
+        LoyaltyAdjustInput: {
+            version: number;
+            points: number;
+            reason: string;
+        };
+        LoyaltyBenefits: {
+            fr: string[];
+            en?: string[];
+        };
+        LoyaltyChoice: {
+            code: string;
+            name: string;
+        };
+        LoyaltyColleague: {
+            /** Format: uuid */
+            id: string;
+            readonly name: string;
+        };
+        LoyaltyCostLevel: {
+            key: string;
+            /** Format: decimal */
+            percent: string;
+            /** Format: decimal */
+            cost: string;
+        };
+        /** @description Ce qu'il faut pour proposer l'adhésion, ou montrer le compte. */
+        LoyaltyCustomer: {
+            account: components["schemas"]["LoyaltyAccountRow"] | null;
+            /** @description Le programme est ouvert dans cet établissement. */
+            open: boolean;
+            /** @description Pourquoi cette fiche ne peut pas adhérer. */
+            reason: string;
+            program: string;
+            terms_number: number | null;
+            terms: components["schemas"]["LoyaltyTerms"] | null;
+            language: components["schemas"]["DocumentLanguageEnum"];
+        };
+        LoyaltyDraftInput: {
+            /**
+             * Format: decimal
+             * @description Points par unité de la devise principale, hors taxe.
+             */
+            base_rate: string;
+            /**
+             * Format: decimal
+             * @description Valeur d'un point dans cette devise.
+             */
+            point_value: string;
+            families: string[];
+            excluded_sources: string[];
+            exclude_events: boolean;
+            expiry_months: number;
+            approval_over: number;
+            levels: components["schemas"]["LoyaltyLevel"][];
+            terms: components["schemas"]["LoyaltyTerms"];
+            version: number;
+            name: string;
+        };
+        LoyaltyEndInput: {
+            /**
+             * Format: date
+             * @description Vide : le programme continue.
+             */
+            ends_on: string | null;
+        };
+        LoyaltyHouse: {
+            /** Format: uuid */
+            establishment_id: string;
+            establishment: string;
+            /** Format: date */
+            joined_on: string;
+            /** Format: date */
+            left_on: string | null;
+        };
+        LoyaltyHouseInput: {
+            joins: boolean;
+            /** Format: date */
+            day: string;
+        };
+        LoyaltyJoinInput: {
+            /** Format: uuid */
+            customer_id: string;
+            method: components["schemas"]["LoyaltyMethodEnum"];
+            /** @description Version du règlement présentée. */
+            terms_number: number;
+        };
+        LoyaltyLevel: {
+            /** @default  */
+            key: string;
+            name: components["schemas"]["LoyaltyWords"];
+            nights: number | null;
+            points: number | null;
+            /** Format: decimal */
+            multiplier: string;
+            benefits: components["schemas"]["LoyaltyBenefits"];
+        };
+        /**
+         * @description * `tablette` - tablette
+         *     * `papier` - papier
+         *     * `telephone` - telephone
+         * @enum {string}
+         */
+        LoyaltyMethodEnum: "tablette" | "papier" | "telephone";
+        LoyaltyMovement: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["LoyaltyMovementKindEnum"];
+            points: number;
+            /** Format: date */
+            occurred_on: string;
+            readonly establishment: string;
+            reference: string;
+            reason: string;
+        };
+        /**
+         * @description * `gain` - Earned
+         *     * `reprise` - Taken Back
+         *     * `ajustement` - Adjusted
+         *     * `expiration` - Expired
+         *     * `cloture` - Closed
+         *     * `refus` - Refused
+         * @enum {string}
+         */
+        LoyaltyMovementKindEnum: "gain" | "reprise" | "ajustement" | "expiration" | "cloture" | "refus";
+        LoyaltyNext: {
+            name: string;
+            nights: number | null;
+            points: number | null;
+        };
+        LoyaltyProgram: {
+            name: string;
+            state: components["schemas"]["LoyaltyProgramStateEnum"];
+            /** Format: date */
+            ends_on: string | null;
+            currency: string;
+            current: components["schemas"]["LoyaltyVersion"] | null;
+            upcoming: components["schemas"]["LoyaltyVersion"][];
+            draft: components["schemas"]["LoyaltyVersion"] | null;
+            houses: components["schemas"]["LoyaltyHouse"][];
+            /** @description L'établissement actif participe, ou participera. */
+            here: boolean;
+            members: number;
+            families: components["schemas"]["LoyaltyChoice"][];
+            sources: string[];
+        };
+        /**
+         * @description * `brouillon` - brouillon
+         *     * `a_venir` - a_venir
+         *     * `actif` - actif
+         *     * `termine` - termine
+         * @enum {string}
+         */
+        LoyaltyProgramStateEnum: "brouillon" | "a_venir" | "actif" | "termine";
+        LoyaltyPublishInput: {
+            version: number;
+            /** Format: date */
+            valid_from: string;
+        };
+        LoyaltyReturn: {
+            key: string;
+            /** Format: decimal */
+            percent: string;
+        };
+        LoyaltySimulation: {
+            establishments: number;
+            /** Format: decimal */
+            sales: string;
+            currency: string;
+            levels: components["schemas"]["LoyaltyCostLevel"][];
+        };
+        LoyaltyStaffInput: {
+            version: number;
+            /**
+             * Format: uuid
+             * @description Vide : retirer le lien.
+             */
+            user_id: string | null;
+        };
+        /**
+         * @description * `actif` - Active
+         *     * `suspendu` - Suspended
+         *     * `clos` - Closed
+         * @enum {string}
+         */
+        LoyaltyStatusEnum: "actif" | "suspendu" | "clos";
+        LoyaltyStatusInput: {
+            version: number;
+            status: components["schemas"]["LoyaltyStatusEnum"];
+            reason: string;
+        };
+        LoyaltyStep: {
+            level: string;
+            /** Format: date */
+            since: string;
+            reason: components["schemas"]["LoyaltyStepReasonEnum"];
+        };
+        /**
+         * @description * `adhesion` - Joined
+         *     * `montee` - Up
+         *     * `descente` - Down
+         *     * `fusion` - Merge
+         * @enum {string}
+         */
+        LoyaltyStepReasonEnum: "adhesion" | "montee" | "descente" | "fusion";
+        LoyaltyTerms: {
+            fr: string;
+            /** @default  */
+            en: string;
+        };
+        LoyaltyVersion: {
+            /**
+             * Format: decimal
+             * @description Points par unité de la devise principale, hors taxe.
+             */
+            base_rate: string;
+            /**
+             * Format: decimal
+             * @description Valeur d'un point dans cette devise.
+             */
+            point_value: string;
+            families: string[];
+            excluded_sources: string[];
+            exclude_events: boolean;
+            expiry_months: number;
+            approval_over: number;
+            levels: components["schemas"]["LoyaltyLevel"][];
+            terms: components["schemas"]["LoyaltyTerms"];
+            /** @description Zéro : le brouillon. */
+            number: number;
+            currency: string;
+            /** Format: date */
+            valid_from: string | null;
+            reduced: boolean;
+            version: number;
+            /** @description Ce que chaque niveau rend, en %. */
+            readonly returns: components["schemas"]["LoyaltyReturn"][];
+        };
+        LoyaltyWaiting: {
+            points: number;
+            reason: string;
+        };
+        LoyaltyWords: {
+            fr: string;
+            /** @default  */
+            en: string;
+        };
         MadeOrder: {
             /** Format: uuid */
             id: string;
@@ -43251,6 +43885,7 @@ export interface components {
              */
             birthday: string | null;
             complaint: components["schemas"]["SummaryComplaint"] | null;
+            loyalty: components["schemas"]["SummaryLoyalty"] | null;
         };
         /**
          * @description * `a_envoyer` - a_envoyer
@@ -47593,6 +48228,12 @@ export interface components {
             status: components["schemas"]["ComplaintStatusEnum"];
             /** Format: date-time */
             opened_at: string;
+        };
+        SummaryLoyalty: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            level: string;
         };
         SummaryPreference: {
             label: string;
@@ -58573,6 +59214,441 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    crm_loyalty_accounts_list: {
+        parameters: {
+            query?: {
+                search?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyAccountRow"][];
+                };
+            };
+        };
+    };
+    crm_loyalty_accounts_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoyaltyJoinInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LoyaltyJoinInput"];
+                "multipart/form-data": components["schemas"]["LoyaltyJoinInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyAccount"];
+                };
+            };
+        };
+    };
+    crm_loyalty_accounts_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyAccount"];
+                };
+            };
+        };
+    };
+    crm_loyalty_accounts_adjust_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoyaltyAdjustInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LoyaltyAdjustInput"];
+                "multipart/form-data": components["schemas"]["LoyaltyAdjustInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyAccount"];
+                };
+            };
+        };
+    };
+    crm_loyalty_accounts_movements_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyMovement"][];
+                };
+            };
+        };
+    };
+    crm_loyalty_accounts_staff_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoyaltyStaffInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LoyaltyStaffInput"];
+                "multipart/form-data": components["schemas"]["LoyaltyStaffInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyAccount"];
+                };
+            };
+        };
+    };
+    crm_loyalty_accounts_status_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoyaltyStatusInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LoyaltyStatusInput"];
+                "multipart/form-data": components["schemas"]["LoyaltyStatusInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyAccount"];
+                };
+            };
+        };
+    };
+    crm_loyalty_colleagues_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyColleague"][];
+                };
+            };
+        };
+    };
+    crm_loyalty_customers_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyCustomer"];
+                };
+            };
+        };
+    };
+    crm_loyalty_program_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyProgram"];
+                };
+            };
+        };
+    };
+    crm_loyalty_program_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyProgram"];
+                };
+            };
+        };
+    };
+    crm_loyalty_program_draft_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoyaltyDraftInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LoyaltyDraftInput"];
+                "multipart/form-data": components["schemas"]["LoyaltyDraftInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyProgram"];
+                };
+            };
+        };
+    };
+    crm_loyalty_program_draft_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    crm_loyalty_program_end_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoyaltyEndInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LoyaltyEndInput"];
+                "multipart/form-data": components["schemas"]["LoyaltyEndInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyProgram"];
+                };
+            };
+        };
+    };
+    crm_loyalty_program_house_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoyaltyHouseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LoyaltyHouseInput"];
+                "multipart/form-data": components["schemas"]["LoyaltyHouseInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyProgram"];
+                };
+            };
+        };
+    };
+    crm_loyalty_program_publish_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoyaltyPublishInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LoyaltyPublishInput"];
+                "multipart/form-data": components["schemas"]["LoyaltyPublishInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyProgram"];
+                };
+            };
+        };
+    };
+    crm_loyalty_program_simulation_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltySimulation"];
+                };
             };
         };
     };

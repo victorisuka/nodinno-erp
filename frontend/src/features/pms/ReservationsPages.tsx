@@ -14,6 +14,7 @@ import { FolioPanel } from './FolioPanel'
 import { ConsentPanel } from '@/features/crm/ConsentPanel'
 import { CampaignOffer } from '@/features/crm/CampaignOffer'
 import { GuestSummary } from '@/features/crm/GuestSummary'
+import { LoyaltyCard } from '@/features/crm/LoyaltyCard'
 import { KnowledgePanel } from '@/features/crm/KnowledgePanel'
 import { HealthNotes } from './HealthNotes'
 import { LostItemsReminder, PreRegistrationPanel, WatchPanel } from './GuestPanels'
@@ -367,6 +368,7 @@ export function ReservationPage() {
           {canHere('laundry_ticket.view') && <StayTickets reservationId={r.id} />}
           <ConfirmationPanel target="reservations" id={r.id} confirmed={r.status === 'confirmee'} />
           <PreRegistrationPanel reservation={r} />
+          <LoyaltyCard customerId={r.customer_id} />
           <KnowledgePanel customerId={r.customer_id} person />
           <ConsentPanel customerId={r.customer_id} visit={{ source_module: 'pms', source_ref: r.id }} />
           <StaySummary reservation={r} />

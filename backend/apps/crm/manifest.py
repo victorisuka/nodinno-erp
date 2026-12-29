@@ -6,7 +6,8 @@ CRM-L2 : le profil, l'historique lu dans les autres modules, les mesures et le r
 CRM-L3 : les préférences, les remarques, l'anniversaire et les demandes du client sur ses données.
 Lot CRM-L4 : les réclamations et le tableau de bord. Lot CRM-L5 : les segments de clients. Lot
 CRM-L6 : les modèles de messages, les campagnes par e-mail et leurs bilans. Lot CRM-L7 : les
-SMS, les messages automatiques, les questionnaires et les avis.
+SMS, les messages automatiques, les questionnaires et les avis. Lot CRM-L8 : la fidélité, ses
+comptes, ses gains et ses niveaux.
 """
 
 from decimal import Decimal
@@ -46,6 +47,14 @@ READ = {
 }
 
 
+# Ce qui change les points d'une facture (8.1).
+EARN = {
+    "on_piece": ("invoice.issued", "credit_note.issued"),
+    "on_payment": ("payment.validated", "payment.allocated", "payment.reversed"),
+    "on_stay": ("stay.closed",),
+}
+
+
 def initialise(establishment_id) -> None:
     """Module activé en cours de route : l'histoire d'avant se lit dans les autres modules."""
     from .services import history
@@ -55,9 +64,13 @@ def initialise(establishment_id) -> None:
 
 def blockers(establishment_id) -> list[str]:
     """RG-MOD-04 : une réclamation ouverte ou une campagne en route empêche de désactiver (10.2)."""
-    from .services import campaigns, complaints
+    from .services import campaigns, complaints, loyalty_program
 
-    return complaints.pending(establishment_id) + campaigns.pending(establishment_id)
+    return [
+        reason
+        for service in (complaints, campaigns, loyalty_program)
+        for reason in service.pending(establishment_id)
+    ]
 
 
 def gesture_decided(approval) -> None:
@@ -70,6 +83,12 @@ def campaign_decided(approval) -> None:
     from .services import campaigns
 
     campaigns.decided(approval)
+
+
+def points_decided(approval) -> None:
+    from .services import loyalty
+
+    loyalty.decided(approval)
 
 
 def _delay(priority, what, default, maximum) -> Setting:
@@ -97,7 +116,7 @@ def _count(code, label, default, maximum, levels, low=1) -> Setting:
 MANIFEST = Manifest(
     code=CRM,
     name="Relation client",
-    version="0.7.0",
+    version="0.8.0",
     optional=("pms", "pos", "events", "maintenance"),
     permissions=(
         *declare(
@@ -120,6 +139,16 @@ MANIFEST = Manifest(
         *declare(CRM, ESTABLISHMENT, "campaign", "view create approve", (), ("approve",)),
         *declare(CRM, ESTABLISHMENT, "campaign_template", "manage"),
         *declare(CRM, ESTABLISHMENT, "guest_review", "view manage"),
+        # `approve` : le plafond compte des points.
+        *declare(
+            CRM,
+            ESTABLISHMENT,
+            "loyalty_account",
+            "view create adjust approve",
+            ("adjust",),
+            ("approve",),
+        ),
+        *declare(CRM, ESTABLISHMENT, "loyalty_program", "manage", ("manage",)),
         *declare(CRM, ESTABLISHMENT, "crm_config", "manage"),
     ),
     menus=(
@@ -131,6 +160,8 @@ MANIFEST = Manifest(
         Menu("menu.crm.templates", "/modeles-messages", "campaign_template.manage", 52),
         Menu("menu.crm.automations", "/messages-automatiques", "campaign.view", 53),
         Menu("menu.crm.reviews", "/avis", "guest_review.view", 54),
+        Menu("menu.crm.loyalty", "/fidelite", "loyalty_account.view", 54),
+        Menu("menu.crm.program", "/programme-fidelite", "loyalty_program.manage", 54),
         Menu("menu.crm.consents", "/accords", "contact_consent.view", 55),
         Menu("menu.crm.requests", "/demandes-donnees", "customer_profile.export", 56),
         Menu("menu.crm.config", "/reglages-crm", "crm_config.manage", 64),
@@ -156,11 +187,25 @@ MANIFEST = Manifest(
             counted=True,
             decided=campaign_decided,
         ),
+        ApprovalKind(
+            "loyalty_adjustment",
+            CRM,
+            "approvals.kinds.loyalty_adjustment",
+            "loyalty_account.approve",
+            "crm_config.manage",
+            counted=True,
+            decided=points_decided,
+        ),
     ),
     subscriptions=(
         *(
             Subscription(event, CRM, f"apps.crm.services.history:{reader}")
             for reader, events in READ.items()
+            for event in events
+        ),
+        *(
+            Subscription(event, "crm.loyalty", f"apps.crm.services.earnings:{reader}")
+            for reader, events in EARN.items()
             for event in events
         ),
         Subscription(

@@ -12135,6 +12135,678 @@ paths:
       responses:
         '202':
           description: No response body
+  /api/v1/crm/loyalty/accounts:
+    get:
+      operationId: crm_loyalty_accounts_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: search
+        schema:
+          type: string
+          default: ''
+          maxLength: 100
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LoyaltyAccountRow'
+          description: ''
+    post:
+      operationId: crm_loyalty_accounts_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoyaltyJoinInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoyaltyJoinInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoyaltyJoinInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyAccount'
+          description: ''
+  /api/v1/crm/loyalty/accounts/{id}:
+    get:
+      operationId: crm_loyalty_accounts_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyAccount'
+          description: ''
+  /api/v1/crm/loyalty/accounts/{id}/adjust:
+    post:
+      operationId: crm_loyalty_accounts_adjust_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoyaltyAdjustInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoyaltyAdjustInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoyaltyAdjustInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyAccount'
+          description: ''
+  /api/v1/crm/loyalty/accounts/{id}/movements:
+    get:
+      operationId: crm_loyalty_accounts_movements_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LoyaltyMovement'
+          description: ''
+  /api/v1/crm/loyalty/accounts/{id}/staff:
+    post:
+      operationId: crm_loyalty_accounts_staff_create
+      description: Déclarer que ce membre travaille ici (RG-FID-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoyaltyStaffInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoyaltyStaffInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoyaltyStaffInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyAccount'
+          description: ''
+  /api/v1/crm/loyalty/accounts/{id}/status:
+    post:
+      operationId: crm_loyalty_accounts_status_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoyaltyStatusInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoyaltyStatusInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoyaltyStatusInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyAccount'
+          description: ''
+  /api/v1/crm/loyalty/colleagues:
+    get:
+      operationId: crm_loyalty_colleagues_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LoyaltyColleague'
+          description: ''
+  /api/v1/crm/loyalty/customers/{id}:
+    get:
+      operationId: crm_loyalty_customers_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyCustomer'
+          description: ''
+  /api/v1/crm/loyalty/program:
+    get:
+      operationId: crm_loyalty_program_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyProgram'
+          description: ''
+    post:
+      operationId: crm_loyalty_program_create
+      description: 'Ouvre un brouillon : la version en cours, ou les exemples des
+        spécifications.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyProgram'
+          description: ''
+  /api/v1/crm/loyalty/program/draft:
+    put:
+      operationId: crm_loyalty_program_draft_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoyaltyDraftInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoyaltyDraftInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoyaltyDraftInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyProgram'
+          description: ''
+    delete:
+      operationId: crm_loyalty_program_draft_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/crm/loyalty/program/end:
+    post:
+      operationId: crm_loyalty_program_end_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoyaltyEndInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoyaltyEndInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoyaltyEndInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyProgram'
+          description: ''
+  /api/v1/crm/loyalty/program/house:
+    post:
+      operationId: crm_loyalty_program_house_create
+      description: L'établissement actif rejoint ou quitte le programme.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoyaltyHouseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoyaltyHouseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoyaltyHouseInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyProgram'
+          description: ''
+  /api/v1/crm/loyalty/program/publish:
+    post:
+      operationId: crm_loyalty_program_publish_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoyaltyPublishInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoyaltyPublishInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoyaltyPublishInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyProgram'
+          description: ''
+  /api/v1/crm/loyalty/program/simulation:
+    get:
+      operationId: crm_loyalty_program_simulation_retrieve
+      description: Le brouillon sur douze mois de ventes, comme si chaque client connu
+        était membre.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltySimulation'
+          description: ''
   /api/v1/crm/mail-images:
     post:
       operationId: crm_mail_images_create
@@ -69056,7 +69728,7 @@ components:
       type: object
       properties:
         method:
-          $ref: '#/components/schemas/ConsentRecordInputMethodEnum'
+          $ref: '#/components/schemas/LoyaltyMethodEnum'
         paper_id:
           type: string
           format: uuid
@@ -69068,16 +69740,6 @@ components:
       required:
       - answers
       - method
-    ConsentRecordInputMethodEnum:
-      enum:
-      - tablette
-      - papier
-      - telephone
-      type: string
-      description: |-
-        * `tablette` - tablette
-        * `papier` - papier
-        * `telephone` - telephone
     ConsentStateEnum:
       enum:
       - aucun
@@ -86661,6 +87323,731 @@ components:
       required:
       - count
       - reason
+    LoyaltyAccount:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        customer_id:
+          type: string
+          format: uuid
+          nullable: true
+        customer:
+          type: string
+        status:
+          $ref: '#/components/schemas/LoyaltyStatusEnum'
+        level:
+          type: string
+        balance:
+          type: integer
+        joined_on:
+          type: string
+          format: date
+        version:
+          type: integer
+        establishment:
+          type: string
+        method:
+          $ref: '#/components/schemas/LoyaltyMethodEnum'
+        terms_number:
+          type: integer
+        level_since:
+          type: string
+          format: date
+        benefits:
+          type: array
+          items:
+            type: string
+        nights_year:
+          type: integer
+        points_year:
+          type: integer
+        next:
+          allOf:
+          - $ref: '#/components/schemas/LoyaltyNext'
+          nullable: true
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+          description: Fin annoncée du niveau, faute de l'avoir gardé.
+        expires_on:
+          type: string
+          format: date
+          nullable: true
+        mine:
+          type: boolean
+          description: Le compte de la personne connectée.
+        staff_id:
+          type: string
+          format: uuid
+          nullable: true
+        staff:
+          type: string
+        waiting:
+          allOf:
+          - $ref: '#/components/schemas/LoyaltyWaiting'
+          nullable: true
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoyaltyStep'
+      required:
+      - balance
+      - benefits
+      - customer
+      - customer_id
+      - ends_on
+      - establishment
+      - expires_on
+      - id
+      - joined_on
+      - level
+      - level_since
+      - method
+      - mine
+      - next
+      - nights_year
+      - number
+      - points_year
+      - staff
+      - staff_id
+      - status
+      - steps
+      - terms_number
+      - version
+      - waiting
+    LoyaltyAccountRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        customer_id:
+          type: string
+          format: uuid
+          nullable: true
+        customer:
+          type: string
+        status:
+          $ref: '#/components/schemas/LoyaltyStatusEnum'
+        level:
+          type: string
+        balance:
+          type: integer
+        joined_on:
+          type: string
+          format: date
+      required:
+      - balance
+      - customer
+      - customer_id
+      - id
+      - joined_on
+      - level
+      - number
+      - status
+    LoyaltyAdjustInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        points:
+          type: integer
+          maximum: 1000000
+          minimum: -1000000
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - points
+      - reason
+      - version
+    LoyaltyBenefits:
+      type: object
+      properties:
+        fr:
+          type: array
+          items:
+            type: string
+            maxLength: 120
+        en:
+          type: array
+          items:
+            type: string
+            maxLength: 120
+      required:
+      - fr
+    LoyaltyChoice:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+      required:
+      - code
+      - name
+    LoyaltyColleague:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          readOnly: true
+      required:
+      - id
+      - name
+    LoyaltyCostLevel:
+      type: object
+      properties:
+        key:
+          type: string
+        percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+      required:
+      - cost
+      - key
+      - percent
+    LoyaltyCustomer:
+      type: object
+      description: Ce qu'il faut pour proposer l'adhésion, ou montrer le compte.
+      properties:
+        account:
+          allOf:
+          - $ref: '#/components/schemas/LoyaltyAccountRow'
+          nullable: true
+        open:
+          type: boolean
+          description: Le programme est ouvert dans cet établissement.
+        reason:
+          type: string
+          description: Pourquoi cette fiche ne peut pas adhérer.
+        program:
+          type: string
+        terms_number:
+          type: integer
+          nullable: true
+        terms:
+          allOf:
+          - $ref: '#/components/schemas/LoyaltyTerms'
+          nullable: true
+        language:
+          $ref: '#/components/schemas/DocumentLanguageEnum'
+      required:
+      - account
+      - language
+      - open
+      - program
+      - reason
+      - terms
+      - terms_number
+    LoyaltyDraftInput:
+      type: object
+      properties:
+        base_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,4})?$
+          description: Points par unité de la devise principale, hors taxe.
+        point_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,4})?$
+          description: Valeur d'un point dans cette devise.
+        families:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+        excluded_sources:
+          type: array
+          items:
+            type: string
+            maxLength: 20
+        exclude_events:
+          type: boolean
+        expiry_months:
+          type: integer
+          maximum: 120
+          minimum: 0
+        approval_over:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoyaltyLevel'
+        terms:
+          $ref: '#/components/schemas/LoyaltyTerms'
+        version:
+          type: integer
+        name:
+          type: string
+          maxLength: 80
+      required:
+      - approval_over
+      - base_rate
+      - exclude_events
+      - excluded_sources
+      - expiry_months
+      - families
+      - levels
+      - name
+      - point_value
+      - terms
+      - version
+    LoyaltyEndInput:
+      type: object
+      properties:
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+          description: 'Vide : le programme continue.'
+      required:
+      - ends_on
+    LoyaltyHouse:
+      type: object
+      properties:
+        establishment_id:
+          type: string
+          format: uuid
+        establishment:
+          type: string
+        joined_on:
+          type: string
+          format: date
+        left_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - establishment
+      - establishment_id
+      - joined_on
+      - left_on
+    LoyaltyHouseInput:
+      type: object
+      properties:
+        joins:
+          type: boolean
+        day:
+          type: string
+          format: date
+      required:
+      - day
+      - joins
+    LoyaltyJoinInput:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          format: uuid
+        method:
+          $ref: '#/components/schemas/LoyaltyMethodEnum'
+        terms_number:
+          type: integer
+          description: Version du règlement présentée.
+      required:
+      - customer_id
+      - method
+      - terms_number
+    LoyaltyLevel:
+      type: object
+      properties:
+        key:
+          type: string
+          default: ''
+          maxLength: 36
+        name:
+          $ref: '#/components/schemas/LoyaltyWords'
+        nights:
+          type: integer
+          maximum: 366
+          minimum: 0
+          nullable: true
+        points:
+          type: integer
+          maximum: 10000000
+          minimum: 0
+          nullable: true
+        multiplier:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        benefits:
+          $ref: '#/components/schemas/LoyaltyBenefits'
+      required:
+      - benefits
+      - multiplier
+      - name
+      - nights
+      - points
+    LoyaltyMethodEnum:
+      enum:
+      - tablette
+      - papier
+      - telephone
+      type: string
+      description: |-
+        * `tablette` - tablette
+        * `papier` - papier
+        * `telephone` - telephone
+    LoyaltyMovement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/LoyaltyMovementKindEnum'
+        points:
+          type: integer
+        occurred_on:
+          type: string
+          format: date
+        establishment:
+          type: string
+          readOnly: true
+        reference:
+          type: string
+        reason:
+          type: string
+      required:
+      - establishment
+      - id
+      - kind
+      - occurred_on
+      - points
+      - reason
+      - reference
+    LoyaltyMovementKindEnum:
+      enum:
+      - gain
+      - reprise
+      - ajustement
+      - expiration
+      - cloture
+      - refus
+      type: string
+      description: |-
+        * `gain` - Earned
+        * `reprise` - Taken Back
+        * `ajustement` - Adjusted
+        * `expiration` - Expired
+        * `cloture` - Closed
+        * `refus` - Refused
+    LoyaltyNext:
+      type: object
+      properties:
+        name:
+          type: string
+        nights:
+          type: integer
+          nullable: true
+        points:
+          type: integer
+          nullable: true
+      required:
+      - name
+      - nights
+      - points
+    LoyaltyProgram:
+      type: object
+      properties:
+        name:
+          type: string
+        state:
+          $ref: '#/components/schemas/LoyaltyProgramStateEnum'
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+        currency:
+          type: string
+        current:
+          allOf:
+          - $ref: '#/components/schemas/LoyaltyVersion'
+          nullable: true
+        upcoming:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoyaltyVersion'
+        draft:
+          allOf:
+          - $ref: '#/components/schemas/LoyaltyVersion'
+          nullable: true
+        houses:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoyaltyHouse'
+        here:
+          type: boolean
+          description: L'établissement actif participe, ou participera.
+        members:
+          type: integer
+        families:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoyaltyChoice'
+        sources:
+          type: array
+          items:
+            type: string
+      required:
+      - currency
+      - current
+      - draft
+      - ends_on
+      - families
+      - here
+      - houses
+      - members
+      - name
+      - sources
+      - state
+      - upcoming
+    LoyaltyProgramStateEnum:
+      enum:
+      - brouillon
+      - a_venir
+      - actif
+      - termine
+      type: string
+      description: |-
+        * `brouillon` - brouillon
+        * `a_venir` - a_venir
+        * `actif` - actif
+        * `termine` - termine
+    LoyaltyPublishInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        valid_from:
+          type: string
+          format: date
+      required:
+      - valid_from
+      - version
+    LoyaltyReturn:
+      type: object
+      properties:
+        key:
+          type: string
+        percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - key
+      - percent
+    LoyaltySimulation:
+      type: object
+      properties:
+        establishments:
+          type: integer
+        sales:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        currency:
+          type: string
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoyaltyCostLevel'
+      required:
+      - currency
+      - establishments
+      - levels
+      - sales
+    LoyaltyStaffInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        user_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Vide : retirer le lien.'
+      required:
+      - user_id
+      - version
+    LoyaltyStatusEnum:
+      enum:
+      - actif
+      - suspendu
+      - clos
+      type: string
+      description: |-
+        * `actif` - Active
+        * `suspendu` - Suspended
+        * `clos` - Closed
+    LoyaltyStatusInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        status:
+          $ref: '#/components/schemas/LoyaltyStatusEnum'
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
+      - status
+      - version
+    LoyaltyStep:
+      type: object
+      properties:
+        level:
+          type: string
+        since:
+          type: string
+          format: date
+        reason:
+          $ref: '#/components/schemas/LoyaltyStepReasonEnum'
+      required:
+      - level
+      - reason
+      - since
+    LoyaltyStepReasonEnum:
+      enum:
+      - adhesion
+      - montee
+      - descente
+      - fusion
+      type: string
+      description: |-
+        * `adhesion` - Joined
+        * `montee` - Up
+        * `descente` - Down
+        * `fusion` - Merge
+    LoyaltyTerms:
+      type: object
+      properties:
+        fr:
+          type: string
+          maxLength: 20000
+        en:
+          type: string
+          default: ''
+          maxLength: 20000
+      required:
+      - fr
+    LoyaltyVersion:
+      type: object
+      properties:
+        base_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,4})?$
+          description: Points par unité de la devise principale, hors taxe.
+        point_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,4})?$
+          description: Valeur d'un point dans cette devise.
+        families:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+        excluded_sources:
+          type: array
+          items:
+            type: string
+            maxLength: 20
+        exclude_events:
+          type: boolean
+        expiry_months:
+          type: integer
+          maximum: 120
+          minimum: 0
+        approval_over:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoyaltyLevel'
+        terms:
+          $ref: '#/components/schemas/LoyaltyTerms'
+        number:
+          type: integer
+          description: 'Zéro : le brouillon.'
+        currency:
+          type: string
+        valid_from:
+          type: string
+          format: date
+          nullable: true
+        reduced:
+          type: boolean
+        version:
+          type: integer
+        returns:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoyaltyReturn'
+          readOnly: true
+          description: Ce que chaque niveau rend, en %.
+      required:
+      - approval_over
+      - base_rate
+      - currency
+      - exclude_events
+      - excluded_sources
+      - expiry_months
+      - families
+      - levels
+      - number
+      - point_value
+      - reduced
+      - returns
+      - terms
+      - valid_from
+      - version
+    LoyaltyWaiting:
+      type: object
+      properties:
+        points:
+          type: integer
+        reason:
+          type: string
+      required:
+      - points
+      - reason
+    LoyaltyWords:
+      type: object
+      properties:
+        fr:
+          type: string
+          maxLength: 60
+        en:
+          type: string
+          default: ''
+          maxLength: 60
+      required:
+      - fr
     MadeOrder:
       type: object
       properties:
@@ -98605,12 +99992,17 @@ components:
           allOf:
           - $ref: '#/components/schemas/SummaryComplaint'
           nullable: true
+        loyalty:
+          allOf:
+          - $ref: '#/components/schemas/SummaryLoyalty'
+          nullable: true
       required:
       - birthday
       - complaint
       - elsewhere
       - events
       - last_visit_on
+      - loyalty
       - preferences
       - returning
       - stays
@@ -109147,6 +110539,20 @@ components:
       - number
       - opened_at
       - status
+    SummaryLoyalty:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        level:
+          type: string
+      required:
+      - id
+      - level
+      - number
     SummaryPreference:
       type: object
       properties:

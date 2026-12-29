@@ -353,7 +353,9 @@
       "campaigns": "Campagnes",
       "templates": "Modèles de messages",
       "automations": "Messages automatiques",
-      "reviews": "Avis et satisfaction"
+      "reviews": "Avis et satisfaction",
+      "loyalty": "Fidélité",
+      "program": "Programme de fidélité"
     }
   },
   "context": {
@@ -803,7 +805,9 @@
       },
       "review": {
         "low": "Un client a donné la note de {{score}} sur 10, avec un commentaire. Lisez-le dans Avis et satisfaction."
-      }
+      },
+      "loyalty.own_sale": "Une vente a été rattachée au compte de fidélité {{number}} par son propre membre. Aucun point n’a été donné.",
+      "loyalty.repeated": "Le compte de fidélité {{number}} a reçu {{count}} ajustements en 30 jours."
     }
   },
   "organisationStatus": {
@@ -1125,7 +1129,8 @@
       "payment_order": "Règlement",
       "event_discount": "Remise sur devis",
       "complaint_gesture": "Geste commercial",
-      "campaign": "Campagne"
+      "campaign": "Campagne",
+      "loyalty_adjustment": "Ajustement de points"
     }
   },
   "languages": {
@@ -10931,7 +10936,8 @@
       "events": "Événements",
       "amounts": "Montants",
       "profile": "Fiche du client",
-      "relation": "Relation"
+      "relation": "Relation",
+      "loyalty": "Fidélité"
     },
     "criteria": {
       "stays": "Nombre de séjours",
@@ -10959,7 +10965,9 @@
       "preference": "Préférence",
       "open_complaint": "Réclamation ouverte",
       "campaign": "Campagne reçue",
-      "score": "Note donnée"
+      "score": "Note donnée",
+      "member": "Membre du programme",
+      "points": "Solde de points"
     },
     "compare": "Comparer",
     "opNames": {
@@ -10979,7 +10987,8 @@
       "arrival_days": "Séjours",
       "visits": "Repas ou passages",
       "cancellations": "Annulations",
-      "score": "Note de 0 à 10"
+      "score": "Note de 0 à 10",
+      "points": "Points"
     },
     "amountIn": "Montant hors taxe ({{currency}})",
     "unit": "Unité",
@@ -11081,7 +11090,10 @@
       "cancellations_other": "ont annulé {{op}} {{n}} réservations",
       "campaign": "ont reçu la campagne {{names}}",
       "campaign_all": "ont reçu une campagne",
-      "score": "ont donné une note de {{op}} {{n}} sur 10"
+      "score": "ont donné une note de {{op}} {{n}} sur 10",
+      "member": "sont membres au niveau {{names}}",
+      "member_all": "sont membres du programme de fidélité",
+      "points": "ont {{op}} {{n}} points de fidélité"
     },
     "why": {
       "none": "Aucun fait de ce genre",
@@ -11129,7 +11141,10 @@
       "campaign_one": "{{count}} message reçu, le {{day}}",
       "campaign_other": "{{count}} messages reçus, le dernier le {{day}}",
       "score_one": "{{count}} réponse avec cette note, le {{day}}",
-      "score_other": "{{count}} réponses avec cette note, la dernière le {{day}}"
+      "score_other": "{{count}} réponses avec cette note, la dernière le {{day}}",
+      "points_one": "Solde : {{count}} point",
+      "points_other": "Solde : {{count}} points",
+      "member": "Membre du programme"
     },
     "result": "Ce que dit la règle",
     "noRule": "Ajoutez un critère pour commencer.",
@@ -11253,7 +11268,9 @@
       "prenom": "prénom",
       "etablissement": "établissement",
       "dernier_passage": "dernier passage",
-      "code": "code"
+      "code": "code",
+      "niveau": "niveau de fidélité",
+      "solde": "solde de points"
     },
     "fieldsHelp": "Un champ entre accolades, comme {prenom}, est remplacé pour chaque client.",
     "fallback": "Quand le champ « {{field}} » est vide, écrire",
@@ -11571,5 +11588,174 @@
     "publish": "Si vous le souhaitez, vous pouvez aussi publier un avis en ligne.",
     "publishNow": "Publier un avis",
     "closed": "Ce lien n’est plus valable."
+  },
+  "loyalty": {
+    "listHelp": "Les membres du programme, leur niveau et leurs points.",
+    "search": "Numéro de membre, nom ou téléphone",
+    "none": "Aucun membre pour l’instant. L’adhésion se fait depuis la fiche du client.",
+    "noMatch": "Aucun membre ne correspond.",
+    "members_one": "{{count}} membre",
+    "members_other": "{{count}} membres",
+    "member": "Membre",
+    "level": "Niveau",
+    "balance": "Points",
+    "since": "Depuis le",
+    "anonymous": "Client anonymisé",
+    "number": "Membre n° {{number}}",
+    "openCustomer": "Fiche du client",
+    "statuses": {
+      "actif": "Actif",
+      "suspendu": "Suspendu",
+      "clos": "Clos"
+    },
+    "nightsYear": "Nuits sur 12 mois",
+    "pointsYear": "Points gagnés sur 12 mois",
+    "negative": "Un avoir a repris des points déjà utilisés. Les prochains gains combleront ce solde ; rien n’est réclamé au client.",
+    "next": "Prochain niveau, {{name}} : encore {{what}}.",
+    "nights_one": "{{count}} nuit",
+    "nights_other": "{{count}} nuits",
+    "points_one": "{{n}} point",
+    "points_other": "{{n}} points",
+    "or": " ou ",
+    "endsOn": "Le niveau {{name}} se termine le {{date}}, sauf si le membre remplit de nouveau sa condition",
+    "expiresOn": "Sans nouveau gain, les points expirent le {{date}}.",
+    "benefits": "Avantages du niveau",
+    "joined": "Membre depuis le {{date}}, inscrit à {{place}} ({{method}}), règlement n° {{number}}.",
+    "methods": {
+      "tablette": "sur tablette",
+      "papier": "sur papier",
+      "telephone": "par téléphone"
+    },
+    "waiting": "Un ajustement de {{points}} points attend l’accord d’une autre personne : {{reason}}",
+    "mine": "C’est votre propre compte : une autre personne doit le gérer.",
+    "manage": "Gérer le compte",
+    "adjust": "Ajuster les points",
+    "changeStatus": "Suspendre, réactiver ou clore",
+    "staff": "Salarié de la maison",
+    "staffIs": "Compte d’un salarié : {{name}}. Ses propres ventes ne lui donnent pas de points.",
+    "record": "Enregistrer",
+    "adjustPoints": "Points à ajouter (ou à retirer, avec un signe moins)",
+    "reason": "Motif",
+    "closeConfirm": "Clore ce compte ? Ses {{count}} points seront perdus et le compte ne se rouvrira pas.",
+    "newStatus": "Décision",
+    "moves": {
+      "actif": "Réactiver",
+      "suspendu": "Suspendre : ni gain ni utilisation",
+      "clos": "Clore : les points sont perdus"
+    },
+    "staffHelp": "Un salarié ne peut pas créditer ni utiliser son propre compte.",
+    "staffWho": "Personne",
+    "nobody": "Aucune",
+    "movements": "Mouvements",
+    "noMovement": "Aucun mouvement.",
+    "date": "Date",
+    "movement": "Mouvement",
+    "pointsColumn": "Points",
+    "kinds": {
+      "gain": "Vente réglée",
+      "reprise": "Points repris",
+      "ajustement": "Ajustement",
+      "expiration": "Points expirés",
+      "cloture": "Clôture du compte",
+      "refus": "Vente du membre lui-même : aucun point"
+    },
+    "steps": "Niveaux",
+    "reasons": {
+      "adhesion": "adhésion",
+      "montee": "montée",
+      "descente": "fin de niveau",
+      "fusion": "fiches réunies"
+    },
+    "open": "Voir le compte",
+    "notMember": "Ce client n’est pas membre.",
+    "join": "Proposer l’adhésion",
+    "free": "L’adhésion est libre et gratuite. Présentez le règlement au client avant de l’inscrire.",
+    "termsOf": "Règlement n° {{number}}",
+    "how": "Comment le client l’a accepté",
+    "agreed": "Le client a lu le règlement et l’accepte",
+    "confirmJoin": "Inscrire le client",
+    "badge": "Membre {{level}}, n° {{number}}"
+  },
+  "loyaltyProgram": {
+    "help": "Les règles valent pour tout le groupe. Rien ne s’applique avant la publication.",
+    "change": "Préparer une nouvelle version",
+    "prepare": "Préparer le programme",
+    "states": {
+      "brouillon": "Pas encore publié",
+      "a_venir": "Commence bientôt",
+      "actif": "Ouvert",
+      "termine": "Terminé"
+    },
+    "endsOn": "Fin du programme le {{date}}",
+    "none": "Aucun programme. Le brouillon part d’exemples à adapter.",
+    "draft": "Brouillon",
+    "examples": "Les chiffres et les avantages d’un premier brouillon sont des exemples. Vérifiez chacun d’eux avant de publier.",
+    "discard": "Supprimer le brouillon",
+    "discardConfirm": "Supprimer ce brouillon ?",
+    "saveFirst": "Enregistrez le brouillon pour voir son coût et le publier.",
+    "publishTitle": "Publier",
+    "publishHelp": "Une version publiée ne se modifie plus. Si elle retire un avantage aux membres, elle prend effet 60 jours plus tard au moins, et ils sont prévenus par e-mail.",
+    "publish": "Publier cette version",
+    "publishConfirm": "Publier cette version ? Elle ne se modifiera plus.",
+    "validFrom": "Prend effet le",
+    "cost": "Ce que le programme rendrait",
+    "sales_one": "Ventes concernées sur 12 mois, dans {{count}} établissement participant : {{amount}} {{currency}} hors taxe.",
+    "sales_other": "Ventes concernées sur 12 mois, dans {{count}} établissements participants : {{amount}} {{currency}} hors taxe.",
+    "noHouse": "Aucun établissement ne participe encore.",
+    "gives": "Rend au client",
+    "ifAll": "Coût si tous y étaient ({{currency}})",
+    "current": "Règles en vigueur (version {{number}})",
+    "upcoming": "Version {{number}}, à partir du {{date}}",
+    "earn": "{{points}} point par {{currency}} hors taxe. Un point vaut {{value}} {{currency}}.",
+    "on": "Ventes qui donnent des points : {{names}}.",
+    "not": "Sans point : {{names}}.",
+    "events": "les événements",
+    "nightsBy": "les nuits vendues par {{source}}",
+    "expires_one": "Les points expirent après {{count}} mois sans gain.",
+    "expires_other": "Les points expirent après {{count}} mois sans gain.",
+    "over": "Un ajustement de plus de {{points}} points attend un accord.",
+    "condition": "Sur 12 mois",
+    "multiplier": "Multiplicateur des points",
+    "onJoining": "Dès l’adhésion",
+    "houses": "Établissements participants",
+    "from": "depuis le {{from}}",
+    "fromTo": "du {{from}} au {{to}}",
+    "joinHelp": "Les ventes de l’établissement actif donneront des points à partir du jour choisi.",
+    "leaveHelp": "Les ventes de l’établissement actif cesseront de donner des points. Les points déjà gagnés restent aux membres.",
+    "join": "Participer",
+    "leave": "Quitter le programme",
+    "firstDay": "Premier jour",
+    "lastDay": "Dernier jour",
+    "end": "Fin du programme",
+    "goOn": "Annuler cette fin",
+    "endHelp": "Les membres sont prévenus par e-mail au moins 60 jours avant.",
+    "stop": "Annoncer la fin",
+    "stopConfirm": "Annoncer la fin du programme à tous les membres ?",
+    "name": "Nom du programme",
+    "baseRate": "Points gagnés par {{currency}} hors taxe",
+    "pointValue": "Valeur d’un point ({{currency}})",
+    "expiryMonths": "Les points expirent après (mois sans gain)",
+    "approvalOver": "Ajustement soumis à accord au-dessus de (points)",
+    "families": "Ventes qui donnent des points",
+    "excluded": "Ventes sans point",
+    "levelRank": "Niveau {{rank}}",
+    "nameFr": "Nom en français",
+    "nameEn": "Nom en anglais",
+    "fromNights": "À partir de (nuits sur 12 mois)",
+    "fromPoints": "Ou à partir de (points gagnés sur 12 mois)",
+    "benefits": {
+      "fr": "Avantages en français (un par ligne)",
+      "en": "Avantages en anglais (un par ligne)"
+    },
+    "removeLevel": "Retirer ce niveau",
+    "addLevel": "Ajouter un niveau",
+    "termsHelp": "Le règlement est celui que le membre accepte. L’application n’en propose aucun : faites valider votre texte avant de publier.",
+    "terms": {
+      "fr": "Règlement en français",
+      "en": "Règlement en anglais"
+    },
+    "save": "Enregistrer le brouillon",
+    "eventsTick": "Événements",
+    "nightsTick": "Nuits vendues par {{source}}"
   }
 }

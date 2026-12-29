@@ -464,6 +464,11 @@ _DIRECTOR = [
     "tip_pool.manage",
     "hr_report.view",
     "customer_profile.view_summary",
+    "loyalty_account.view",
+    "loyalty_account.create",
+    "loyalty_account.adjust",
+    "loyalty_account.approve",
+    "loyalty_program.manage",
     "customer_profile.view",
     "customer_profile.view_amounts",
     "customer_profile.export",
@@ -615,7 +620,9 @@ _ACCOUNTANT = [
 # exporter une liste reste à donner à une personne désignée.
 # 75 : campagnes. Le Chargé de marketing les prépare avec leurs modèles ; le Directeur les
 # approuve ; le Responsable relation client lit et règle.
-TEMPLATE_VERSION = 76
+# 77 : fidélité. La réception et le chef de salle inscrivent un membre et lisent son compte ;
+# le Responsable relation client ajuste ; le Directeur approuve et règle le programme.
+TEMPLATE_VERSION = 77
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -656,6 +663,8 @@ TEMPLATES = {
             "health_note.view",
             "health_note.manage",
             "customer_profile.view_summary",
+            "loyalty_account.view",
+            "loyalty_account.create",
             "customer_preference.edit",
             "customer_note.create",
             "contact_consent.create",
@@ -796,6 +805,8 @@ TEMPLATES = {
             "complaint.create",
             "customer.create",
             "customer_profile.view_summary",
+            "loyalty_account.view",
+            "loyalty_account.create",
             "customer_preference.edit",
             "customer_note.create",
             "contact_consent.create",
@@ -1006,6 +1017,9 @@ TEMPLATES = {
             "customer.create",
             "customer.edit",
             "customer_profile.view_summary",
+            "loyalty_account.view",
+            "loyalty_account.create",
+            "loyalty_account.adjust",
             "customer_profile.view",
             "customer_profile.view_amounts",
             "customer_profile.export",
@@ -1031,6 +1045,7 @@ TEMPLATES = {
             "complaint.create",
             "customer.view",
             "customer_profile.view_summary",
+            "loyalty_account.view",
             "customer_profile.view",
             "contact_consent.view",
             "segment.create",

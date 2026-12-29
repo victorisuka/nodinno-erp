@@ -160,6 +160,12 @@ class SummaryComplaintSerializer(serializers.Serializer):
     opened_at = serializers.DateTimeField(source="created_at")
 
 
+class SummaryLoyaltySerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    number = serializers.CharField()
+    level = serializers.CharField()
+
+
 class ProfileSummarySerializer(serializers.Serializer):
     stays = serializers.IntegerField()
     visits = serializers.IntegerField()
@@ -172,6 +178,7 @@ class ProfileSummarySerializer(serializers.Serializer):
         allow_null=True, help_text="Anniversaire pendant ces dates, ou aujourd'hui."
     )
     complaint = SummaryComplaintSerializer(allow_null=True)
+    loyalty = SummaryLoyaltySerializer(allow_null=True)
 
 
 @headers

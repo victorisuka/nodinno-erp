@@ -23,11 +23,13 @@ from ..models import (
     CustomerNote,
     CustomerProfile,
     DataRequest,
+    LoyaltyAccount,
     Message,
     Review,
     SurveyResponse,
 )
-from . import arrival, contacts, profiles, requests, surveys, tastes
+from . import arrival, contacts, loyalty, profiles, requests, surveys, tastes
+from . import loyalty_program as programs
 
 FACTS = {
     "reservation": ("Réservation", "Booking"),
@@ -51,6 +53,13 @@ SOURCES = {
     "client": ("dite par vous", "told by you"),
     "pre_enregistrement": ("choisie en ligne", "chosen online"),
     "equipe": ("observée par l'équipe", "noticed by the team"),
+}
+POINTS = {
+    "gain": ("Points gagnés", "Points earned"),
+    "reprise": ("Points repris", "Points taken back"),
+    "ajustement": ("Ajustement", "Adjustment"),
+    "expiration": ("Points expirés", "Points expired"),
+    "cloture": ("Clôture du compte", "Account closed"),
 }
 DECISIONS = {
     "accord": ("accord", "agreed"),
@@ -183,6 +192,28 @@ def _opinions(customer, both, moment, language) -> list:
     ]
 
 
+def _loyalty(customer, both, date, language) -> list:
+    """Compte par compte : le niveau, puis chaque mouvement."""
+    rules = programs.last()
+    rows = []
+    for account in LoyaltyAccount.objects.filter(customer=customer, merged_into=None):
+        name = programs.level_name(programs.level(rules, account.level), language)
+        total = loyalty.balance(account)
+        rows.append(
+            [
+                date(account.joined_on),
+                f"{both('Membre', 'Member')} {account.number}, {name}",
+                both(f"règlement n° {account.terms.number}", f"terms no. {account.terms.number}"),
+                f"{both('solde', 'balance')} {total}",
+            ]
+        )
+        for row in loyalty.movements(account).order_by("-occurred_on", "-created_at"):
+            if row.points:
+                said = both(*POINTS[row.kind])
+                rows.append([date(row.occurred_on), said, row.reference, f"{row.points:+d}"])
+    return rows
+
+
 def content(customer, establishment) -> dict:
     language = languages.of(customer, establishment)
     zone = ZoneInfo(establishment.timezone or "UTC")
@@ -232,6 +263,7 @@ def content(customer, establishment) -> dict:
         "consents": _consents(customer, both, moment),
         "messages": _messages(customer, both, moment),
         "opinions": _opinions(customer, both, moment, language),
+        "loyalty": _loyalty(customer, both, date, language),
     }
 
 

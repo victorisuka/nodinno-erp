@@ -42,7 +42,17 @@ from ..models import (
     MessageEvent,
     Segment,
 )
-from . import audiences, automations, letters, segments, senders, surveys, templates, texting
+from . import (
+    audiences,
+    automations,
+    letters,
+    loyalty,
+    segments,
+    senders,
+    surveys,
+    templates,
+    texting,
+)
 
 VIEW, CREATE, APPROVE = (f"campaign.{action}" for action in ("view", "create", "approve"))
 APPROVAL = "campaign"
@@ -288,6 +298,7 @@ def example(row, language, *, first_name="", inline=False, contents=None) -> let
             "etablissement": row.establishment.name,
             "dernier_passage": languages.day(day_at(row.establishment), language),
             "code": row.code,
+            **loyalty.sample(language),
         },
         purpose=row.purpose,
         establishment=row.establishment,
@@ -314,6 +325,7 @@ def sms_example(row, language, *, first_name="", contents=None) -> str:
             "etablissement": row.establishment.name,
             "dernier_passage": languages.day(day_at(row.establishment), language),
             "code": row.code,
+            **loyalty.sample(language),
         },
         establishment=row.establishment,
         stop=texting.stop(row.establishment_id, language, page),

@@ -7,6 +7,7 @@ from . import (
     campaign_views,
     complaint_views,
     knowledge_views,
+    loyalty_views,
     profile_views,
     review_views,
     segment_views,
@@ -405,6 +406,64 @@ urlpatterns = [
         "reviews/<uuid:pk>/complaint",
         review_views.ReviewComplaintView.as_view(),
         name="crm-review-complaint",
+    ),
+    path("loyalty/program", loyalty_views.LoyaltyProgramView.as_view(), name="crm-loyalty-program"),
+    path(
+        "loyalty/program/draft", loyalty_views.LoyaltyDraftView.as_view(), name="crm-loyalty-draft"
+    ),
+    path(
+        "loyalty/program/publish",
+        loyalty_views.LoyaltyPublishView.as_view(),
+        name="crm-loyalty-publish",
+    ),
+    path("loyalty/program/end", loyalty_views.LoyaltyEndView.as_view(), name="crm-loyalty-end"),
+    path(
+        "loyalty/program/house", loyalty_views.LoyaltyHouseView.as_view(), name="crm-loyalty-house"
+    ),
+    path(
+        "loyalty/program/simulation",
+        loyalty_views.LoyaltySimulationView.as_view(),
+        name="crm-loyalty-simulation",
+    ),
+    path(
+        "loyalty/accounts",
+        loyalty_views.LoyaltyAccountListView.as_view(),
+        name="crm-loyalty-account-list",
+    ),
+    path(
+        "loyalty/accounts/<uuid:pk>",
+        loyalty_views.LoyaltyAccountView.as_view(),
+        name="crm-loyalty-account",
+    ),
+    path(
+        "loyalty/accounts/<uuid:pk>/movements",
+        loyalty_views.LoyaltyMovementView.as_view(),
+        name="crm-loyalty-movements",
+    ),
+    path(
+        "loyalty/accounts/<uuid:pk>/adjust",
+        loyalty_views.LoyaltyAdjustView.as_view(),
+        name="crm-loyalty-adjust",
+    ),
+    path(
+        "loyalty/accounts/<uuid:pk>/status",
+        loyalty_views.LoyaltyStatusView.as_view(),
+        name="crm-loyalty-status",
+    ),
+    path(
+        "loyalty/accounts/<uuid:pk>/staff",
+        loyalty_views.LoyaltyStaffView.as_view(),
+        name="crm-loyalty-staff",
+    ),
+    path(
+        "loyalty/colleagues",
+        loyalty_views.LoyaltyColleagueView.as_view(),
+        name="crm-loyalty-colleagues",
+    ),
+    path(
+        "loyalty/customers/<uuid:pk>",
+        loyalty_views.LoyaltyCustomerView.as_view(),
+        name="crm-loyalty-customer",
     ),
     path("consents", views.JournalView.as_view(), name="crm-consent-journal"),
     path("consents/import", views.ConsentImportView.as_view(), name="crm-consent-import"),

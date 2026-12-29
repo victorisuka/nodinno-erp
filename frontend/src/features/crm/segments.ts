@@ -14,7 +14,7 @@ export type Reasons = Schemas['SegmentReasons']
 export type Labels = Record<string, string>
 
 export const SEGMENT_TONES = { brouillon: 'neutral', actif: 'good', archive: 'warning' } as const
-export const FAMILIES = ['stays', 'bookings', 'restaurant', 'events', 'amounts', 'profile', 'relation'] as const
+export const FAMILIES = ['stays', 'bookings', 'restaurant', 'events', 'amounts', 'profile', 'relation', 'loyalty'] as const
 /** Ces comptes n'ont pas de sens « exactement ». */
 const NO_EXACT = ['lead_time', 'paid', 'average']
 export const operatorsOf = (shape: Shape) => (shape.since ? ['within', 'older'] as const
@@ -60,7 +60,7 @@ export function say(c: Criterion, labels: Labels, currency: string, t: TFunction
   const none = count === 0 && (c.op === 'exactly' || c.op === 'at_most')
   const variant = c.op === 'within' || c.op === 'older' ? `_${c.op}`
     : none && ['stays', 'visits', 'cancellations'].includes(c.criterion) ? '_none'
-    : ['event', 'campaign'].includes(c.criterion) && !c.choices?.length ? '_all' : ''
+    : ['event', 'campaign', 'member'].includes(c.criterion) && !c.choices?.length ? '_all' : ''
   const said = t(`segments.say.${c.criterion}${variant}`, {
     count,
     n: count.toLocaleString('fr-FR'),

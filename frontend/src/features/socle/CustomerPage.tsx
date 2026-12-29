@@ -9,6 +9,7 @@ import { AdminPage, LanguageSelect, Select } from '@/features/admin/shared'
 import { showDates } from '@/lib/dates'
 import { ConsentPanel } from '@/features/crm/ConsentPanel'
 import { GuestSummary } from '@/features/crm/GuestSummary'
+import { LoyaltyCard } from '@/features/crm/LoyaltyCard'
 import { KnowledgePanel } from '@/features/crm/KnowledgePanel'
 import { HealthNotes } from '@/features/pms/HealthNotes'
 import { amount, openPdf } from './billing'
@@ -189,7 +190,7 @@ function Sheet({ customer }: { customer: Customer }) {
       {canHere('customer.sensitive') && !customer.is_walk_in && !locked && <SensitivePart customer={customer} />}
       {customer.kind === 'personne' && !customer.is_walk_in && !locked && <HealthNotes customerId={customer.id} />}
 
-      {!customer.is_walk_in && !locked && <><GuestSummary customerId={customer.id} /><KnowledgePanel customerId={customer.id} person={customer.kind === 'personne'} /><ConsentPanel customerId={customer.id} /></>}
+      {!customer.is_walk_in && !locked && <><GuestSummary customerId={customer.id} /><LoyaltyCard customerId={customer.id} /><KnowledgePanel customerId={customer.id} person={customer.kind === 'personne'} /><ConsentPanel customerId={customer.id} /></>}
 
       <CustomerAccount customer={customer} />
 

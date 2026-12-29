@@ -22,7 +22,14 @@ from ..models import Channel, MailImage
 
 TITLE, TEXT, BUTTON, IMAGE = KINDS = ["titre", "texte", "bouton", "image"]
 # Champ → peut-il être vide pour un client ? Alors un texte de remplacement est obligatoire.
-FIELDS = {"prenom": True, "etablissement": False, "dernier_passage": True, "code": False}
+FIELDS = {
+    "prenom": True,
+    "etablissement": False,
+    "dernier_passage": True,
+    "code": False,
+    "niveau": True,
+    "solde": True,
+}
 MARK = re.compile(r"\{([^{}]*)\}")
 MAX_BLOCKS = 20
 REASONS = {

@@ -44,9 +44,12 @@ from ..models import (
     CustomerMetric,
     CustomerPreference,
     CustomerProfile,
+    LoyaltyAccount,
+    LoyaltyMovement,
     Message,
     SurveyResponse,
 )
+from . import loyalty_program as programs
 from . import tastes
 
 Kind = CustomerFact.Kind
@@ -384,6 +387,31 @@ def _written_proof(scope, v, profile):
     return _seen(_written_to(scope, v).filter(customer=profile.customer_id), "sent_at__date")
 
 
+def _members(v):
+    rows = LoyaltyAccount.objects.filter(status=LoyaltyAccount.Status.ACTIVE)
+    return rows.filter(level__in=v["choices"]) if v.get("choices") else rows
+
+
+def _points_rows(v):
+    """Comptes et soldes ; un compte absorbé compte avec celui qui reste."""
+    mine = LoyaltyMovement.objects.filter(
+        Q(account=OuterRef("pk")) | Q(account__merged_into=OuterRef("pk"))
+    )
+    total = mine.order_by().values(one=Value(1)).annotate(n=Sum("points")).values("n")
+    return _members({}).annotate(total=Coalesce(Subquery(total), 0))
+
+
+def _points_where(scope, v) -> Q:
+    test = {"at_least": "gte", "at_most": "lte", "exactly": "exact"}[v["op"]]
+    rows = _points_rows(v).filter(**{f"total__{test}": v["value"]})
+    return Q(customer__in=rows.values("customer"))
+
+
+def _points_proof(scope, v, profile) -> dict:
+    row = _points_rows(v).filter(customer=profile.customer_id).first()
+    return {"count": row and row.total}
+
+
 def _scored(scope, v):
     """Notes de recommandation données par un lien personnel ; le QR code ne nomme personne."""
     rows = SurveyResponse.objects.filter(
@@ -551,6 +579,15 @@ CRITERIA = {
         choices="campaigns",
         optional=True,
     ),
+    # 6.2 : membre, niveau, solde. Le programme est celui du groupe.
+    "member": Criterion(
+        "loyalty",
+        lambda scope, v: Q(customer__in=_members(v).values("customer")),
+        _nothing,
+        choices="levels",
+        optional=True,
+    ),
+    "points": Criterion("loyalty", _points_where, _points_proof, count=True),
     # 9.2 : « ont donné une note d'au plus 6 ».
     "score": Criterion(
         "relation",
@@ -599,6 +636,11 @@ def choices(places) -> dict:
             )
             .order_by("-launched_at")
             .values_list("pk", "name")[:MAX_CAMPAIGNS]
+        },
+        "levels": {
+            row["key"]: row["name"]["fr"]
+            for rules in programs.published().order_by("-number")[:1]
+            for row in rules.levels
         },
         "cities": {city: city for city in cities.values()},
         "preferences": {

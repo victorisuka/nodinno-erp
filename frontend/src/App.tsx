@@ -109,6 +109,9 @@ import { AutomationEditorPage } from '@/features/crm/AutomationEditorPage'
 import { AutomationPage } from '@/features/crm/AutomationPage'
 import { AutomationsPage } from '@/features/crm/AutomationsPage'
 import { PublicSurveyPage } from '@/features/crm/PublicSurveyPage'
+import { LoyaltyAccountPage } from '@/features/crm/LoyaltyAccountPage'
+import { LoyaltyPage } from '@/features/crm/LoyaltyPage'
+import { LoyaltyProgramPage } from '@/features/crm/LoyaltyProgramPage'
 import { ReviewsPage } from '@/features/crm/ReviewsPage'
 import { SurveyDetailPage } from '@/features/crm/SurveyDetailPage'
 import { SurveysPage } from '@/features/crm/SurveysPage'
@@ -412,6 +415,9 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/messages-automatiques/nouveau', AutomationEditorPage],
   ['/messages-automatiques/:id', AutomationPage],
   ['/messages-automatiques/:id/modifier', AutomationEditorPage],
+  ['/fidelite', LoyaltyPage],
+  ['/fidelite/:id', LoyaltyAccountPage],
+  ['/programme-fidelite', LoyaltyProgramPage],
   ['/avis', ReviewsPage],
   ['/questionnaires', SurveysPage],
   ['/questionnaires/:id', SurveyDetailPage],

@@ -452,6 +452,27 @@ def _segment(kind="actif"):
 LETTER = {"fr": {"subject": "Essai", "blocks": [{"kind": "texte", "text": "Bonjour"}]}}
 CAMPAIGN = {"name": "Essai", "purpose": "offres", "contents": LETTER}
 AUTOMATION = {"name": "Essai", "trigger": "anniversaire", "contents": LETTER}
+LOYALTY = {
+    "version": 1,
+    "name": "Essai",
+    "base_rate": "1",
+    "point_value": "0.05",
+    "families": ["hebergement"],
+    "excluded_sources": [],
+    "exclude_events": True,
+    "expiry_months": 24,
+    "approval_over": 500,
+    "levels": [
+        {
+            "name": {"fr": "Classique"},
+            "nights": None,
+            "points": None,
+            "multiplier": "1",
+            "benefits": {"fr": []},
+        }
+    ],
+    "terms": {"fr": "Essai"},
+}
 SURVEY = {"name": "Essai", "themes": [{"fr": word, "en": word} for word in ("A", "B", "C")]}
 REVIEW = {"platform": "Essai", "published_on": "2026-01-05", "rating": "2.0", "scale": 5}
 
@@ -500,6 +521,31 @@ def _opinion(kind):
             return [answer.pk]
 
     return build
+
+
+def _member(tenant):
+    """Un compte de fidélité et son programme publié."""
+    from apps.core.services import rights
+    from apps.crm.services import loyalty, tastes
+    from apps.crm.services import loyalty_program as programs
+
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        place, held = tenant.establishment.pk, rights.for_membership(tenant.membership.pk)
+        today = tastes.today(place)
+        row = programs.prepare(held)
+        data = {name: getattr(row, name) for name in programs.FIELDS}
+        data["terms"] = {"fr": "Essai", "en": ""}
+        row = programs.save(held, version=row.revision, name="Essai", data=data)
+        programs.publish(held, version=row.revision, valid_from=today, today=today)
+        if not programs.takes_part(place, today):
+            programs.join(held, place, day=today)
+        account = loyalty.of(tenant.customer) or loyalty.enrol(
+            tenant.customer.pk,
+            establishment_id=place,
+            method="papier",
+            terms_number=programs.last().number,
+        )
+        return [account.pk]
 
 
 def _letter(kind="brouillon"):
@@ -2433,6 +2479,29 @@ CLIENT_ROUTES = {
     "crm-automation-copy": (_automation(), {"post": {}}),
     "crm-automation-test": (_automation(), {"post": {"language": "fr"}}),
     "crm-automation-report": (_automation("arretee"), {"get": None}),
+    "crm-loyalty-program": (None, {"get": None, "post": {}}),
+    "crm-loyalty-draft": (None, {"put": LOYALTY, "delete": {"version": 1}}),
+    "crm-loyalty-publish": (None, {"post": {"version": 1, "valid_from": "2026-01-01"}}),
+    "crm-loyalty-end": (None, {"post": {"ends_on": None}}),
+    "crm-loyalty-house": (None, {"post": {"joins": True, "day": "2026-01-01"}}),
+    "crm-loyalty-simulation": (None, {"get": None}),
+    "crm-loyalty-account-list": (
+        None,
+        {
+            "get": None,
+            "post": {"customer_id": str(uuid4()), "method": "papier", "terms_number": 1},
+        },
+    ),
+    "crm-loyalty-account": (_member, {"get": None}),
+    "crm-loyalty-movements": (_member, {"get": None}),
+    "crm-loyalty-adjust": (_member, {"post": {"version": 1, "points": 5, "reason": "Essai"}}),
+    "crm-loyalty-status": (
+        _member,
+        {"post": {"version": 1, "status": "suspendu", "reason": "Essai"}},
+    ),
+    "crm-loyalty-staff": (_member, {"post": {"version": 1, "user_id": None}}),
+    "crm-loyalty-colleagues": (None, {"get": None}),
+    "crm-loyalty-customer": ("customer", {"get": None}),
     "crm-survey-list": (None, {"get": None, "post": {**SURVEY, "variant": "repas"}}),
     "crm-survey": (_opinion("brouillon"), {"get": None, "put": {**SURVEY, "version": 1}}),
     "crm-survey-activate": (_opinion("brouillon"), {"post": {"version": 1}}),

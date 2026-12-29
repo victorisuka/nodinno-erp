@@ -168,6 +168,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.crm.tasks.follow_segments",
         "schedule": crontab(hour=2, minute=0),
     },
+    "crm-follow-loyalty": {
+        "task": "apps.crm.tasks.follow_loyalty",
+        "schedule": 3600.0,
+    },
     "crm-follow-knowledge": {
         "task": "apps.crm.tasks.follow_knowledge",
         "schedule": 3600.0,
@@ -536,6 +540,8 @@ SPECTACULAR_SETTINGS = {
         "ConsentDecisionEnum": "apps.crm.models.Decision",
         "ConsentAnswerEnum": "apps.crm.models.ANSWERS",
         "ConsentMethodEnum": "apps.crm.models.Method",
+        "LoyaltyStatusEnum": "apps.crm.models.LoyaltyAccount.Status",
+        "LoyaltyMethodEnum": "apps.crm.services.loyalty.METHODS",
         "LinenCauseEnum": "apps.laundry.models.Cause",
         "LinenTargetEnum": "apps.laundry.models.Allotment.Target",
         "LinenMovementKindEnum": "apps.laundry.models.Movement.Kind",

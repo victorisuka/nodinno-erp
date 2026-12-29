@@ -36,7 +36,7 @@ export const TONES: Record<Status, Tone> = {
   brouillon: 'neutral', a_approuver: 'warning', programmee: 'info', en_cours: 'info', suspendue: 'critical', terminee: 'good', arretee: 'neutral',
 }
 /** Champs qu'un message peut citer ; vrai : un texte de remplacement est obligatoire. */
-export const FIELDS: Record<string, boolean> = { prenom: true, etablissement: false, dernier_passage: true, code: false }
+export const FIELDS: Record<string, boolean> = { prenom: true, etablissement: false, dernier_passage: true, code: false, niveau: true, solde: true }
 
 export const emptyContent = (): Content => ({ subject: '', blocks: [{ kind: 'texte', text: '' }], fallbacks: {} })
 
