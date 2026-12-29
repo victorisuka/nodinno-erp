@@ -28,6 +28,7 @@ export function CrmConfigPage() {
             <ul className="divide-y">{texts.data.texts.map((row) => <TextLine key={row.id} row={row} entities={texts.data.entities} />)}</ul>
           </section>
           <Import />
+          <Rebuild />
         </>
       )}
     </CrmPage>
@@ -104,6 +105,20 @@ function TextForm({ row, entities, onDone }: { row?: TextRow; entities: Texts['e
       <ErrorMessage error={save.error} />
       <Button type="submit" disabled={save.isPending || senders.length === 0 || !body.trim()}>{t('crm.saveDraft')}</Button>
     </form>
+  )
+}
+
+/** Rien n'est perdu : l'historique se relit dans les autres modules (RG-PRF-07). */
+function Rebuild() {
+  const { t } = useTranslation()
+  const run = useOrgMutation(() => ({ path: 'crm/history/rebuild', here: true }))
+  return (
+    <section className="space-y-3">
+      <CardTitle action={<Button disabled={run.isPending || run.isSuccess} onClick={() => run.mutate(undefined)}>{t('profiles.rebuild')}</Button>}>{t('profiles.historyOfHotel')}</CardTitle>
+      <p className="text-sm text-neutral-600">{t('profiles.rebuildHelp')}</p>
+      {run.isSuccess && <p role="status">{t('profiles.rebuilding')}</p>}
+      <ErrorMessage error={run.error} />
+    </section>
   )
 }
 

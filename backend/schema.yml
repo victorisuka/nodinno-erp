@@ -9788,6 +9788,187 @@ paths:
                 items:
                   $ref: '#/components/schemas/ConsentImportLine'
           description: ''
+  /api/v1/crm/history/rebuild:
+    post:
+      operationId: crm_history_rebuild_create
+      description: Refait l'historique de l'établissement ; accords, points et réclamations
+        n'y sont pas.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '202':
+          description: No response body
+  /api/v1/crm/profiles:
+    get:
+      operationId: crm_profiles_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: absent_since
+        schema:
+          type: string
+          format: date
+        description: Dernier passage avant ce jour.
+      - in: query
+        name: kind
+        schema:
+          enum:
+          - personne
+          - societe
+          type: string
+          default: ''
+          minLength: 1
+        description: |-
+          * `personne` - Person
+          * `societe` - Company
+      - in: query
+        name: order
+        schema:
+          enum:
+          - recent
+          - stays
+          - nights
+          - name
+          type: string
+          default: recent
+          minLength: 1
+        description: |-
+          * `recent` - recent
+          * `stays` - stays
+          * `nights` - nights
+          * `name` - name
+      - in: query
+        name: returning
+        schema:
+          type: boolean
+          default: false
+      - in: query
+        name: search
+        schema:
+          type: string
+          default: ''
+          maxLength: 100
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProfileRow'
+          description: ''
+  /api/v1/crm/profiles/{id}:
+    get:
+      operationId: crm_profiles_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerProfile'
+          description: ''
+  /api/v1/crm/profiles/{id}/amounts:
+    get:
+      operationId: crm_profiles_amounts_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileAmounts'
+          description: ''
   /api/v1/crm/profiles/{id}/consents:
     get:
       operationId: crm_profiles_consents_retrieve
@@ -10113,6 +10294,114 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/crm/profiles/{id}/summary:
+    get:
+      operationId: crm_profiles_summary_retrieve
+      description: 'Résumé à l''accueil (E236) : l''établissement où l''on travaille,
+        et rien d''autre.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileSummary'
+          description: ''
+  /api/v1/crm/profiles/{id}/timeline:
+    get:
+      operationId: crm_profiles_timeline_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: establishment
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: kind
+        schema:
+          type: array
+          items:
+            enum:
+            - reservation
+            - cancellation
+            - no_show
+            - stay
+            - visit
+            - event
+            - event_cancelled
+            - invoice
+            - credit_note
+            - covered
+            type: string
+            description: |-
+              * `reservation` - Reservation
+              * `cancellation` - Cancellation
+              * `no_show` - No Show
+              * `stay` - Stay
+              * `visit` - Visit
+              * `event` - Event
+              * `event_cancelled` - Event Cancelled
+              * `invoice` - Invoice
+              * `credit_note` - Credit Note
+              * `covered` - Covered
+          default: []
+      tags:
+      - crm
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Fact'
+          description: ''
   /api/v1/crm/public/preferences/{token}:
     get:
       operationId: crm_public_preferences_retrieve
@@ -56159,6 +56448,55 @@ components:
       required:
       - code
       - name
+    AmountPiece:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/CustomerFactKindEnum'
+        occurred_on:
+          type: string
+          format: date
+        reference:
+          type: string
+        establishment:
+          type: string
+        amount:
+          type: string
+        currency:
+          type: string
+        payer:
+          type: string
+          description: Qui a payé, quand ce n'est pas le client.
+      required:
+      - amount
+      - currency
+      - establishment
+      - kind
+      - occurred_on
+      - payer
+      - reference
+    AmountTotal:
+      type: object
+      properties:
+        currency:
+          type: string
+        paid:
+          type: string
+          description: Factures hors taxe, avoirs déduits.
+        year:
+          type: string
+          description: Douze derniers mois.
+        invoices:
+          type: integer
+        average:
+          type: string
+          nullable: true
+      required:
+      - average
+      - currency
+      - invoices
+      - paid
+      - year
     AnalyticEntry:
       type: object
       properties:
@@ -63518,6 +63856,19 @@ components:
       - code
       - id
       - name
+    CoveredAmount:
+      type: object
+      properties:
+        own_company:
+          type: boolean
+        currency:
+          type: string
+        amount:
+          type: string
+      required:
+      - amount
+      - currency
+      - own_company
     Credit:
       type: object
       properties:
@@ -63920,6 +64271,30 @@ components:
           default: false
       required:
       - kind
+    CustomerFactKindEnum:
+      enum:
+      - reservation
+      - cancellation
+      - no_show
+      - stay
+      - visit
+      - event
+      - event_cancelled
+      - invoice
+      - credit_note
+      - covered
+      type: string
+      description: |-
+        * `reservation` - Reservation
+        * `cancellation` - Cancellation
+        * `no_show` - No Show
+        * `stay` - Stay
+        * `visit` - Visit
+        * `event` - Event
+        * `event_cancelled` - Event Cancelled
+        * `invoice` - Invoice
+        * `credit_note` - Credit Note
+        * `covered` - Covered
     CustomerKindEnum:
       enum:
       - personne
@@ -63928,6 +64303,65 @@ components:
       description: |-
         * `personne` - Person
         * `societe` - Company
+    CustomerProfile:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        name:
+          type: string
+        kind:
+          $ref: '#/components/schemas/CustomerKindEnum'
+        status:
+          type: string
+        language:
+          type: string
+        company_id:
+          type: string
+          format: uuid
+          nullable: true
+        company:
+          type: string
+          readOnly: true
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProfileContact'
+        measures:
+          $ref: '#/components/schemas/ProfileMeasures'
+        elsewhere:
+          type: boolean
+          description: Connu d'un établissement non visible.
+        next_reservation:
+          allOf:
+          - $ref: '#/components/schemas/NextReservation'
+          nullable: true
+        establishments:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProfilePlace'
+        travellers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Traveller'
+      required:
+      - company
+      - company_id
+      - contacts
+      - customer_id
+      - elsewhere
+      - establishments
+      - kind
+      - language
+      - measures
+      - name
+      - next_reservation
+      - number
+      - status
+      - travellers
     CustomerRow:
       type: object
       properties:
@@ -70470,6 +70904,52 @@ components:
       - fields_known
       - rows
       - starter
+    Fact:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/CustomerFactKindEnum'
+        occurred_on:
+          type: string
+          format: date
+        starts_on:
+          type: string
+          format: date
+          nullable: true
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+        reference:
+          type: string
+        detail:
+          type: string
+        done:
+          type: boolean
+        main:
+          type: boolean
+        nights:
+          type: integer
+        covers:
+          type: integer
+        establishment:
+          type: string
+      required:
+      - covers
+      - detail
+      - done
+      - ends_on
+      - establishment
+      - id
+      - kind
+      - main
+      - nights
+      - occurred_on
+      - reference
+      - starts_on
     Family:
       type: object
       properties:
@@ -81377,6 +81857,32 @@ components:
       required:
       - valid_from
       - value
+    NextReservation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        establishment_id:
+          type: string
+          format: uuid
+        establishment:
+          type: string
+        arrival:
+          type: string
+          format: date
+        departure:
+          type: string
+          format: date
+      required:
+      - arrival
+      - departure
+      - establishment
+      - establishment_id
+      - id
+      - number
     Night:
       type: object
       properties:
@@ -90403,6 +90909,149 @@ components:
       - currencies
       - families
       - taxes
+    ProfileAmounts:
+      type: object
+      properties:
+        totals:
+          type: array
+          items:
+            $ref: '#/components/schemas/AmountTotal'
+        covered:
+          type: array
+          items:
+            $ref: '#/components/schemas/CoveredAmount'
+        pieces:
+          type: array
+          items:
+            $ref: '#/components/schemas/AmountPiece'
+        pieces_total:
+          type: integer
+      required:
+      - covered
+      - pieces
+      - pieces_total
+      - totals
+    ProfileContact:
+      type: object
+      properties:
+        channel:
+          type: string
+        value:
+          type: string
+      required:
+      - channel
+      - value
+    ProfileMeasures:
+      type: object
+      properties:
+        stays:
+          type: integer
+        nights:
+          type: integer
+        visits:
+          type: integer
+        events:
+          type: integer
+        stays_year:
+          type: integer
+        no_shows:
+          type: integer
+        due:
+          type: integer
+          description: Réservations arrivées à échéance.
+        last_visit_on:
+          type: string
+          format: date
+          nullable: true
+        returning:
+          type: boolean
+      required:
+      - due
+      - events
+      - last_visit_on
+      - nights
+      - no_shows
+      - returning
+      - stays
+      - stays_year
+      - visits
+    ProfilePlace:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+    ProfileRow:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        name:
+          type: string
+        kind:
+          $ref: '#/components/schemas/CustomerKindEnum'
+        company:
+          type: string
+          readOnly: true
+        stays:
+          type: integer
+        nights:
+          type: integer
+        visits:
+          type: integer
+        events:
+          type: integer
+        last_visit_on:
+          type: string
+          format: date
+          nullable: true
+        returning:
+          type: boolean
+          readOnly: true
+      required:
+      - company
+      - customer_id
+      - events
+      - kind
+      - last_visit_on
+      - name
+      - nights
+      - number
+      - returning
+      - stays
+      - visits
+    ProfileSummary:
+      type: object
+      properties:
+        stays:
+          type: integer
+        visits:
+          type: integer
+        events:
+          type: integer
+        last_visit_on:
+          type: string
+          format: date
+          nullable: true
+        returning:
+          type: boolean
+        elsewhere:
+          type: boolean
+      required:
+      - elsewhere
+      - events
+      - last_visit_on
+      - returning
+      - stays
+      - visits
     ProgressEnum:
       enum:
       - a_envoyer
@@ -104796,6 +105445,28 @@ components:
           type: integer
       required:
       - count
+    Traveller:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        stays:
+          type: integer
+        nights:
+          type: integer
+        last_visit_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - customer_id
+      - last_visit_on
+      - name
+      - nights
+      - stays
     Treasury:
       type: object
       properties:

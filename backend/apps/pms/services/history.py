@@ -1,0 +1,96 @@
+"""Ce que l'hôtel sait du passage d'un client, pour la relation client (spécifications du CRM, 3.2).
+
+Le CRM ne lit pas les tables du PMS : il demande les faits d'une réservation, tels qu'ils sont
+aujourd'hui. La même lecture sert au fil de l'eau et à la reconstruction. Aucun montant ici :
+seules les factures du Socle en donnent.
+"""
+
+from zoneinfo import ZoneInfo
+
+from ..models import Folio, Reservation, Stay
+
+Status = Reservation.Status
+
+
+def reservation_ids(establishment_id):
+    return Reservation.objects.filter(establishment_id=establishment_id).values_list(
+        "pk", flat=True
+    )
+
+
+def of_reservation(reservation_id) -> list[dict]:
+    row = (
+        Reservation.objects.select_related("establishment", "stay").filter(pk=reservation_id)
+    ).first()
+    if row is None:
+        return []
+    zone = ZoneInfo(row.establishment.timezone)
+
+    def fact(kind, day, **more):
+        return {
+            "kind": kind,
+            "customer_id": row.customer_id,
+            "establishment_id": row.establishment_id,
+            "occurred_on": day,
+            "starts_on": row.arrival,
+            "ends_on": row.departure,
+            "reference": row.number,
+            **more,
+        }
+
+    found = [fact("reservation", row.created_at.astimezone(zone).date())]
+    if row.status == Status.CANCELLED:
+        moment = row.cancelled_at or row.updated_at
+        found.append(fact("cancellation", moment.astimezone(zone).date()))
+    elif row.status == Status.NO_SHOW:
+        found.append(fact("no_show", row.arrival))
+    elif row.status in (Status.CHECKED_IN, Status.CHECKED_OUT):
+        # Chaque personne logée a séjourné, quel que soit le payeur.
+        for person in row.stay.occupants.order_by("-primary", "created_at"):
+            found.append(
+                fact(
+                    "stay",
+                    row.arrival,
+                    customer_id=person.customer_id,
+                    main=person.primary,
+                    done=row.status == Status.CHECKED_OUT,
+                    nights=(row.departure - row.arrival).days,
+                )
+            )
+    return found
+
+
+def folio_guest(folio_id):
+    """Le client logé dont ce folio porte les charges, même si une société les paie."""
+    folio = Folio.objects.filter(pk=folio_id).select_related("stay__reservation").first()
+    return folio.stay.reservation.customer_id if folio else None
+
+
+def stay_guest(stay_id):
+    stay = Stay.objects.filter(pk=stay_id).select_related("reservation").first()
+    return stay.reservation.customer_id if stay else None
+
+
+def next_arrival(customer_id, establishment_ids, today) -> dict | None:
+    """Prochaine arrivée attendue dans ces établissements."""
+    row = (
+        Reservation.objects.filter(
+            customer_id=customer_id,
+            establishment_id__in=establishment_ids,
+            arrival__gte=today,
+            status__in=[Status.OPTION, Status.CONFIRMED],
+        )
+        .select_related("establishment")
+        .order_by("arrival", "number")
+        .first()
+    )
+    if row is None:
+        return None
+    return {
+        "id": row.pk,
+        "number": row.number,
+        "establishment_id": row.establishment_id,
+        "establishment": row.establishment.name,
+        "arrival": row.arrival,
+        "departure": row.departure,
+    }

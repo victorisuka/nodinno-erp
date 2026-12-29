@@ -5721,3 +5721,37 @@ test('réglages de la relation client : un brouillon se publie, un texte publié
   fireEvent.click(screen.getByRole('button', { name: 'Publier' }))
   await vi.waitFor(() => expect(bodyOf('POST', '/api/v1/crm/consent-texts/x1/publish')).toEqual({ revision: 3 }))
 })
+
+test('fiche client : une mesure ouvre ses faits et les montants ne se chargent qu’à la demande', async () => {
+  const permissions = ['customer_profile.view', 'customer_profile.view_amounts']
+  const here = { ...context(), establishment: { id: 'e1', permissions, modules: { crm: 'actif' } } }
+  const timeline = '/api/v1/crm/profiles/c1/timeline?page=1'
+  const amounts = '/api/v1/crm/profiles/c1/amounts'
+  const stay = {
+    id: 'f1', kind: 'stay', occurred_on: '2030-01-01', starts_on: '2030-01-01', ends_on: '2030-01-03', reference: 'R-1',
+    detail: '', done: true, main: true, nights: 2, covers: 0, establishment: 'Hôtel du Lac',
+  }
+  open('/historique-clients/c1', {
+    'GET /api/v1/me': [200, { ...me, organisations: [me.organisations[0]] }],
+    'GET /api/v1/me/context': [200, here],
+    'GET /api/v1/crm/profiles/c1': [200, {
+      customer_id: 'c1', number: 'CLI-1', name: 'Awa Diallo', kind: 'personne', status: 'actif', language: '', company_id: 'c2', company: 'Transco',
+      contacts: [], elsewhere: true, next_reservation: null, establishments: [], travellers: [],
+      measures: { stays: 1, nights: 2, visits: 1, events: 0, stays_year: 1, no_shows: 0, due: 1, last_visit_on: '2030-01-03', returning: false },
+    }],
+    [`GET ${timeline}`]: [200, { count: 1, next: null, results: [stay] }],
+    [`GET ${timeline}&kind=stay`]: [200, { count: 1, next: null, results: [stay] }],
+    [`GET ${amounts}`]: [200, {
+      totals: [{ currency: 'USD', paid: '38.00', year: '38.00', invoices: 1, average: '38.00' }],
+      covered: [{ own_company: true, currency: 'USD', amount: '220.00' }], pieces: [], pieces_total: 0,
+    }],
+  })
+  expect(await screen.findByText('Client connu du groupe')).toBeTruthy()
+  expect(await screen.findByText(/2 nuits/)).toBeTruthy()
+  const asked = (url: string) => vi.mocked(fetch).mock.calls.some(([u]) => String(u) === url)
+  expect(asked(amounts)).toBe(false)
+  fireEvent.click(screen.getByRole('button', { name: 'Séjours : 1. Voir le détail' }))
+  await vi.waitFor(() => expect(asked(`${timeline}&kind=stay`)).toBe(true))
+  fireEvent.click(screen.getByRole('button', { name: 'Voir les montants' }))
+  expect(await screen.findByText(/220.*pris en charge par sa société/)).toBeTruthy()
+})

@@ -462,6 +462,9 @@ _DIRECTOR = [
     "training.view",
     "tip_pool.manage",
     "hr_report.view",
+    "customer_profile.view_summary",
+    "customer_profile.view",
+    "customer_profile.view_amounts",
     "contact_consent.view",
     "contact_consent.create",
 ]
@@ -594,7 +597,7 @@ _ACCOUNTANT = [
 # 69 : pourboires et rapports RH (Responsable RH, Directeur).
 # 70 : relation client. Le Réceptionniste et le Chef de salle recueillent les accords de contact ;
 # le Responsable relation client (nouveau) règle les textes, le Chargé de marketing (nouveau) lit.
-TEMPLATE_VERSION = 70
+TEMPLATE_VERSION = 71
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -633,6 +636,7 @@ TEMPLATES = {
             "customer.sensitive",
             "health_note.view",
             "health_note.manage",
+            "customer_profile.view_summary",
             "contact_consent.create",
             # Prend aussi les réservations du restaurant.
             "table_reservation.manage",
@@ -765,6 +769,7 @@ TEMPLATES = {
             "purchase_request.cancel",
             "maintenance_request.create",
             "customer.create",
+            "customer_profile.view_summary",
             "contact_consent.create",
             "event_sheet.view",
         ],
@@ -851,6 +856,7 @@ TEMPLATES = {
             "payment.create",
             "customer.create",
             "customer.edit",
+            "customer_profile.view_summary",
         ],
     ),
     # Prépare la fiche, conduit le jour J, compte le réel ; ni prix ni facture.
@@ -961,6 +967,9 @@ TEMPLATES = {
         [
             "customer.create",
             "customer.edit",
+            "customer_profile.view_summary",
+            "customer_profile.view",
+            "customer_profile.view_amounts",
             "contact_consent.view",
             "contact_consent.create",
             "crm_config.manage",
@@ -970,6 +979,8 @@ TEMPLATES = {
         "Chargé de marketing",
         [
             "customer.view",
+            "customer_profile.view_summary",
+            "customer_profile.view",
             "contact_consent.view",
         ],
     ),

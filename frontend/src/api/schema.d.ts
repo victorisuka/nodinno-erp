@@ -4171,6 +4171,98 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/crm/history/rebuild": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Refait l'historique de l'établissement ; accords, points et réclamations n'y sont pas. */
+        post: operations["crm_history_rebuild_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_profiles_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/profiles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_profiles_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/profiles/{id}/amounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_profiles_amounts_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/crm/profiles/{id}/consents": {
         parameters: {
             query?: never;
@@ -4316,6 +4408,48 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["crm_profiles_consents_withdraw_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/profiles/{id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Résumé à l'accueil (E236) : l'établissement où l'on travaille, et rien d'autre. */
+        get: operations["crm_profiles_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/profiles/{id}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["crm_profiles_timeline_list"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -25331,6 +25465,26 @@ export interface components {
             code: string;
             name: string;
         };
+        AmountPiece: {
+            kind: components["schemas"]["CustomerFactKindEnum"];
+            /** Format: date */
+            occurred_on: string;
+            reference: string;
+            establishment: string;
+            amount: string;
+            currency: string;
+            /** @description Qui a payé, quand ce n'est pas le client. */
+            payer: string;
+        };
+        AmountTotal: {
+            currency: string;
+            /** @description Factures hors taxe, avoirs déduits. */
+            paid: string;
+            /** @description Douze derniers mois. */
+            year: string;
+            invoices: number;
+            average: string | null;
+        };
         AnalyticEntry: {
             /** Format: uuid */
             readonly id: string;
@@ -28403,6 +28557,11 @@ export interface components {
             code: string;
             name: string;
         };
+        CoveredAmount: {
+            own_company: boolean;
+            currency: string;
+            amount: string;
+        };
         Credit: {
             /** Format: uuid */
             payment_id: string;
@@ -28560,11 +28719,44 @@ export interface components {
             force: boolean;
         };
         /**
+         * @description * `reservation` - Reservation
+         *     * `cancellation` - Cancellation
+         *     * `no_show` - No Show
+         *     * `stay` - Stay
+         *     * `visit` - Visit
+         *     * `event` - Event
+         *     * `event_cancelled` - Event Cancelled
+         *     * `invoice` - Invoice
+         *     * `credit_note` - Credit Note
+         *     * `covered` - Covered
+         * @enum {string}
+         */
+        CustomerFactKindEnum: "reservation" | "cancellation" | "no_show" | "stay" | "visit" | "event" | "event_cancelled" | "invoice" | "credit_note" | "covered";
+        /**
          * @description * `personne` - Person
          *     * `societe` - Company
          * @enum {string}
          */
         CustomerKindEnum: "personne" | "societe";
+        CustomerProfile: {
+            /** Format: uuid */
+            customer_id: string;
+            number: string;
+            name: string;
+            kind: components["schemas"]["CustomerKindEnum"];
+            status: string;
+            language: string;
+            /** Format: uuid */
+            company_id: string | null;
+            readonly company: string;
+            contacts: components["schemas"]["ProfileContact"][];
+            measures: components["schemas"]["ProfileMeasures"];
+            /** @description Connu d'un établissement non visible. */
+            elsewhere: boolean;
+            next_reservation: components["schemas"]["NextReservation"] | null;
+            establishments: components["schemas"]["ProfilePlace"][];
+            travellers: components["schemas"]["Traveller"][];
+        };
         CustomerRow: {
             /** Format: uuid */
             readonly id: string;
@@ -31255,6 +31447,24 @@ export interface components {
             /** @description Point de départ d'un nouveau modèle */
             starter: components["schemas"]["ExportTemplateInput"];
             rows: components["schemas"]["ExportTemplate"][];
+        };
+        Fact: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["CustomerFactKindEnum"];
+            /** Format: date */
+            occurred_on: string;
+            /** Format: date */
+            starts_on: string | null;
+            /** Format: date */
+            ends_on: string | null;
+            reference: string;
+            detail: string;
+            done: boolean;
+            main: boolean;
+            nights: number;
+            covers: number;
+            establishment: string;
         };
         Family: {
             /** Format: uuid */
@@ -35824,6 +36034,18 @@ export interface components {
             valid_from: string;
             currency?: string;
         };
+        NextReservation: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** Format: uuid */
+            establishment_id: string;
+            establishment: string;
+            /** Format: date */
+            arrival: string;
+            /** Format: date */
+            departure: string;
+        };
         Night: {
             /** Format: date */
             date: string;
@@ -39521,6 +39743,58 @@ export interface components {
             currencies: string[];
             families: string[];
             taxes: string[];
+        };
+        ProfileAmounts: {
+            totals: components["schemas"]["AmountTotal"][];
+            covered: components["schemas"]["CoveredAmount"][];
+            pieces: components["schemas"]["AmountPiece"][];
+            pieces_total: number;
+        };
+        ProfileContact: {
+            channel: string;
+            value: string;
+        };
+        ProfileMeasures: {
+            stays: number;
+            nights: number;
+            visits: number;
+            events: number;
+            stays_year: number;
+            no_shows: number;
+            /** @description Réservations arrivées à échéance. */
+            due: number;
+            /** Format: date */
+            last_visit_on: string | null;
+            returning: boolean;
+        };
+        ProfilePlace: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        ProfileRow: {
+            /** Format: uuid */
+            customer_id: string;
+            number: string;
+            name: string;
+            kind: components["schemas"]["CustomerKindEnum"];
+            readonly company: string;
+            stays: number;
+            nights: number;
+            visits: number;
+            events: number;
+            /** Format: date */
+            last_visit_on: string | null;
+            readonly returning: boolean;
+        };
+        ProfileSummary: {
+            stays: number;
+            visits: number;
+            events: number;
+            /** Format: date */
+            last_visit_on: string | null;
+            returning: boolean;
+            elsewhere: boolean;
         };
         /**
          * @description * `a_envoyer` - a_envoyer
@@ -45433,6 +45707,15 @@ export interface components {
         };
         Transferred: {
             count: number;
+        };
+        Traveller: {
+            /** Format: uuid */
+            customer_id: string;
+            name: string;
+            stays: number;
+            nights: number;
+            /** Format: date */
+            last_visit_on: string | null;
         };
         Treasury: {
             /** @description Monnaie légale des comptes de passage */
@@ -52957,6 +53240,114 @@ export interface operations {
             };
         };
     };
+    crm_history_rebuild_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    crm_profiles_list: {
+        parameters: {
+            query?: {
+                /** @description Dernier passage avant ce jour. */
+                absent_since?: string;
+                /**
+                 * @description * `personne` - Person
+                 *     * `societe` - Company
+                 */
+                kind?: "personne" | "societe";
+                /**
+                 * @description * `recent` - recent
+                 *     * `stays` - stays
+                 *     * `nights` - nights
+                 *     * `name` - name
+                 */
+                order?: "recent" | "stays" | "nights" | "name";
+                returning?: boolean;
+                search?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileRow"][];
+                };
+            };
+        };
+    };
+    crm_profiles_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerProfile"];
+                };
+            };
+        };
+    };
+    crm_profiles_amounts_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileAmounts"];
+                };
+            };
+        };
+    };
     crm_profiles_consents_retrieve: {
         parameters: {
             query?: {
@@ -53151,6 +53542,57 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    crm_profiles_summary_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileSummary"];
+                };
+            };
+        };
+    };
+    crm_profiles_timeline_list: {
+        parameters: {
+            query?: {
+                establishment?: string;
+                kind?: ("reservation" | "cancellation" | "no_show" | "stay" | "visit" | "event" | "event_cancelled" | "invoice" | "credit_note" | "covered")[];
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Fact"][];
+                };
             };
         };
     };

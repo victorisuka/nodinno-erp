@@ -51,6 +51,7 @@ WALK_IN_NAME = "Client de passage"
 ANONYMOUS_NAME = "Client anonymisé"
 # Raisons qui empêchent l'anonymisation (solde dû, séjour en cours) : ajoutées par les lots
 # Encaissements et par le PMS. Chacune reçoit le client et renvoie une liste de raisons.
+ADULT = 18
 ANONYMISATION_BLOCKERS = []
 # Fonctions (client) qui effacent ce qu'un module garde de lui, dans la même transaction.
 ANONYMISATION_HANDLERS = []
@@ -141,6 +142,14 @@ def resolve(customer_id) -> Customer:
     while customer.status == Status.MERGED and customer.merged_into_id:
         customer = Customer.objects.get(pk=customer.merged_into_id)
     return customer
+
+
+def is_minor(customer, day) -> bool:
+    """Né moins de dix-huit ans avant ce jour ; sans date de naissance connue, un adulte."""
+    born = customer.birth_date
+    if born is None:
+        return False
+    return day.year - born.year - ((day.month, day.day) < (born.month, born.day)) < ADULT
 
 
 def find_duplicates(*, phones=(), emails=(), documents=(), name="", birth_date=None, exclude=None):

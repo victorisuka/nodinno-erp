@@ -12,6 +12,7 @@ import { ConfirmationPanel } from './ConfirmationPanel'
 import { StayTickets } from '@/features/laundry/TicketsPage'
 import { FolioPanel } from './FolioPanel'
 import { ConsentPanel } from '@/features/crm/ConsentPanel'
+import { GuestSummary } from '@/features/crm/GuestSummary'
 import { HealthNotes } from './HealthNotes'
 import { LostItemsReminder, PreRegistrationPanel, WatchPanel } from './GuestPanels'
 import { OverLimit } from './OverLimit'
@@ -318,6 +319,7 @@ export function ReservationPage() {
               {t('booking.customer')} : <Link className="underline" to={`/clients/${r.customer_id}`}>{r.customer_name}</Link>
               {r.agent_name && ` · ${t('booking.agent')} : ${r.agent_name}`}
             </p>
+            <GuestSummary customerId={r.customer_id} />
             <p>{t('booking.stay', { arrival: r.arrival, departure: r.departure, count: r.nights_count })}</p>
             <p>
               {r.room_type_code} · {r.plan_code} · {t('booking.persons', { adults: r.adults, children: r.children_ages.length })}

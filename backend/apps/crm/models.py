@@ -246,3 +246,131 @@ class ConsentPass(TenantModel):
 
     def __str__(self):
         return self.source_ref
+
+
+# Profil, historique et mesures (lot CRM-L2).
+
+
+class CustomerProfile(TenantModel):
+    """Prolongement de la fiche du Socle, né au premier fait (RG-PRF-01). Aucune identité ici."""
+
+    customer = cited(Customer)
+
+    class Meta:
+        constraints = [
+            org_id("profile"),
+            models.UniqueConstraint(fields=["organisation", "customer"], name="crm_profile_once"),
+        ]
+
+    def __str__(self):
+        return str(self.customer_id)
+
+
+class CustomerFact(TenantModel):
+    """Ce qui s'est passé, copié du module d'origine et jamais corrigé ici (RG-PRF-02).
+
+    L'objet d'origine est cité par son identifiant. Sans profil, le fait est celui d'une personne
+    anonymisée : il compte dans les rapports, il ne mène plus à elle (RG-PRF-05).
+    """
+
+    class Kind(models.TextChoices):
+        RESERVATION = "reservation"
+        CANCELLATION = "cancellation"
+        NO_SHOW = "no_show"
+        STAY = "stay"
+        VISIT = "visit"
+        EVENT = "event"
+        EVENT_CANCELLED = "event_cancelled"
+        INVOICE = "invoice"
+        CREDIT_NOTE = "credit_note"
+        # Facture de son séjour, au nom d'un autre payeur : ce n'est pas lui qui a payé.
+        COVERED = "covered"
+
+    profile = models.ForeignKey(
+        CustomerProfile, null=True, on_delete=models.PROTECT, related_name="facts"
+    )
+    establishment = cited(Establishment)
+    kind = models.CharField(max_length=20, choices=Kind)
+    source_module = models.CharField(max_length=20)
+    source_ref = models.CharField(max_length=36)
+    occurred_on = models.DateField()
+    # Période concernée : dates du séjour ou de l'événement.
+    starts_on = models.DateField(null=True)
+    ends_on = models.DateField(null=True)
+    reference = models.CharField(max_length=60, blank=True)
+    # Code du type d'événement ; jamais un texte saisi.
+    detail = models.CharField(max_length=30, blank=True)
+    # Un séjour en cours n'est pas encore un séjour passé.
+    done = models.BooleanField(default=True)
+    # Le client de la réservation, et non une personne qui l'accompagne.
+    main = models.BooleanField(default=True)
+    nights = models.PositiveIntegerField(default=0)
+    covers = models.PositiveIntegerField(default=0)
+    # Hors taxe ; un avoir est négatif. `base_amount` : devise principale de l'organisation,
+    # vide quand aucun taux n'existait ce jour-là.
+    amount = models.DecimalField(max_digits=20, decimal_places=4, null=True)
+    currency = models.CharField(max_length=3, blank=True)
+    base_amount = models.DecimalField(max_digits=20, decimal_places=4, null=True)
+    payer = cited(Customer, null=True)
+    # Facture qu'un avoir annule, en tout ou partie.
+    reverses = models.CharField(max_length=36, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("fact"),
+            # Un message rejoué n'ajoute rien (RG-PRF-03).
+            models.UniqueConstraint(
+                fields=["organisation", "source_module", "source_ref", "kind", "profile"],
+                name="crm_fact_once",
+            ),
+            models.CheckConstraint(
+                condition=Q(kind__in=["invoice", "credit_note", "covered"], amount__isnull=False)
+                | ~Q(kind__in=["invoice", "credit_note", "covered"]) & Q(amount=None),
+                name="crm_fact_amount",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "profile", "-occurred_on"], name="crm_fact_timeline"
+            ),
+            models.Index(
+                fields=["organisation", "establishment", "source_module"], name="crm_fact_place"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.kind} {self.reference}"
+
+
+class CustomerMetric(TenantModel):
+    """Mesures d'un client dans un établissement ; celles du groupe s'additionnent (3.4)."""
+
+    profile = models.ForeignKey(CustomerProfile, on_delete=models.CASCADE, related_name="metrics")
+    establishment = cited(Establishment)
+    stays = models.PositiveIntegerField(default=0)
+    nights = models.PositiveIntegerField(default=0)
+    visits = models.PositiveIntegerField(default=0)
+    events = models.PositiveIntegerField(default=0)
+    # Séjours terminés dans les douze derniers mois : deux font un client revenu.
+    stays_year = models.PositiveIntegerField(default=0)
+    no_shows = models.PositiveIntegerField(default=0)
+    due = models.PositiveIntegerField(default=0)  # Réservations arrivées à échéance.
+    last_visit_on = models.DateField(null=True)
+    # Jour où un séjour sort des douze mois : la mesure se refait seule.
+    refresh_on = models.DateField(null=True)
+
+    class Meta:
+        constraints = [
+            org_id("metric"),
+            models.UniqueConstraint(
+                fields=["organisation", "profile", "establishment"], name="crm_metric_once"
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "establishment", "-last_visit_on"], name="crm_metric_recent"
+            )
+        ]
+
+    def __str__(self):
+        return str(self.profile_id)

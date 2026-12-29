@@ -2158,6 +2158,12 @@ CLIENT_ROUTES = {
         _feast("slot"),
         {"put": {"version": 1, **FEAST_SLOT}, "delete": None},
     ),
+    "crm-profile-list": (None, {"get": None}),
+    "crm-profile": ("customer", {"get": None}),
+    "crm-profile-summary": ("customer", {"get": None}),
+    "crm-profile-timeline": ("customer", {"get": None}),
+    "crm-profile-amounts": ("customer", {"get": None}),
+    "crm-history-rebuild": (None, {"post": {}}),
     "crm-customer-consents": (
         "customer",
         {

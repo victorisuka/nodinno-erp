@@ -147,6 +147,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.hr.tasks.follow_contracts",
         "schedule": 3600.0,
     },
+    "crm-follow-measures": {
+        "task": "apps.crm.tasks.follow_measures",
+        "schedule": 3600.0,
+    },
     "hr-watch-attendance": {
         "task": "apps.hr.tasks.watch_attendance",
         "schedule": 300.0,
@@ -458,6 +462,7 @@ SPECTACULAR_SETTINGS = {
         "EliminationKindEnum": "apps.accounting.models.Elimination.Kind",
         "SealedBookKindEnum": "apps.accounting.models.SealedBook.Kind",
         "LinenStateEnum": "apps.laundry.models.State",
+        "CustomerFactKindEnum": "apps.crm.models.CustomerFact.Kind",
         "ConsentStateEnum": "apps.crm.services.consents.STATES",
         "ConsentTextStateEnum": "apps.crm.services.texts.STATES",
         "ConsentImportStatusEnum": "apps.crm.services.imports.STATUSES",

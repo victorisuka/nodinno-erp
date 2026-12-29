@@ -90,6 +90,8 @@ import { TabPage as EventTabPage } from '@/features/events/TabPage'
 import { SpacesPage as EventSpacesPage } from '@/features/events/SpacesPage'
 import { CrmConfigPage } from '@/features/crm/ConfigPage'
 import { ConsentsPage } from '@/features/crm/ConsentsPage'
+import { GuestProfilePage } from '@/features/crm/GuestProfilePage'
+import { ProfilesPage } from '@/features/crm/ProfilesPage'
 import { PreferencesPage } from '@/features/crm/PreferencesPage'
 import { LaundryArticlesPage } from '@/features/laundry/ArticlesPage'
 import { LinenBatchPage, LinenBatchesPage } from '@/features/laundry/BatchesPages'
@@ -367,6 +369,8 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/mes-ordres/:id', MyOrderPage],
   ['/couts-maintenance', MaintenanceCostsPage],
   ['/reglages-maintenance', MaintenanceConfigPage],
+  ['/historique-clients', ProfilesPage],
+  ['/historique-clients/:id', GuestProfilePage],
   ['/accords', ConsentsPage],
   ['/reglages-crm', CrmConfigPage],
   ['/linge', LinenBoardPage],

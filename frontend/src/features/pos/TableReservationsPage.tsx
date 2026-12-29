@@ -6,6 +6,7 @@ import type { components } from '@/api/schema'
 import { Badge, Button, Field, type Tone } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
+import { GuestSummary } from '@/features/crm/GuestSummary'
 import { CustomerPicker } from './CustomerPicker'
 import { addDays, dayName, monday } from './days'
 import { REFRESH } from './orders'
@@ -133,6 +134,7 @@ function Row({ row, outletShown, onAsk }: { row: Reservation; outletShown: boole
             : <span className="text-sm">{t('pos.reservations.orderOf', { number: row.order_number })}</span>)}
         </p>
       </div>
+      {row.status === 'a_venir' && row.customer_id && <GuestSummary customerId={row.customer_id} />}
       {row.status === 'a_venir' && (
         <div className="flex flex-wrap gap-2">
           <Button variant="primary" className="min-h-11" aria-label={t('pos.reservations.seatOf', { name: row.name })} onClick={() => onAsk('seat')}>{t('pos.reservations.seat')}</Button>

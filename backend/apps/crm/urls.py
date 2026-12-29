@@ -2,9 +2,31 @@
 
 from django.urls import path
 
-from . import views
+from . import profile_views, views
 
 urlpatterns = [
+    path("profiles", profile_views.ProfileListView.as_view(), name="crm-profile-list"),
+    path("profiles/<uuid:pk>", profile_views.ProfileView.as_view(), name="crm-profile"),
+    path(
+        "profiles/<uuid:pk>/summary",
+        profile_views.ProfileSummaryView.as_view(),
+        name="crm-profile-summary",
+    ),
+    path(
+        "profiles/<uuid:pk>/timeline",
+        profile_views.ProfileTimelineView.as_view(),
+        name="crm-profile-timeline",
+    ),
+    path(
+        "profiles/<uuid:pk>/amounts",
+        profile_views.ProfileAmountsView.as_view(),
+        name="crm-profile-amounts",
+    ),
+    path(
+        "history/rebuild",
+        profile_views.HistoryRebuildView.as_view(),
+        name="crm-history-rebuild",
+    ),
     path(
         "profiles/<uuid:pk>/consents",
         views.CustomerConsentView.as_view(),

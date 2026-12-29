@@ -1,0 +1,30 @@
+"""Tâches de la relation client : mesures qui vieillissent, reconstruction de l'historique."""
+
+from uuid import UUID
+
+from celery import shared_task
+
+
+@shared_task
+def follow_measures() -> int:
+    """Chaque heure ; rejouable sans effet."""
+    from apps.core.context import platform_context, tenant_context
+    from apps.core.models import Organisation
+
+    from .services import measures
+
+    with platform_context(None):
+        organisation_ids = list(Organisation.objects.values_list("id", flat=True))
+    count = 0
+    for organisation_id in organisation_ids:
+        with tenant_context(organisation_id=organisation_id):
+            count += measures.roll()
+    return count
+
+
+# Hors de `TenantTask` : chaque lot d'objets a sa propre transaction, pour ne bloquer personne.
+@shared_task
+def rebuild_history(organisation_id: str, establishment_id: str) -> int:
+    from .services import history
+
+    return history.rebuild(UUID(organisation_id), UUID(establishment_id))

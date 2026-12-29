@@ -580,6 +580,9 @@ Aucun nom, numéro ni adresse : un contact n'est cité que par une empreinte à 
 | `crm_suppression` | Liste d'opposition : empreinte, canal, usage, société ; ne s'efface pas, se lève une fois (`suppression_frozen`) | → core_legalentity, → consentevent |
 | `crm_preferencelink` | Lien personnel d'un client, empreinte du jeton et du contact qui l'a reçu ; lisible sans organisation par le seul jeton exact (`token_select`) | → socle_customer, → core_establishment |
 | `crm_consentpass` | Question passée pour une visite ; réservation citée sans clé étrangère | → socle_customer, → core_user |
+| `crm_customerprofile` | Prolongement d'une fiche, né au premier fait ; aucune identité | → socle_customer |
+| `crm_customerfact` | Fait copié d'un module : réservation, séjour, repas, événement, facture ; objet d'origine cité sans clé étrangère ; sans profil après une anonymisation | → customerprofile, → core_establishment, → socle_customer (payeur) |
+| `crm_customermetric` | Mesures d'un profil dans un établissement | → customerprofile, → core_establishment |
 
 ## Migrations
 

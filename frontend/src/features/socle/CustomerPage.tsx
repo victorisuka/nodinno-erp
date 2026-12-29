@@ -8,6 +8,7 @@ import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/
 import { AdminPage, LanguageSelect, Select } from '@/features/admin/shared'
 import { showDates } from '@/lib/dates'
 import { ConsentPanel } from '@/features/crm/ConsentPanel'
+import { GuestSummary } from '@/features/crm/GuestSummary'
 import { HealthNotes } from '@/features/pms/HealthNotes'
 import { amount, openPdf } from './billing'
 
@@ -187,7 +188,7 @@ function Sheet({ customer }: { customer: Customer }) {
       {canHere('customer.sensitive') && !customer.is_walk_in && !locked && <SensitivePart customer={customer} />}
       {customer.kind === 'personne' && !customer.is_walk_in && !locked && <HealthNotes customerId={customer.id} />}
 
-      {!customer.is_walk_in && !locked && <ConsentPanel customerId={customer.id} />}
+      {!customer.is_walk_in && !locked && <><GuestSummary customerId={customer.id} /><ConsentPanel customerId={customer.id} /></>}
 
       <CustomerAccount customer={customer} />
 
